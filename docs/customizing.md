@@ -11,6 +11,8 @@ Most people need one of these.
 | lower token cost | run `/kairos:setup` and choose **Economy** |
 | fewer questions during a run | nothing: `autonomy` is `balanced` by default. To see what it would do first, set `autonomy: shadow`. See [Fewer questions](#fewer-questions-the-autonomy-dial) |
 | every question, as before v10 | `autonomy: ask` in the project config, or say `ask all` in the launch prompt |
+| the same agents skipped or added on most runs | write a profile: `/kairos:setup`, then **Pipeline profile**. See [Profiles](#profiles-a-standing-pipeline-shape) |
+| to stop answering the two questions at the end of every run | `cleanup: keep` and `project-summary: no` (or `yes`), in your home config or the project's |
 | KAIROS to stop asking where QA plans go | add `qa-dir: docs/qa-plans/` to the project config |
 | faster test runs | add `test-changed: npm test -- --findRelatedTests {files}` (your runner's command) |
 
@@ -60,6 +62,7 @@ There is a `.kairos-cfg/` in the project and one in your home directory (`~` on 
 | `autonomy` | yes | no | `ask`, `shadow`, `balanced` or `trust`: how many questions a run asks. Default `balanced` |
 | `cleanup` | yes | yes | at the end of a run: `keep` leaves the phase files, `delete` removes them without asking but only when no retrospective is still due, no question is open and every area ran (otherwise it keeps and says why), `ask` (default) asks |
 | `project-summary` | yes | yes | at the end of a run: `yes` skips the question and goes straight to the draft, which you still approve, `no` skips it, `ask` (default) asks |
+| `profile.default`, `profile.<name>.skip`, `.add`, `.areas`, `.effort`, `.auto-fix` | yes | no | a standing pipeline shape for the project. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | yes | no | `yes` or `no`: does a person verify features by hand in this project |
 | `qa-dir` | yes | no | where QA plans are written in the repository, relative to the project root, never absolute and never containing `..` |
 | `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite. See [Test scope](/workflow#test-scope) |
@@ -77,6 +80,7 @@ For each key the first match wins. For `model.<agent>` the lookup runs per agent
 | `model.<agent>` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the agent's own `model:` |
 | `autonomy` | a phrase in the launch prompt, then `.kairos-cfg/config` in the project (never the home folder), then `balanced` |
 | `cleanup`, `project-summary` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the question |
+| `profile.*` | per line: the issue's `## KAIROS Pipeline` section, then what you typed to start the run, then the profile, then the rules. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | `.kairos-cfg/config`, then `.kairos/.manual-qa`, then the question |
 | `qa-dir` | `.kairos-cfg/config`, then `.kairos/.qa-dir`, then the question |
 | `test-changed` | `.kairos-cfg/config`, then the runner's own related-tests option (Jest, Vitest, pytest, Go), then the test files the change touches. It is never asked |
@@ -87,7 +91,7 @@ The Start Gate prints what is in effect with the place each came from: the model
 
 ### Setting things up with `/kairos:setup`
 
-`/kairos:setup` is the one thing that writes the folder. Today it covers the models: it asks whether they are for the project or for you, offers **Default**, **Economy**, **Custom** and **Advanced**, replaces only the `model.` lines of the right `config` (every other line stays) and prints what it wrote. The other keys are plain lines you add by hand; the file is meant to be edited.
+`/kairos:setup` is the one thing that writes the folder, and it has two guided paths. **Models** asks whether they are for the project or for you, offers **Default**, **Economy**, **Custom** and **Advanced**, replaces only the `model.` lines of the right `config` (every other line stays) and prints what it wrote. **Pipeline profile and close-out answers** writes the `profile.` lines of the project file and the `cleanup` and `project-summary` lines at the scope you choose, and nothing else. It never writes `autonomy`. The other keys are plain lines you add by hand; the file is meant to be edited.
 
 ### Files from older versions
 
@@ -118,10 +122,32 @@ It never invents a decision. It only executes the recommended option the agent w
 
 **Changing it for one run.** Say it in the launch prompt or at any gate: `ask all` (or `chiedi tutto`) for every question, `trust` (or `fidati`) for the higher limit. The Start Gate's **Change the pipeline** accepts the same words and `balanced` and `shadow`. Nothing you say changes the saved file.
 
+## Profiles: a standing pipeline shape
+
+A profile is the set of agents a project always skips or adds, written once. It sits in the project's `config` (never the home file) and is a set of overrides of the lowest rank: KAIROS still derives the pipeline from the facts of each run, and anything you wrote for this issue or typed for this run wins.
+
+```
+profile.default: backend
+profile.backend.skip: qa-plan, documentation
+profile.backend.add: security-reviewer
+profile.backend.areas: analysis, development, review
+profile.backend.effort: medium
+profile.backend.auto-fix: 1
+```
+
+Every line is optional. Agent names take the `-agent` suffix or not; `areas` takes the words of an issue's `Areas:` line; `effort` is `simple_fix`, `medium` or `significant_rework`; `auto-fix` is 0 to 5. Which profile a run takes: `profile <name>` or `no profile` in the prompt that starts it, else `profile.default`, else the only one defined, else one question at the start when two or more exist and none is the default.
+
+- **A skip is never silent.** A profile may skip an agent whose rule fires; the gate says so and names the rule (`security-reviewer-agent skipped by profile backend, the rule would run it: auth in domains`).
+- **An add never widens the areas.** `add` runs inside the areas the run covers, so `analizziamo` on a profile that adds the security reviewer runs no reviewer.
+- **`effort` replaces the measured effort** unless the issue has its own `Effort:` or `Size:` line, and the Start Gate prints the measured value next to it. Leave it out when you want each run measured.
+- **A saved pipeline in the issue wins.** A checklist, the manual pipeline and a resumed run ignore the profile, with one printed line.
+- **No profile line sets `autonomy`.** The dial and its floor are separate and stay so.
+
 ## Troubleshooting
 
 | What you see | Why, and what to do |
 |--------------|---------------------|
+| A profile does nothing | Profile lines are read from the project file only. Then check the Start Gate's `Profile:` line: a saved pipeline in the issue, a resumed run and a prompt saying `no profile` all turn it off, and two profiles with no `profile.default` ask at the start |
 | A `model.` line has no effect | The lines work on Claude Code only; the Start Gate says so on other hosts. Check the alias (`opus`, `sonnet`, `haiku`, `fable`): a bad one is reported once and ignored. The project file beats your home file for the agents it names |
 | `autonomy: balanced`, and it still asks everything | The issue is large or surprised the run, so the limit was reached. Read the `Autonomy` line in `_tracking.md`: `room` is what is left. Rows on the never-decided list stay with you at any value |
 | KAIROS decided a row you wanted to see | Say `revert R3` at the next gate. If you want none of it, set `autonomy: ask` |
@@ -131,7 +157,7 @@ It never invents a decision. It only executes the recommended option the agent w
 
 ## Which hosts read what
 
-The `model.` lines work on Claude Code only, because it depends on the Agent call taking a model parameter. OpenCode and Kimi Code ignore it and the Start Gate says so; their own model settings are on their [setup pages](/setup/). `autonomy`, `manual-qa` and `qa-dir` are read by the orchestrator on every host, and `autonomy` needs the `skills/` folder next to the agents, like the other orchestrator skills. `test-changed` is read by the agents that run tests (both implementers, Test Verifier and the Layered Mode lead), not by the orchestrator, and also on every host.
+The `model.` lines work on Claude Code only, because it depends on the Agent call taking a model parameter. OpenCode and Kimi Code ignore it and the Start Gate says so; their own model settings are on their [setup pages](/setup/). `autonomy`, `manual-qa`, `qa-dir` and the `profile.` lines are read by the orchestrator on every host, and `autonomy` and the profiles need the `skills/` folder next to the agents, like the other orchestrator skills. `test-changed` is read by the agents that run tests (both implementers, Test Verifier and the Layered Mode lead), not by the orchestrator, and also on every host.
 
 ## Keeping token use down
 

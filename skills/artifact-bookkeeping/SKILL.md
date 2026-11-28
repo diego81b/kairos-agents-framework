@@ -29,7 +29,7 @@ Each phase's `status` (or equivalent verdict field) is a fixed threshold rule ov
 | `security-reviewer-agent` | `VULNERABILITIES_FOUND` iff `byImpact.critical + byImpact.high > 0` OR any Contract Enforcement gap; else `SECURE` |
 | `test-verifier-agent` | `NEEDS_FIXES` iff `byImpact.critical + byImpact.high > 0` OR `coverage_summary.status != PASS` OR `gapIds` (§3) non-empty; else `READY`. The `gapIds` term only applies when the Success Criteria list was available (see the agent's own Input Validation) — otherwise it's vacuously empty, same as today |
 | `qa-plan-agent` | `NEEDS_ATTENTION` iff `byImpact.critical + byImpact.high > 0`; else `READY`. An acceptance criterion marked **not verifiable as written** is written as a `high` row in the same `## Risks` table, so this one count covers it rather than a separate term. The status never triggers a loop — no implementer re-runs from Phase 5b |
-| `release-planner-agent` | `blocked` iff any `constraints.md` row still `🔴 open` at the final pass, OR `byImpact.critical > 0`, OR any unresolved `## Scope Gaps` row; else `ready` |
+| `release-planner-agent` | `blocked` iff any `constraints.md` row still `🔴 open` at the final pass (a `VERIFICATION` row deferred to a planned manual case is `⚠ deferred`, not open), OR `byImpact.critical > 0`, OR any unresolved `## Scope Gaps` row; else `ready` |
 | `documentation-agent` | `needs_input` iff any Documentation Gap above `low` impact; else `ready` |
 | `architect-agent` | `promptable` is `yes`/`no` per its own Promptable Signal rule (a judgment call, not a count) — `status` itself stays `ready` regardless |
 | `pm-agent`, `impact-assessment-agent` | no pass/fail state — `status` (or equivalent) is always `ready`; only the recount tallies apply |

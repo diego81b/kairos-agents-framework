@@ -41,9 +41,19 @@ Both implementers' plan tables now carry a `Kind` column (`code` or `test`, the 
 - **Declared obligations are asked too.** A row of medium impact or more on a `SECURITY`, `PRIVACY` or `COMPLIANCE` constraint is not accepted by the quick-fix shortcut any more.
 - **Checklists get effort presets.** A saved pipeline checklist with no `Auto-fix` line now takes the auto-fix budget of its effort, like every other path.
 
+## A pipeline shape you write once
+
+If most of your runs skip the same agents (no QA plan and no documentation on backend work, say), write that as a profile in the project's `.kairos-cfg/config` instead of typing it into each issue. `/kairos:setup` has a guided path for it, **Pipeline profile and close-out answers**, which also stores the two answers asked at the end of every run (`cleanup`, `project-summary`).
+
+A profile is a set of overrides of the lowest rank. KAIROS still derives the pipeline from the facts of each run: your issue's `## KAIROS Pipeline` section, the words you type to start a run and anything you answer at a gate win over it, a skip of an agent whose rule fires is allowed and named at the gate with the rule, and an `add` never widens the areas of a run. `profile <name>` or `no profile` in the launch prompt picks one for a run. No profile line touches `autonomy`. Full reference: [Configuring KAIROS](/customizing#profiles-a-standing-pipeline-shape).
+
+## The release plan is opt-in
+
+`release-planner-agent` no longer runs because a rule fired. Add it (`Add: release-planner-agent`, a profile's `add` line, the manual pipeline, or a box in Decide each step) for a release with steps a person must execute or a migration whose rollback must be written. When the change ships a migration, a deployment or CI file, a configuration template or a dependency change, the review gate names the file and the line that adds it. Without the plan, the close-out lists every constraint still open, so nothing the plan used to close disappears silently.
+
 ## Upgrading from 9.x
 
 - **Old folders do not resume.** A feature folder written before v8.5 (`_recap.md`, `ledger/audit-log.md`, or phase files without `ledger/run.md`) is not resumed: KAIROS prints one line telling you to finish it with 9.10 or remove it.
 - **Per-setting files are ignored.** `.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa` and `.kairos-cfg/qa-dir` are no longer read. Move their lines into `.kairos-cfg/config`. Answers KAIROS asked for itself are still kept in `.kairos/`.
 - **The default changes.** A run with no setting now behaves as `balanced`. To keep every question, add `autonomy: ask` to the project config.
-- **Little else moves.** The phases, the gates you already knew and the agent files keep their names. New: `00d-interview.md` when a thin issue is interviewed, a cause prefix on every reviewer row, and the three new orchestrator skills (`-autonomy`, `-readiness`, `-review`) the plugin ships and a manual install must copy.
+- **Little else moves.** The phases, the gates you already knew and the agent files keep their names. New: `00d-interview.md` when a thin issue is interviewed, a cause prefix on every reviewer row, and the four new orchestrator skills (`-autonomy`, `-readiness`, `-review`, `-profiles`) the plugin ships and a manual install must copy.

@@ -1,11 +1,18 @@
 ---
-description: Guided KAIROS model setup — pick per-tier models and write them to .kairos-cfg/config (this project or your home folder)
+description: Guided KAIROS setup — per-tier models, or a pipeline profile and the close-out answers, written to .kairos-cfg/config (this project or your home folder)
 allowed-tools: AskUserQuestion, Read, Write, Edit, Glob, Grep, Bash
 ---
 
-# KAIROS Setup — guided model configuration
+# KAIROS Setup — guided configuration
 
-You are configuring which models the KAIROS pipeline agents use, for this project or for the user. Work through the steps below in order, and never touch anything outside them.
+You are configuring KAIROS for this project or for the user. Work through the steps below in order, and never touch anything outside them.
+
+## Step 0 — What to set up
+
+Ask once with `AskUserQuestion` (header `Setup`):
+
+- **Models (Recommended)** — which model each agent uses. Go on with the steps below.
+- **Pipeline profile and close-out answers** — the agents a project always skips or adds, and the two questions asked at the end of every run. Go to the **Profile path** at the end of this file and skip everything else, the Advanced path included.
 
 ## How models are chosen
 
@@ -65,6 +72,16 @@ Print the models in effect, reading the sources again: agent → model, where ea
 - This command writes lines only for the agents in the tier map. The orchestrator and the agents started by hand keep their frontmatter model, and so do the Layered Mode agents unless a line for them is added by hand.
 - The project file is meant to be committed, so the team gets the same models; the home file is only this user's. `docs/customizing.md` lists every setting and the order the files are read in.
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `settings.json` overrides these files.
+
+## Profile path — a standing pipeline shape and the close-out answers
+
+Writes only `profile.*`, `cleanup` and `project-summary` lines. Never write `autonomy`, a model line, a key, a token or a password, and never touch `.gitignore`. `docs/customizing.md` lists every key; `effort` and `auto-fix` of a profile are written by hand there.
+
+1. **Look.** Read the `profile.`, `cleanup` and `project-summary` lines of `.kairos-cfg/config` in the project and in the home folder (`printf '%s' "${HOME:-$USERPROFILE}"`), and show them under `project` and `user`.
+2. **The close-out answers.** One `AskUserQuestion` call with three questions: what to do with the phase files at the end of a run (header `Cleanup`: **Ask each time (Recommended)**, **Keep them** = `cleanup: keep`, **Delete when it is safe** = `cleanup: delete`), whether to write a project summary (header `Summary`: **Ask each time (Recommended)**, **Yes** = `project-summary: yes`, **No** = `project-summary: no`), and where to keep the answers (header `Scope`: **Only me, every project (Recommended)** = home file, **This project, shared with the team** = project file). An answer of `ask` writes no line and removes an existing one at that scope.
+3. **A profile.** Ask whether to define one for this project (header `Profile`: **Yes**, **No, close-out answers only**). On **Yes**, one call with four questions: the name (options `backend`, `frontend`, `maintenance`; the free field takes another `a-z0-9_-` name), the agents to always skip and the agents to always add (both `multiSelect`; offer `qa-plan-agent`, `documentation-agent`, `security-reviewer-agent` and `release-planner-agent`, the free field takes any other agent name), and the areas (header `Areas`: **All areas (Recommended)** writes no line, **Development and review**, **Analysis, development and review**). Then ask whether it is the default (header `Default`: **Yes (Recommended)** writes `profile.default: <name>`, **No, ask when two or more exist**). Say plainly that a skip of an agent whose rule fires is allowed and printed at the gate every time.
+4. **Write.** Create `.kairos-cfg/` at the scope if it is missing. Profile lines go to the project file only (committed, shared with the team); close-out lines go to the scope chosen in step 2. Read the file if it exists, drop only the lines this path owns for what was answered (the `profile.<name>.*` lines of that name, `profile.default` when asked, `cleanup`, `project-summary`), keep every other line, add the new ones, and preserve the line endings.
+5. **Report.** Print the lines written and the file of each. Remind the user: a profile ranks below the issue's `## KAIROS Pipeline` section, the words typed to start a run and anything typed at a gate; `profile <name>` or `no profile` in the launch prompt picks one for a run; the orchestrator reads the file at each run and never writes it.
 
 ## Advanced path — frontmatter or one global model
 

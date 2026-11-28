@@ -24,7 +24,7 @@ Two formats are read:
 | `test-verifier-agent` | review | at the implementation gate | the implementation wrote or changed a test file, at any effort. In a `simple_fix` there is no `pm-agent`, so it skips the acceptance-criteria mapping and reviews the tests only |
 | `security-reviewer-agent` | review | at the implementation gate | the change touches `auth` or `integrations`, a `SECURITY`/`PRIVACY`/`COMPLIANCE` constraint exists, or the architecture's threat model produced rows |
 | `qa-plan-agent` | delivery | at the review gate | the project verifies features by hand (asked once per project, at this gate, and only when something below fires) and something is left for a person: no tests were written, an acceptance criterion went to manual verification, or the change touches the frontend. A `VERIFICATION` constraint triggers it in any project |
-| `release-planner-agent` | delivery | at the review gate | the change ships a migration, a new environment variable or configuration key, a deployment or CI file, or a dependency change |
+| `release-planner-agent` | delivery | at the review gate | none: optional, never derived. Add it with `Add: release-planner-agent`. When the change ships a migration, a configuration key, a deployment or CI file or a dependency change, the gate names that file and the line to add |
 | `documentation-agent` | delivery | at the review gate | the change alters a contract, or the architecture's Behaviour Delta is not `N/A` |
 
 **Which implementer.** The choice is made right before the implementation plan, when the design exists:
@@ -57,7 +57,7 @@ Copy this block into any issue description, or paste it as your reply at the orc
 Size: M
 Epic: PROJ-10
 Auto-fix: 1
-Skip: release-planner-agent
+Skip: documentation-agent
 Add: security-reviewer-agent
 ```
 
@@ -205,14 +205,13 @@ Effort: simple_fix
 Add: security-reviewer-agent
 ```
 
-**Refactor without a release.** Large rework, more automatic fixes, no deployment plan:
+**Refactor.** Large rework, more automatic fixes. No deployment plan runs unless you add one:
 
 ```markdown
 ## KAIROS Pipeline
 
 Effort: significant_rework
 Auto-fix: 2
-Skip: release-planner-agent
 ```
 
 **Documentation only.** An analysis-only issue writes no code; this adds the documentation phase after requirements:
@@ -284,5 +283,5 @@ Paste the block as your reply at the orchestrator's start gate. It is applied as
 | 4b | `security-reviewer-agent` | Adversarial security review — IDOR, auth, injection, secrets, data exposure |
 | 5 | `test-verifier-agent` | Test coverage and assertion quality |
 | 5b | `qa-plan-agent` | Manual and exploratory QA plan, regression retest list, UAT sign-off |
-| 6 | `release-planner-agent` | Deployment steps, rollback, monitoring |
+| 6 | `release-planner-agent` *(optional, never derived)* | Deployment steps, rollback, monitoring |
 | 6b | `documentation-agent` | Feature-facing docs — README, API reference, CHANGELOG |

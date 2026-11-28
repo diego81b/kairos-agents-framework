@@ -18,7 +18,7 @@ There are no benchmark numbers here. Development speed depends on your codebase,
 | Findings come with evidence at `file:line`, never with an unsupported verdict | The `analysis-discipline` skill, applied by every reviewing agent |
 | Security is reviewed adversarially, with attack scenarios and real severity | `security-reviewer-agent`, which the Orchestrator runs when the change touches `auth` or `integrations`, when a `SECURITY`, `PRIVACY` or `COMPLIANCE` constraint was declared, or when the design carries threat-model rows. You can add or skip it at the gate that decides it |
 | What automated tests cannot check is planned, not assumed | `qa-plan-agent` (optional, when a person verifies by hand): manual and exploratory cases, regression retest list, UAT sign-off per `AC-n` |
-| Constraints, decisions, and open questions reach a terminal state before release | The ledger, re-walked in full at `architect-agent` and again at `release-planner-agent` |
+| Constraints, decisions, and open questions reach a terminal state before release | The ledger, re-walked in full at `architect-agent` and again at `release-planner-agent` when added; otherwise the close-out lists what stays open |
 | Every decision is on disk, reviewable like any other file | `.kairos/<feature>/`: one Markdown artifact per phase, the ledger and `_tracking.md`. The folder is local and gitignored by default (the Orchestrator asks once per project); keep it, or commit the sanitized project summary it offers at the end of a run |
 
 None of these is a claim about output quality in the abstract. Each one is a mechanism you can read in the agent file that implements it.

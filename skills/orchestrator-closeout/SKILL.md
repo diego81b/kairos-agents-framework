@@ -20,7 +20,7 @@ a. **Finalize** — read the actual files back off disk (never from chat memory 
    <every still-🔴-open row from ledger/open-questions.md, copied verbatim, except deferred risks (`⚠ deferred`, or an older `🔴 open` row marked `deferred risk`/`deferred contract mismatch`), which go in Accepted Risks below — omit this section if none remain>
 
    ## Open Constraints
-   <every row of ledger/constraints.md still `🔴 open`, copied verbatim — omit this section if none remain. It is empty by construction when release-planner-agent ran; on a run without it, this is the only place an unmet `MUST` or `BLOCKING` row surfaces>
+   <every row of ledger/constraints.md still `🔴 open`, copied verbatim — omit this section if none remain. It is empty by construction when release-planner-agent ran (optional, so rarely); on a run without it, which is the usual one, this is the only place an unmet `MUST` or `BLOCKING` row surfaces>
 
    ## Accepted Risks
    <every deferred row from ledger/open-questions.md (`⚠ deferred`, or an older `🔴 open` row marked `deferred risk`/`deferred contract mismatch`), copied verbatim — risks the human chose to ship with. When `_findings.md` holds an entry for the row, end the row with `→ _findings.md: <the entry's title>`, added again whenever a later event rewrites the section. Omit this section if none>

@@ -224,7 +224,7 @@ Optional Phase 5b. Plans the verification the automated suite cannot give: manua
 
 ## [Release Planner](/agents/release-planner-agent)
 
-Plans deployment steps, creates rollback procedures, identifies deployment risks, and generates a deployment checklist ready for production use.
+Optional, never derived: it runs only when you add it. Plans the unit of release, deployment steps, rollback procedures and monitoring for a release with steps a person must execute or a migration whose rollback must be written.
 
 ::: tip Optional enhancements
 **Skills:** `verify` / `run` (built-in)  
@@ -235,7 +235,7 @@ Note: No generic deploy MCP available — all deploy MCPs are vendor-specific (V
 
 ## [Documentation Agent](/agents/documentation-agent)
 
-Optional Phase 6b, runs after Release Planner. Writes feature-facing documentation in the **target project** — README updates, API reference entries, a CHANGELOG entry, migration notes for breaking changes — matching whatever doc conventions the project already has. The second agent in the framework, after the Phase 3 implementer, permitted to write real files outside `.kairos/`; scoped strictly to documentation, never source code. The Orchestrator also uses it at the end of a run: a `step: summary` call drafts the project summary (reading each report's summary and the ledger, redacting security detail, proposing a target path from the project's own docs layout) into `.kairos/`, and nothing else. The summary and the QA plan file are then two verbatim writes: the Orchestrator runs the gate itself, and only an approved draft is handed over, so the agent checks the target is a documentation file and writes it.
+Optional Phase 6b, runs after the review wave, and after Release Planner when it ran. Writes feature-facing documentation in the **target project** — README updates, API reference entries, a CHANGELOG entry, migration notes for breaking changes — matching whatever doc conventions the project already has. The second agent in the framework, after the Phase 3 implementer, permitted to write real files outside `.kairos/`; scoped strictly to documentation, never source code. The Orchestrator also uses it at the end of a run: a `step: summary` call drafts the project summary (reading each report's summary and the ledger, redacting security detail, proposing a target path from the project's own docs layout) into `.kairos/`, and nothing else. The summary and the QA plan file are then two verbatim writes: the Orchestrator runs the gate itself, and only an approved draft is handed over, so the agent checks the target is a documentation file and writes it.
 
 Run by the Orchestrator it works in two calls, like the implementer: a draft that writes only `06b-documentation.md`, and, after you approve it at the Orchestrator's gate, a write that applies the approved text to the documentation files. Output is `06b-documentation.md`: a Docs Touched table plus the drafted content, and a Documentation Gaps table (same 5-column shape as every other Risks/Findings table) for anything it can't confidently write without inventing details.
 

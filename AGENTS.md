@@ -33,7 +33,7 @@ repo):
 | 4.5 | `security-reviewer-agent.md` *(optional)* | `04b-security-review.md` |
 | 5 | `test-verifier-agent.md` | `05-test-verification.md` |
 | 5b | `qa-plan-agent.md` *(optional)* | `05b-qa-plan.md` |
-| 6 | `release-planner-agent.md` | `06-deployment-plan.md` |
+| 6 | `release-planner-agent.md` *(optional, never derived: runs only when added)* | `06-deployment-plan.md` |
 | 6b | `documentation-agent.md` *(optional)* | `06b-documentation.md` |
 
 Pre-A, Pre-B, and Phase 6b are all orchestrator-callable but optional. Four further agents

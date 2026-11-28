@@ -358,7 +358,7 @@ You ──► Orchestrator
          │           └── test-verifier-agent      → 05-test-verification.md (when tests were written)
          │           then one fix pass and a recheck, until nothing blocks
          ├─[gate]─► qa-plan-agent (optional)          → 05b-qa-plan.md
-         ├─[gate]─► release-planner-agent             → 06-deployment-plan.md
+         ├─[gate]─► release-planner-agent (optional)  → 06-deployment-plan.md
          └─[gate]─► documentation-agent (optional)    → 06b-documentation.md
 ```
 
