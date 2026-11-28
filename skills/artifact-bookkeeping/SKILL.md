@@ -53,6 +53,7 @@ The orchestrator's Artifact Contract Check (`orchestrator-agent.md` HITL step 0)
 | Phase | Required fields (beyond `phase`) |
 |-------|-----------------------------------|
 | `pm-agent` | `status`, `risk_counts` |
+| `pm-interview` (`00d-interview.md`, `pm-agent` with `step: interview`) | `status` (`questions` or `contract`), `round`, `questions` |
 | `architect-agent` | `status`, `promptable`, `risk_counts`, `domains`, `test_first`, `contract_change`, `behaviour_delta`, `threat_rows` |
 | `impact-assessment-agent` | `risk_counts`, `size`, `effort`, `domains`, `test_suite`, `contract_change`, `change_kind` |
 | `context-extractor-agent` | `status` |

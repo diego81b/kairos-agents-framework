@@ -11,7 +11,7 @@ Text moved out of `orchestrator-agent`, which names the point where it applies. 
 
 At Step 0e, after Impact Grounding and its HITL steps 0 to 2 return, before the Start Gate. Only when `derivation = on` and `analysis` or `development` is in `areas` (a run that reviews or delivers has code, not an intent to clarify).
 
-It does not run, and `readiness` is `ready`, when the issue is **ready by construction**: an `Analysis: <folder>` pointer, an existing `01-requirements.md` or `00d-interview.md` in the folder, or an issue in the `_issues.md` layout KAIROS writes. It never runs on a resumed run (`ledger/run.md` read back in Step 0b), and `run.md`'s `readiness` is read back as it stands; a missing value reads as `ready`.
+It does not run, and `readiness` is `ready`, when the issue is **ready by construction**: an `Analysis: <folder>` pointer, an existing `01-requirements.md` or `00d-interview.md` in the folder, or an issue in the `_issues.md` layout KAIROS writes ([`issue-text`](../issue-text/SKILL.md) §3): it opens with `**Goal:**` and holds an `**Acceptance criteria**` list whose lines end in `(AC-n)`. It never runs on a resumed run (`ledger/run.md` read back in Step 0b), and `run.md`'s `readiness` is read back as it stands; a missing value reads as `ready`.
 
 ## 2. The three signals
 
@@ -19,7 +19,7 @@ It does not run, and `readiness` is `ready`, when the issue is **ready by constr
 |---|---|
 | S1 No outcome | The issue states no observable result: no expected behaviour, no `AC-n` or acceptance list, no before and after. |
 | S2 No surface | The issue names no screen, endpoint, entity, role, file or job. |
-| S3 Unknown | `00b-impact.md` reports two or more unknown facts or two or more `Open` rows. |
+| S3 Unknown | `00b-impact.md` reports two or more unknown facts or two or more `Open` rows. Read both from the body: a fact is unknown when its `## Pipeline Facts` row says `unknown` (the frontmatter carries the prudent value, never `unknown`), and an `Open` row is a `## Open Questions` row with an empty Disposition. |
 
 **Thin** means two or more of the three. S1 and S2 are read from prose, so the verdict is never silent: print the line `Issue: thin (S1, S3): <one clause each>` and ask.
 

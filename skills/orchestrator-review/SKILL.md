@@ -46,7 +46,7 @@ A `low` row keeps the automatic Accept of step 2, except a row of `Extra:`, `Iss
 | `Design:` | Change the design | `Scope: design change - <what>` naming the decision `Dn`, then stop as **Stop here** does (`gate_pending`, `run_status: stopped`); the line says which phase to start again from (`architect-agent`), which **Start a new run** re-derives |
 | `Design:` | Accept | no write |
 
-A `Scope:` row is a decision the person just made, so C does not grow for the row itself; a `Decide:`-class row (`Issue:`, `Design:`) adds 2 to C when it is raised, as a scope event does.
+What a `Scope:` row costs the attention meter is set in [`orchestrator-autonomy`](../orchestrator-autonomy/SKILL.md) §3 (+1 when the person took the `(Recommended)` option unchanged, +2 otherwise). An `Issue:`, `Design:` or `Unsure:` row adds 2 to C when it is raised, and the `Scope:` row its Escalate answer writes is not counted again.
 
 ## 3. Protect the work done
 
