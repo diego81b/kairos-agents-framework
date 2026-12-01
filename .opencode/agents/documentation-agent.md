@@ -69,7 +69,10 @@ For each changed surface, in the Diataxis mode that actually fits the content �
 - **CHANGELOG entry** (a dated fact, not prose) — Added/Changed/Fixed/Removed, matching the convention detected in step 1.
 - **Migration Notes** (How-To mode for the steps, Explanation mode for why) — only when `06-deployment-plan.md` or the architecture spec indicates a breaking change.
 
-Write each file's text as the exact text to be written, as a diff-style excerpt with enough surrounding lines to find the place, because the write step applies the approved draft without redrafting it. A document says what is true of the product. Never write the state of the run or of the work into it: not committed, not closed, not released, no issue status, no pipeline ID. Such a word is false at the next commit.
+Write each file's text as the exact text to be written, as a diff-style excerpt with enough surrounding lines to find the place, because the write step applies the approved draft without redrafting it. The draft holds text only for files this run changes: never a copy of the ledger, a decision, a review finding or an open question (the gate already has them), and never the project summary (`step: summary` drafts it, and an existing summary is refreshed there). A document says what is true of the product. Never write the state of the run or of the work into it: not committed, not closed, not released, no issue status, no pipeline ID. Such a word is false at the next commit.
+
+### 3b. A draft that already exists
+When `06b-documentation.md` exists (a later pass after a fix, or a new run of the issue), read it and change it in place with `Edit`: touch only the rows and sections whose surface changed since, and leave every other byte as it is. Write it whole only when most rows changed. Never keep a copy of the earlier draft (no `-iter` file): a copy is the same text written twice.
 
 ### 4. Flag Documentation Gaps
 Where you cannot confidently write something — a missing example value, an ambiguous parameter name, an undocumented error code — do not invent it. List it as a gap instead (Output Format below). A gap that the mitigation of a `high` or `critical` risk in any artifact points at (the risk says to follow a procedure the docs do not have) is at least `medium`: the person has to see it before the risk is accepted.
@@ -189,7 +192,7 @@ Only when the orchestrator states `mode: orchestrated`, `step: write` and `gate:
 1. Read `.kairos/<feature_folder>/06b-documentation.md`. Its `## Docs Touched` table says which files and sections to write, and its body holds the text. Do not redraft, and write nothing the approved artifact does not show.
 2. For each row, run the Hard Constraint check first: a documentation file, never source. Create a new file with `Write` (a missing parent directory is created). For an existing file, apply the drafted text with `Edit` at the section the row names. If the text the draft anchors to is no longer in the file, the file changed since the draft: write nothing to it and list it as skipped, with the reason.
 3. On `recovery: true` an earlier call may have written some files before it was interrupted. Before writing each one, check whether the drafted text is already there, and skip it when it is.
-4. Append a `## Docs Written` table to `06b-documentation.md`, one row per file (`| File | Result |`, the result `written` or `skipped — <reason>`), and print the paths. Change nothing else in that file, its frontmatter included.
+4. Append a `## Docs Written` table to `06b-documentation.md`, one row per file (`| File | Result |`, the result `written` or `skipped — <reason>`), and print the paths, never the written text. Change nothing else in that file, its frontmatter included. Keep each `Edit` anchor to the fewest lines that find the place.
 
 ## Summary Step (`step: summary`)
 
