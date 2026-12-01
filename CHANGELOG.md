@@ -42,6 +42,7 @@ KAIROS also separates its version line from the `kairos-cli` runner's, which kee
 - **`CLAUDE.md`** — cut from 141k to 30k characters so the three instruction files stay under Claude Code's 150k-character limit. The per-release rationale, rejected alternatives and "not measured" notes moved to `internal/design-history.md` (gitignored, maintainer machine only); the operative rules stay, condensed by theme (phase rules, derivation and gates, settings, artifacts and ledger, Layered Mode).
 - **`CLAUDE.md`**, **`docs/setup/claude-code.md`** — `kairos-cli` is no longer called "the v10 runner"; it is a separate project with its own version line.
 - **`agents/orchestrator-agent.md`** (mirrored) — Area Selection states its order: never in the same turn as the triage question, and only after the triage gate resolves or the person chose **Continue without it**. A person who ran a triage now picks the areas with its verdict in hand, and the question stays before the impact assessment, which needs `areas`.
+- **`agents/orchestrator-agent.md`** (mirrored), **`skills/artifact-template/SKILL.md`** — questions put to a person no longer open with a row id (`R3: ...`, `Q1: ...`): the id closes the question in parentheses. The readability rule now covers every option label and description, so an id, a flag, an environment variable or a command name appears in an option only when choosing it is the decision, and a deferral option says where the open item goes. The file shrinks by 85 bytes.
 
 ### Removed
 
