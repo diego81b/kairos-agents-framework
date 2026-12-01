@@ -14,9 +14,11 @@ Read by `orchestrator-agent` only. It decides how many questions a run asks. It 
 | Value | T | Behaviour |
 |---|---|---|
 | `ask` | 0 | Today's behaviour. No meter, no auto-decision, nothing from this skill. |
-| `shadow` | 24 | Behaves exactly as `ask`, but computes S0, C and U at every decision and appends `shadow:` log lines (below). Opt-in, for calibration. |
-| `balanced` | 24 | Default. Sections 4 to 7. The review gate never continues. |
-| `trust` | 36 | As `balanced`, and the review gate may continue (section 6) for `simple_fix` and `medium`. |
+| `shadow` | 30 | Behaves exactly as `ask`, decides nothing, but computes S0, C and U at every decision and appends `shadow:` log lines (below). Opt-in, for calibration. |
+| `balanced` | 30 | Default. Sections 4 to 7. The review gate never continues. |
+| `trust` | 42 | As `balanced`, and the review gate may continue (section 6) for `simple_fix` and `medium`. |
+
+The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5, 12 and 22), all on `shadow`, answered 76 of 77 questions with the `(Recommended)` option, and the run with S0 22 had a room of 2, so nothing it asked could have been decided. 30 and 42 keep the same 12 points between the two values. Still a first cut: three runs, one project.
 
 `ask all`, `chiedi tutto`, `every gate` or `ogni gate` typed at any gate sets `autonomy: ask` for the rest of the run (and, for the two gate phrases, what the gate-setting correction already does). The Start Gate's **Change the pipeline** accepts the same words and `balanced`, `trust`, `shadow`. Interrupting the session halts at once.
 
@@ -31,7 +33,7 @@ Read by `orchestrator-agent` only. It decides how many questions a run asks. It 
 7. Destructive or irreversible acts: the phase-file cleanup (unless the person's own `cleanup:` setting answers it, which is a standing human answer and not a dial decision), a data migration or rollback row rated `high`.
 8. Failure states: a review loop exhausted with a `Work:` row of `high` or `critical` impact or an `AC-n` gap still standing, an `Unsure:` row kept open or an `AC-n` gap at the review gate ([`orchestrator-review`](../orchestrator-review/SKILL.md) §5), a stalled run, a failed contract check, a failing test.
 9. A `critical` row of any agent.
-10. A row of `medium` impact or more that names a constraint of a category the person declared (`SECURITY`, `PRIVACY`, `COMPLIANCE`): it skips the `quick_fix_mode` widening too. And every row at the architecture and plan gates while `domains` hold `auth` or `db`.
+10. A row of `medium` impact or more that names a constraint of a category the person declared (`SECURITY`, `PRIVACY`, `COMPLIANCE`): it skips the `quick_fix_mode` widening too. And every row of `medium` impact or more at the architecture and plan gates while `domains` hold `auth` or `db`.
 11. A `test-verifier-agent` row that names an `AC-n` with no covering test and no `VERIFICATION` row. It skips the automatic Accept of `low` rows and the `quick_fix_mode` widening too, at every dial value.
 12. The readiness question of Step 0e (`Interview first`, `Proceed as written`, `Stop here`) and the interview questions ([`orchestrator-readiness`](../orchestrator-readiness/SKILL.md)).
 13. A reviewer row of cause `Extra:`, `Issue:`, `Design:` or `Unsure:`, `low` ones included: it skips both automatic Accepts and the auto-decision at every dial value ([`orchestrator-review`](../orchestrator-review/SKILL.md) §2).
@@ -78,12 +80,14 @@ The result is the agent's cell below, and it is taken only when it equals the me
 |---|---|---|
 | `pm-agent`, `architect-agent` | Accept | ask |
 | `implementer-*` plan risks | Accept | Mitigate now |
-| `impact-assessment-agent` | ask | ask |
+| `impact-assessment-agent` | Accept | Mitigate now |
 | `code-reviewer-agent`, `test-verifier-agent` | ask (never auto-Accepted: the person agreed with Accept on 1 reviewer `medium` row in 8) | ask |
 | `security-reviewer-agent` | ask | ask |
 | `qa-plan-agent` | Accept, except `open question` and `automatable gap` rows (ask) | ask |
 | `release-planner-agent` | Accept | Mitigate now, ask when the row is about a migration or rollback |
 | `documentation-agent` | Accept | ask |
+
+**Carried rows.** A row whose Description names a constraint `Cn` or decision `Dn` already in the ledger, whose mechanical `(Recommended)` option is **Accept**, and whose Fix adds no file, case or alternative beyond that row, is decided **Accept** whatever the room, at U cost 1: the ledger row already binds the implementer, so Accept changes nothing, and the same risk raised by the next agent is not asked again. Never for floor items 1 to 9, 11, 12 and 13 (item 10 does not stop it). Log `carried: R3 Accept (C8)`. In three real runs one SQL-test risk came back as a new row at four gates, bound by `C8` each time.
 
 A row decided here is written exactly as the person's pick would have been (Disposition cell, ledger row), with two differences: the ledger note ends `(auto-decided)` (`MUST — from 03 R2 (auto-decided)`), and an entry goes into `run.md`'s `auto_decided`. A fix pass started by an auto Mitigate now counts against the run's auto-fix budget.
 
