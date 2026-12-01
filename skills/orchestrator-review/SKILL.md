@@ -22,7 +22,7 @@ A row that fails is read as `Unsure:`: rewrite its prefix in the artifact, log `
 
 ## 2. Recommended option by cause
 
-HITL step 2 marks one option `(Recommended)` from the row's impact. For a row with a cause, this table marks it instead, with the reason in one clause. It changes the label and nothing else: every option stays available, and a person who picks another is never overruled.
+HITL step 2 marks one option `(Recommended)` from the row's impact. For a row with a cause, this table marks it instead, with the reason in one clause. It changes the label and nothing else: every option stays available, and a person who picks another is never overruled. Option names in this table are keys; the person sees the wording of the Risk Disposition Loop's **Option wording** bullet.
 
 | Cause | Recommended | Why |
 |---|---|---|

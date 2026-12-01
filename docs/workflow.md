@@ -473,6 +473,18 @@ Feature folders written before v8.5.0 (with `_recap.md` or `audit-log.md`, or ph
 
 `open-questions.md` uses `🔴 open`, `✓ answered`, and `⚠ deferred`. A risk the human chose to **Defer** at a gate is written `⚠ deferred`, not `🔴 open`: nobody will answer it, so it is left out of the open-question count every gate shows, and the release plan lists it as a risk knowingly taken. A deferred row written by an older version, still `🔴 open` but marked `deferred risk`, is counted the same way.
 
+**What you see at a risk row.** The gate words each option for what it does, in your language, and this page and the artifacts keep the short names. The name is what is written in the `Disposition` cell, the log and the ledger notes. Typing either the name or the wording answers the row.
+
+| Shown at the gate | Name in the artifacts |
+|---|---|
+| Accept the risk, change nothing | **Accept** |
+| Fix it in this run | **Mitigate now** |
+| Someone else must decide | **Escalate** |
+| Ship with it, track it as an issue | **Defer** |
+| The issue's premise is wrong | **Refute premise** |
+| Leave it open and continue | **Keep it open and go on** |
+| Stop and wait for the answer | **Stop here** |
+
 **Defer means tracked as a separate issue.** Each Deferred finding also gets an entry in `.kairos/<feature_folder>/_findings.md`, written for someone who never saw the pipeline and shaped as a SMART issue: the problem, how to reproduce it (only steps the artifacts show; a finding seen only in code says so), why it matters to the customer, one proposed fix, a pass-or-fail `Done when` and the evidence behind it (what was run, what was only read), with the technical trace in the last line. An entry carries no date, deadline or estimate: they would be guesses, so owner and schedule are set in the tracker by a person. You are told in three places: one line right after the gate that deferred it, the `## Accepted Risks` row of `_tracking.md` (which ends with a pointer to the entry's title), and the closing summary, which also appears when you stop the pipeline early. The summary lists the file and what to do with it: check the evidence, paste each entry as one issue, send a customer only the problem, why it matters and the proposed fix. KAIROS files nothing and never reads the file back, and the cleanup never deletes it. Choose **Mitigate now** to fix a finding in this run instead. Not measured: no run has used it, so read the entries people rewrite before filing as the sign the layout is wrong.
 
 An **Escalate** writes two rows that point at each other: the `BLOCKING` constraint names its question (`BLOCKING — see Q7`), and the question names the constraint. The full re-walks (architect, and release planner when it runs) close the constraint from the question's answer, so answering the question is enough; without the release planner, the close-out lists any constraint still open.
