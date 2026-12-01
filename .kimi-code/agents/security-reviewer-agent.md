@@ -159,7 +159,7 @@ Ordered by severity: `critical` first, then `high`, then `medium`, then `low`.
 | F1 | `[authorization]` at `path/to/file:42` — how an attacker sets up the request and what they gain | high | concrete, specific remediation — what to add, change, or remove | *(filled by gate)* |
 ```
 
-Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic — and for the `## Ledger Update` block (§5) that closes the body.
+Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic — and for the `## Ledger Update` block (§5) that closes the body. On a recheck or a `final_pass: true` run, `## Contract Enforcement` follows the delta shape of §7 and no section the template does not list is added; the findings are never narrowed.
 
 Table columns:
 - **ID** — `F1`, `F2`, … stable per finding.

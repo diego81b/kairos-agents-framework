@@ -182,7 +182,7 @@ convergence_signal: { issues_critical_high: 2, iteration: 1 }
 | Testing | ✓ PASS |
 | Simplicity | ✓ PASS |
 
-All eight rows are always present. `✓ PASS` / `✗ FAIL`, or `N/A — <reason>` for the two that can be out of scope: Accessibility when no `ACCESSIBILITY` constraint row was declared, Testing on the no-TDD path. An `N/A` never counts as a FAIL.
+On a first review all eight rows are always present (a recheck follows the delta shape of §7). `✓ PASS` / `✗ FAIL`, or `N/A — <reason>` for the two that can be out of scope: Accessibility when no `ACCESSIBILITY` constraint row was declared, Testing on the no-TDD path. An `N/A` never counts as a FAIL.
 
 ## Issues
 Ordered by severity: critical first, then high, then medium, then low.
@@ -205,7 +205,7 @@ Follow [`artifact-bookkeeping`](../skills/artifact-bookkeeping/SKILL.md) for the
 
 Before adding an issue to the table, verify it isn't a false positive: trace the actual code path (e.g. confirm input flagged as unvalidated isn't actually validated by upstream middleware) rather than flagging from pattern match alone.
 
-Every row opens its Description with an anchor and a cause (`Work:`, `Extra:`, `Issue:`, `Design:`, `Pre-existing:`, `Taste:`, `Unsure:`) and ends with an `Evidence:` clause, as [`artifact-template`](../skills/artifact-template/SKILL.md) §7 says. Judge the change against what was agreed, not against the code you would have written: a style or simplification point with no anchor is `Taste:`, never above `medium`. On a recheck or a `final_pass: true` run, report only rows about the fix itself.
+Every row opens its Description with an anchor and a cause (`Work:`, `Extra:`, `Issue:`, `Design:`, `Pre-existing:`, `Taste:`, `Unsure:`) and ends with an `Evidence:` clause, as [`artifact-template`](../skills/artifact-template/SKILL.md) §7 says. Judge the change against what was agreed, not against the code you would have written: a style or simplification point with no anchor is `Taste:`, never above `medium`. On a recheck or a `final_pass: true` run, report only rows about the fix itself, in the delta shape of §7.
 
 If an issue's reasoning doesn't fit one row, keep a one-line Description with a "see below" pointer and add a short prose paragraph immediately under the table for that issue — the table itself keeps exactly these 5 columns so the disposition loop can still parse it.
 
