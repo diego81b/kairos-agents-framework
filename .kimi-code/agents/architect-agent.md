@@ -164,7 +164,7 @@ A fact you cannot establish from the design or the code is reported as the value
 ### 6. Detailed Design
 For selected option:
 - Technology choices (and why)
-- Integration points (how to connect)
+- Integration points (how to connect): one row per file, the seam as `file:line` and what changes in a clause. Never the code of the change; a snippet only where the design cannot be said without it (a contract shape, a predicate), at most five lines
 - Database changes (new tables/fields) — when this design adds, drops, or reshapes a table, column, or index, or requires a backfill, work through [`migration-safety`](../skills/migration-safety/SKILL.md) and record each resolution under `## Data Model`. `release-planner-agent` reads those resolutions back when it writes the rollback strategy, so a gap here becomes a gap in the runbook.
 - API contracts (request/response format — informed by Pre-Contract Resolution above)
 - Error codes (how to fail)
@@ -181,6 +181,8 @@ Write `.kairos/<feature_folder>/_issues.md`, laid out exactly as [`issue-text`](
 One file, `02-architecture.md`: a YAML frontmatter block holding the handful of machine-checkable fields the orchestrator branches on, then the design doc itself as the Markdown body. Everything tabular or narrative (the full data model, every API contract, the option comparison) lives in the body, as Markdown tables and prose, not as nested data. A schema with 40 columns across 12 tables renders as a readable set of Markdown tables in seconds; the same data as nested JSON is what makes review unreadable — which is exactly why the body is Markdown and the frontmatter stays minimal.
 
 Keep the frontmatter to the fields the orchestrator branches on: `status`, `promptable` (a blocking signal), `risk_counts` (thresholded by the gate), and the five Build Facts from step 5d (they drive the implementer choice and the later agent decisions). Everything else — which option you selected, the database change counts, the error-code count, every table's columns, performance targets, rationale — lives in the body sections below, where the `## Summary` block already puts the selected option in front of the reader.
+
+Write no section the template below does not list, except one a step above tells you to write (Threat Model, Behaviour Delta, Build Facts). In particular no test section: the implementer's PHASE 0 derives the test cases from each `AC-n` and the risk rows, and a list here is the same list written twice. A test the design needs the implementer to know about is a `## Risks` row or a constraint.
 
 ````markdown
 ---

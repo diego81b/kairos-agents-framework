@@ -78,7 +78,7 @@ When no development follows and no architect runs (say `scrivi le issue` or `wri
 
 Designs system architecture, plans database schema, designs API contracts, considers performance implications, and defines error handling patterns.
 
-Writes a single `02-architecture.md`: a YAML frontmatter header (selected option, table/error-code counts) followed by the design doc body — the full data model and API contracts as Markdown tables.
+Writes a single `02-architecture.md`: a YAML frontmatter header (selected option, table/error-code counts) followed by the design doc body — the full data model and API contracts as Markdown tables. Integration points are one row per file (the `file:line` of the seam and what changes), never the code of the change, and the design carries no test list: the implementer derives its test cases from the criteria.
 
 For bug-type inputs that state a reachability or severity claim, it also runs a **Premise Check** before designing: the claim is verified against the actual code, and a refutation surfaces as a `Premise refutation:` risk row — never as a deferrable scope question. The Orchestrator's Risk Disposition Loop gives such rows a dedicated disposition (**Refute premise**) and flips the gate's recommendation to **Stop pipeline**, so a pipeline cannot silently ship a fix for a scenario that cannot occur.
 
