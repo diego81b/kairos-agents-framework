@@ -32,7 +32,7 @@ KAIROS also separates its version line from the `kairos-cli` runner's, which kee
 
 ### Changed
 
-- **`agents/orchestrator-agent.md`** (mirrored) — the default `autonomy` is `balanced`. A test-verifier row that names an `AC-n` with no covering test and no `VERIFICATION` row is asked at every value, and no longer accepted by `quick_fix_mode`; a row of medium impact or more on a `SECURITY`, `PRIVACY` or `COMPLIANCE` constraint skips the same shortcut; `issues_critical_high` and `ac_gaps` count `Work:` and unprefixed rows only, so the automatic fix loop no longer works on `Extra:`, `Issue:`, `Design:`, `Unsure:`, `Taste:` or `Pre-existing:` rows. The file ends 81 bytes smaller than in 9.10.0 (the ceiling is 220,000).
+- **`agents/orchestrator-agent.md`** (mirrored) — the default `autonomy` is `balanced`. A test-verifier row that names an `AC-n` with no covering test and no `VERIFICATION` row is asked at every value, and no longer accepted by `quick_fix_mode`; a row of medium impact or more on a `SECURITY`, `PRIVACY` or `COMPLIANCE` constraint skips the same shortcut; `issues_critical_high` and `ac_gaps` count `Work:` and unprefixed rows only, so the automatic fix loop no longer works on `Extra:`, `Issue:`, `Design:`, `Unsure:`, `Taste:` or `Pre-existing:` rows.
 - **`agents/orchestrator-agent.md`** (mirrored) — a saved checklist with no `Auto-fix` line takes the auto-fix budget of its effort, like every other path.
 - **`docs/customizing.md`** — rewritten: opens with the five things most people change, lists every key with the place that wins, ends with a troubleshooting table. The gate, setting and skill counts the new skills made stale are updated in `docs/overview.md`, `docs/workflow.md`, `docs/agent-files.md` and every `docs/setup/*.md`.
 
