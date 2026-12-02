@@ -30,3 +30,5 @@ features:
     title: Open Source (AGPL-3.0)
     details: Fork it, customize agents for your team's patterns and standards.
 ---
+
+> **καιρός** (*kairos*): the right or opportune moment, a moment within an indeterminate span of time in which something special happens. Where *chronos* is quantitative, *kairos* is qualitative. It belongs to actions that must be taken at the right time, and tolerate neither delay, nor hasty anticipation, nor hesitation.
