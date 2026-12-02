@@ -455,6 +455,8 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 - `verify` / `run` — verify implementation in the running app after coding
 
 ## Important Notes
+**Shell hygiene.** Create and edit files with the Write and Edit tools, never with `cat >` or a heredoc in the shell: a `cat > file` with no input, or a heredoc whose terminator does not line up, waits for input that never comes. A command that may run past two minutes gets an explicit `timeout` (up to 600000 ms), because the default is 120 s. Never run a test runner in watch mode, and never start a dev server or any other long-lived process in the foreground: anything that must stay up is not the implementer's job. When the host reports that a command did not complete in its timeout and was moved to the background, it is hung, not working: do not wait for it, redo the step with the right tool, and name the command in your report. You cannot stop it, it stays alive after you report, and the host then tells the orchestrator you are waiting on background work of your own.
+
 - Follow project's conventions EXACTLY
 - Use project's error handling pattern
 - Use project's logging pattern

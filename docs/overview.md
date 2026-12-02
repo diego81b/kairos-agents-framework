@@ -111,7 +111,7 @@ Not every task needs the full pipeline, and you don't pick agents from a menu. T
 |---|---|
 | **At the start** | `pm-agent`, `architect-agent`, whether code is written at all, `code-reviewer-agent` |
 | **Right before the plan** | which implementer: `implementer-tdd-agent`, the code-first `implementer-coder-agent`, or Layered Mode (offered, with a note that its cost is not measured) |
-| **At the implementation gate** | `test-verifier-agent` (the diff has a test file), `security-reviewer-agent` |
+| **At the implementation gate** | `test-verifier-agent` (the diff has a test file, or code in a project with a test suite), `security-reviewer-agent` |
 | **At the review gate** | `qa-plan-agent`, `documentation-agent` (`release-planner-agent` is never derived: you add it) |
 
 Before the first agent runs, the **Start Gate** shows the derived pipeline, the rule behind each agent, the effort and the auto-fix budget, and asks one question: start, change the pipeline, request changes, or stop. Every later decision is printed at the gate before it, with the rule that fired. A free-text reply at any of those gates is a correction (`add release-planner`, `add security-reviewer`, `effort medium`): it holds for the rest of the run and is logged in `_tracking.md`. In IDEs without the interactive prompt (Cursor, JetBrains/Copilot, Codex CLI, OpenCode) the same gate is printed as a typed menu.

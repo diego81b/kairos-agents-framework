@@ -57,7 +57,7 @@ At `medium`, the `auth` domain makes the architect's rule fire, and it makes the
 | `architect-agent` | skipped | `medium`, no `db` or `auth`, no contract change |
 | implementer | `implementer-tdd-agent` | the project has a suite and there is no architecture to say otherwise |
 | `code-reviewer-agent` | runs | an implementer runs |
-| `test-verifier-agent`, `security-reviewer-agent` | decided at the implementation gate | test files written, and a `SECURITY` constraint the requirements declared |
+| `test-verifier-agent`, `security-reviewer-agent` | decided at the implementation gate | test files written (or code, in a project with a test suite), and a `SECURITY` constraint the requirements declared |
 | `qa-plan-agent` | decided at the review gate | the project verifies features by hand and the change touches the frontend |
 
 **What you see.** The requirements gate continues on its own if the analysis left no open question, no scope change and no blocking constraint. Otherwise it asks. The plan gate asks. If the implementation gate continues on its own, its line carries a `Decided here` block with the two reviewers it just added and the rule behind each. There is no question to correct them at, so interrupt the session if you want to change one, or reply `every gate` at the Start Gate to be asked there. The review wave runs, the review gate asks, a fix pass follows, and the QA plan gate ends the run with a plan written for a person who tests by hand.
@@ -89,7 +89,7 @@ Effort: simple_fix
 Add: implementer-tdd-agent
 ```
 
-`Effort: simple_fix` keeps the short path. An implementer named in `Add:` beats the `simple_fix` rule, so `implementer-tdd-agent` runs test-first in its combined step. `test-verifier-agent` runs at the implementation gate whenever a test file was written, `simple_fix` included. There is no acceptance-criteria list to map tests against, because no `pm-agent` ran. Without the `Add:` line the code-first implementer already requires a regression test that fails without the fix, so add it only when the order (test first) matters to you. The details are in [Pipeline Templates](/setup/templates#short-path-with-stronger-tests).
+`Effort: simple_fix` keeps the short path. An implementer named in `Add:` beats the `simple_fix` rule, so `implementer-tdd-agent` runs test-first in its combined step. `test-verifier-agent` runs at the implementation gate whenever a test file was written, or code in a project with a test suite, `simple_fix` included. There is no acceptance-criteria list to map tests against, because no `pm-agent` ran. Without the `Add:` line the code-first implementer already requires a regression test that fails without the fix, so add it only when the order (test first) matters to you. The details are in [Pipeline Templates](/setup/templates#short-path-with-stronger-tests).
 
 ---
 

@@ -109,7 +109,7 @@ It runs as two Orchestrator invocations. Step 3a produces the implementation pla
 
 Generates production-ready code **first, then the tests the project calls for** — no RED → GREEN cycle. Its plan carries a `## Test Decision`: where the touched modules already have tests it must extend them, a bug fix gets a regression test that fails without the fix, and a project with no test suite gets no tests plus a stated way the change was verified. Skipping tests anywhere else needs a written reason visible at the plan gate, and it never adds a test framework. Follows the same two-gate, two-invocation workflow as the TDD Implementer (step 3a plan approval, step 3b implementation approval), except on a `simple_fix`, where it runs once (`step: 3ab`), writes the plan file and goes straight on, so there is no plan gate. Compatible with all platforms.
 
-The Orchestrator chooses it, right before the plan, for a `simple_fix`, for a project with no test suite, and when the architecture reports `test_first: no`; Test Verifier runs whenever it wrote a test.
+The Orchestrator chooses it, right before the plan, for a `simple_fix`, for a project with no test suite, and when the architecture reports `test_first: no`; Test Verifier runs whenever it wrote a test, or wrote code in a project that has a test suite.
 
 ::: tip Optional enhancements
 **Skills:** `coding-discipline` (internal), `verify` / `run` (built-in)

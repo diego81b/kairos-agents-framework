@@ -9,7 +9,7 @@ Read by `orchestrator-agent` only. It decides how many questions a run asks. It 
 
 ## 1. The dial
 
-`autonomy` is one of `ask`, `shadow`, `balanced`, `trust`. Resolve it once, at Step 0f, in this order: a phrase of the launch prompt (`chiedi tutto` or `ask all` gives `ask`; `fidati` or `trust` gives `trust`), then the `autonomy:` line of the project's `.kairos-cfg/config` (project folder only, never the home folder), then `balanced`. A saved `## KAIROS Pipeline` carries no autonomy line and never overrides the prompt. An unknown value reads as `balanced` and is named in the Start Gate line.
+`autonomy` is one of `ask`, `shadow`, `balanced`, `trust`. Resolve it once, at Step 0f, in this order: a phrase of the launch prompt (`chiedi tutto` or `ask all` gives `ask`; `fidati` or `trust` gives `trust`), then the `autonomy:` line of the project's `.kairos-cfg/config` (project folder only, never the home folder), then `balanced`. A saved `## KAIROS Pipeline` carries no autonomy line and never overrides the prompt. An unknown value reads as `balanced` and is named in the Start Gate line. A phrase counts only when it stands alone (a whole line, or a clause between commas or semicolons): `trust` inside a sentence sets nothing. The config line is exactly `autonomy: <value>`, the value trimmed and case-insensitive.
 
 | Value | T | Behaviour |
 |---|---|---|
@@ -87,7 +87,7 @@ The result is the agent's cell below, and it is taken only when it equals the me
 | `release-planner-agent` | Accept | Mitigate now, ask when the row is about a migration or rollback |
 | `documentation-agent` | Accept | ask |
 
-**Carried rows.** A row whose Description names a constraint `Cn` or decision `Dn` already in the ledger, whose mechanical `(Recommended)` option is **Accept**, and whose Fix adds no file, case or alternative beyond that row, is decided **Accept** whatever the room, at U cost 1: the ledger row already binds the implementer, so Accept changes nothing, and the same risk raised by the next agent is not asked again. Never for floor items 1 to 9, 11, 12 and 13 (item 10 does not stop it). Log `carried: R3 Accept (C8)`. In three real runs one SQL-test risk came back as a new row at four gates, bound by `C8` each time.
+**Carried rows.** A row whose Description names a constraint `Cn` or decision `Dn` already in the ledger, whose mechanical `(Recommended)` option is **Accept**, and whose Fix adds no file, case or alternative beyond that row, is decided **Accept** whatever the room, at U cost 1: the ledger row already binds the implementer, so Accept changes nothing, and the same risk raised by the next agent is not asked again. Never for a row any floor item of section 2 holds, item 10 included. Log `carried: R3 Accept (C8)`. In three real runs one SQL-test risk came back as a new row at four gates, bound by `C8` each time.
 
 A row decided here is written exactly as the person's pick would have been (Disposition cell, ledger row), with two differences: the ledger note ends `(auto-decided)` (`MUST — from 03 R2 (auto-decided)`), and an entry goes into `run.md`'s `auto_decided`. A fix pass started by an auto Mitigate now counts against the run's auto-fix budget.
 
@@ -110,7 +110,7 @@ Held in `run.md` as `drift: green | yellow | red`. A change of level is one log 
 
 ## 6. Gates that may continue
 
-Beyond HITL step 1c (waves) and step 2b (bug triage, requirements, last wave), `balanced` and `trust` let these continue, each only when `phase_gates` is `on_signal` and `C + U + cost < T`, and none when drift is yellow or red or a floor item holds. A continued gate runs every check a gate runs (step 0, step 1b, step 2) and logs as step 2b does, adding `rule:`.
+Beyond HITL step 1c (waves) and step 2b (bug triage, requirements, last wave), `balanced` and `trust` let these continue, each only when `phase_gates` is `on_signal` and `C + U + cost < T`, and none when drift is yellow or red or a floor item holds. A continued gate runs every check a gate runs (step 0, step 1b, step 2) and logs as step 2b does, adding `rule:`. Like step 2b, it sets `gate_pending` back to `-` in the same `run.md` edit as the next `in_flight` entry.
 
 1. **Release plan** (`06-deployment-plan.md`): status not `blocked`, no row asked at step 2, nothing about a migration or rollback rated `high`.
 2. **Architecture** (`02-architecture.md`): `promptable: yes`, `effort` not `significant_rework`, `contract_change` none, `domains` hold no `db` or `auth`, and the phase added no open question, `Scope:` decision or `BLOCKING` constraint.

@@ -6,6 +6,38 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.0.2 — December 2, 2026
+
+### Added
+
+- **`agents/orchestrator-agent.md`** (mirrored), **`docs/workflow.md`** — the Start Gate records `base_commit` (`git rev-parse HEAD`) in `run.md` and prints one warning line when the working tree has uncommitted changes outside `.kairos/`, because the review diff will include them. It never asks and never blocks; a new run in the same folder records its own.
+- **`agents/orchestrator-agent.md`** (mirrored), **`docs/workflow.md`**, **`CLAUDE.md`** — a writer check: around every agent that must not write outside `.kairos/` (all but the implementers, the layer agents and `documentation-agent`) the orchestrator compares `git status` before and after the call. A new path outside `.kairos/` prints `wrote outside .kairos/` and becomes a high-impact row in that artifact's table, or a line at the gate when it has none. Skipped outside a git repository.
+- **`agents/orchestrator-agent.md`** (mirrored), **`docs/workflow.md`** — when an `orchestrator-*` skill cannot be read, the orchestrator names it in one line instead of improvising: `orchestrator-autonomy` runs the run as `autonomy: ask` (its floor and meter live only there), any other asks the person at that step.
+
+### Changed
+
+- **`agents/orchestrator-agent.md`** (mirrored), **`docs/workflow.md`** — the "file on neither of the plan's lists" signal at a wave gate and at the last Phase 3 gate now reads the touched files from git (changes since `base_commit`, plus untracked files, `.kairos/` excluded) as well as from the implementer's Pass Log, so a file the implementer did not report is still seen. Without `base_commit` it reads the Pass Log alone.
+- **`agents/orchestrator-agent.md`**, **`agents/implementer-coder-agent.md`** (mirrored), **`docs/`** — `test-verifier-agent` also runs when the implementation wrote a code file and the project has a test suite, not only when it wrote a test, so a code-only change with an existing suite still gets the suite run.
+- **`skills/orchestrator-autonomy/SKILL.md`**, **`agents/orchestrator-agent.md`** (mirrored), **`docs/customizing.md`** — a dial phrase (`trust`, `fidati`, `ask all`, `chiedi tutto`) selects a value only when it stands alone (a whole line, or a clause between commas or semicolons); the same word inside a sentence sets nothing. The config line is exactly `autonomy: <value>`, trimmed and case-insensitive.
+- **`agents/orchestrator-agent.md`** (mirrored), **`CLAUDE.md`**, **`docs/workflow.md`** — the recheck selection matches the Selection Rules row: `test-verifier-agent` also runs after a fix pass that wrote a non-test code file when the project has a test suite. That recheck run is targeted per `skills/test-scope` (related tests of the files the pass wrote, never the full suite), so a small fix costs a small run. The other recheck conditions and the unreadable-diff rule are unchanged.
+
+### Fixed
+
+- **`agents/orchestrator-agent.md`** (mirrored), **`skills/orchestrator-resume/SKILL.md`** — a session that ended in the middle of the row-by-row questions of a gate resumed past that gate. The open gate is now recorded in `run.md` the moment the agent returns, before the first question, and a resume re-opens it; rows already answered keep their answer.
+- **`skills/orchestrator-resume/SKILL.md`**, **`agents/orchestrator-agent.md`** (mirrored) — resume read `_tracking.md` to learn whether the QA plan was delivered and the documentation written, against its own rule that no decision reads that file. `run.md` now carries `qa_delivered` and `docs_written`, and resume reads those; a `run.md` without them means no.
+- **`skills/orchestrator-autonomy/SKILL.md`** — the carried-rows rule said a row naming a `SECURITY`, `PRIVACY` or `COMPLIANCE` constraint was not stopped by floor item 10, which contradicted the orchestrator (such a row of `medium` impact or more is never decided for the person at any autonomy value). The exception is gone; no floor item is bypassed by a carried row.
+- **`agents/orchestrator-agent.md`** (mirrored), **`skills/orchestrator-autonomy/SKILL.md`**, **`docs/workflow.md`** — a gate continued without asking (wave, phase, recheck, or an autonomy continuation) left the open-gate marker set from the agent's return. A session that ended before the next return then re-opened a gate already passed, and the stop rule for a resumed gate forced a question. A continued gate now clears the marker in the same `run.md` edit that records the next agent as in flight, and an agent with no gate after it writes none.
+
+---
+
+## v10.0.1 — December 2, 2026
+
+### Fixed
+
+- **`agents/implementer-tdd-agent.md`**, **`agents/implementer-coder-agent.md`** (mirrored) — both solo implementers often stayed hung after handing their result back to the orchestrator. Cause: a shell command left running in the background (a heredoc waiting for input, a watch-mode test runner, a dev server) keeps the call open after hand-back. They now carry the same Shell hygiene paragraph as the four layer agents since v9.6.4: files are written with Write and Edit, long commands get an explicit `timeout`, test runners never run in watch mode, no dev server or other long-lived process runs in the foreground, and a command the host moved to the background is treated as hung and named in the report. Not measured on a solo implementer run yet.
+
+---
+
 ## v10.0.0 — November 28, 2026
 
 **BREAKING CHANGE:** a run with no setting now behaves as `autonomy: balanced`, so a team that upgrades sees fewer questions without changing a line, and old feature folders and per-setting files stop being read. To get the 9.x behaviour back, add `autonomy: ask` to `.kairos-cfg/config` (or say `ask all` in the launch prompt); to finish a folder written before v8.5, use 9.10. `docs/whats-new.md` is the reader's version of this entry.

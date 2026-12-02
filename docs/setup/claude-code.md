@@ -355,7 +355,7 @@ You ──► Orchestrator
          ├─[one gate]─► review wave, in parallel
          │           ├── code-reviewer-agent      → 04-review.md
          │           ├── security-reviewer-agent  → 04b-security-review.md (when derived)
-         │           └── test-verifier-agent      → 05-test-verification.md (when tests were written)
+         │           └── test-verifier-agent      → 05-test-verification.md (when tests were written, or code in a project with a test suite)
          │           then one fix pass and a recheck, until nothing blocks
          ├─[gate]─► qa-plan-agent (optional)          → 05b-qa-plan.md
          ├─[gate]─► release-planner-agent (optional)  → 06-deployment-plan.md

@@ -21,7 +21,7 @@ Two formats are read:
 | `architect-agent` | analysis | at the start | effort is `significant_rework`, or `medium` and the change touches `db` or `auth` or changes a contract. Backend and frontend both changing is not a rule: with no contract change the design is two layers edited |
 | an implementer | development | at the start (whether), before the plan (which) | the issue asks for code. A spike or an analysis-only issue writes none |
 | `code-reviewer-agent` | review | at the start | an implementer runs |
-| `test-verifier-agent` | review | at the implementation gate | the implementation wrote or changed a test file, at any effort. In a `simple_fix` there is no `pm-agent`, so it skips the acceptance-criteria mapping and reviews the tests only |
+| `test-verifier-agent` | review | at the implementation gate | the implementation wrote or changed a test file, or wrote code in a project that has a test suite, at any effort. In a `simple_fix` there is no `pm-agent`, so it skips the acceptance-criteria mapping and reviews the tests only |
 | `security-reviewer-agent` | review | at the implementation gate | the change touches `auth` or `integrations`, a `SECURITY`/`PRIVACY`/`COMPLIANCE` constraint exists, or the architecture's threat model produced rows |
 | `qa-plan-agent` | delivery | at the review gate | the project verifies features by hand (asked once per project, at this gate, and only when something below fires) and something is left for a person: no tests were written, an acceptance criterion went to manual verification, or the change touches the frontend. A `VERIFICATION` constraint triggers it in any project |
 | `release-planner-agent` | delivery | at the review gate | none: optional, never derived. Add it with `Add: release-planner-agent`. When the change ships a migration, a configuration key, a deployment or CI file or a dependency change, the gate names that file and the line to add |
@@ -102,7 +102,7 @@ A few phrases in the prompt that starts the run answer the area question in adva
 | `rendi ready`, `rendere ready`, `rendiamo ready`, `make ready`, `make it ready` | `analysis`, with `pm-agent` and `architect-agent` forced on, because a ready issue has requirements and a design |
 | `implementiamo`, `implementa`, `sviluppiamo`, `implement` | all areas (no question asked) |
 | `finalizziamo`, `finalizza`, `chiudiamo la issue`, `chiudi la issue`, `finalize`, `wrap up` | `review` (add `delivery` at the start gate to extend it) |
-| `fix rapido`, `fix veloce`, `esegui un fix rapido`, `quick fix` | `development` and `review`: the implementer, the code review and, when tests were written, the test review |
+| `fix rapido`, `fix veloce`, `esegui un fix rapido`, `quick fix` | `development` and `review`: the implementer, the code review and, when tests were written or the project has a test suite, the test review |
 | `scrivi le issue`, `scrivi le issues`, `scrivere le issue`, `write the issues`, `write issues` | `analysis`, with `pm-agent` forced on: the run ends with `_issues.md`, text you paste into a tracker (see below) |
 
 A phrase chooses areas, and agents only where its row says so (`rendi ready` and `scrivi le issue` force `pm-agent`, `rendi ready` also `architect-agent`): the rules still decide the other agents inside the areas (add `decide each step` to the prompt to be asked about each one instead), and `finalizziamo` never closes or comments on the tracker issue. A phrase is a per-run intent and is never offered for saving, because an `Areas: analysis` line in the issue would turn the next run, started with `implementiamo`, into a run that analyses only. A first cut, not measured on real runs: the table is the whole list, and a phrase it does not hold matches nothing, so the question is asked as before. To analyse now and build later, use the phrase; to keep the choice, pick the pipeline by hand or add an `Areas:` line.
@@ -225,7 +225,7 @@ Add: pm-agent, documentation-agent
 
 ### Short path with stronger tests
 
-A `simple_fix` runs code-first with no requirements, no architecture and no plan gate. `test-verifier-agent` runs whenever the implementer wrote a test file, since v9.8.0: a small fix can regress other code, and the test review checks the new test and the existing ones. For a bug fix in a project that wants the regression test written first, keep the short path and add the TDD implementer:
+A `simple_fix` runs code-first with no requirements, no architecture and no plan gate. `test-verifier-agent` runs whenever the implementer wrote a test file, or code in a project that has a test suite, since v9.8.0: a small fix can regress other code, and the test review checks the new test and the existing ones. For a bug fix in a project that wants the regression test written first, keep the short path and add the TDD implementer:
 
 ```markdown
 ## KAIROS Pipeline

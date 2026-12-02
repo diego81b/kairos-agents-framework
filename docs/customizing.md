@@ -120,7 +120,7 @@ It never invents a decision. It only executes the recommended option the agent w
 - `revert R3` (or `annulla R3`) at any gate reopens that row and asks it normally. A second revert, or a second answer against a recommendation, puts the rest of the run back to `ask`.
 - If a run drifts from what you approved (a file outside the plan, a dropped criterion, a contract change nobody announced), KAIROS stops deciding and asks what to do with the extra work first.
 
-**Changing it for one run.** Say it in the launch prompt or at any gate: `ask all` (or `chiedi tutto`) for every question, `trust` (or `fidati`) for the higher limit. The Start Gate's **Change the pipeline** accepts the same words and `balanced` and `shadow`. Nothing you say changes the saved file.
+**Changing it for one run.** Say it in the launch prompt or at any gate: `ask all` (or `chiedi tutto`) for every question, `trust` (or `fidati`) for the higher limit. The phrase must stand alone (a whole line, or a clause between commas or semicolons): the word `trust` inside a sentence sets nothing. In the config file the line is exactly `autonomy: <value>`. The Start Gate's **Change the pipeline** accepts the same words and `balanced` and `shadow`. Nothing you say changes the saved file.
 
 ## Profiles: a standing pipeline shape
 
