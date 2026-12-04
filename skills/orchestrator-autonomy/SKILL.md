@@ -26,7 +26,7 @@ The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5
 
 1. Security rows rated `medium` or more. A `low` security row keeps the automatic Accept: three were accepted in the first real runs and none came back.
 2. Premise refutation rows.
-3. Escalate rows, and their follow-up question.
+3. Escalate rows, and their follow-up question. Exception: an Escalate linked to a question already open (step 2 of the Risk Disposition Loop) asks nothing, costs no U and is logged as a link.
 4. Decision conflict and Constraint conflict rows (step 1b), and any row or answer that changes scope (a `Scope:` decision) or a product decision.
 5. A Layered Mode `Contract divergence` row, and the Layered Mode cost question.
 6. Anything written outside `.kairos/` or posted to a tracker: the documentation draft, the issue write-back, QA delivery, the project summary, the size label.
