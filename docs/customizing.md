@@ -65,7 +65,7 @@ There is a `.kairos-cfg/` in the project and one in your home directory (`~` on 
 | `profile.default`, `profile.<name>.skip`, `.add`, `.areas`, `.effort`, `.auto-fix` | yes | no | a standing pipeline shape for the project. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | yes | no | `yes` or `no`: does a person verify features by hand in this project |
 | `qa-dir` | yes | no | where QA plans are written in the repository, relative to the project root, never absolute and never containing `..` |
-| `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite. See [Test scope](/workflow#test-scope) |
+| `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite (the only setting that does, besides a trigger described in Test scope). See [Test scope](/workflow#test-scope) |
 
 A new setting is one more line in this file and one more row in this table, never a new file.
 

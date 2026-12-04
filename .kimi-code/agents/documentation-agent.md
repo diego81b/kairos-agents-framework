@@ -143,7 +143,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Documentation ready — how do you want to proceed?"`
 - `header`: `"Docs Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended when `status: ready`) — write the real documentation files listed in Docs Touched.
   - **Request changes** (Recommended when `status: needs_input`) — resolve the gap(s) or specify what to adjust, then re-run this agent.
   - **Stop** — halt here; write nothing outside `.kairos/`.

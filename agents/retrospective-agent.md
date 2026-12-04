@@ -128,7 +128,7 @@ This agent always runs standalone (the orchestrator has no authority to invoke i
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Retrospective ready — how do you want to proceed?"`
 - `header`: `"Retro Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended by default — this agent has no pass/fail status) — save `07-retrospective.md` and append the Feature Log entry to `.kairos/_lessons.md`.
   - **Request changes** — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here; do not save, do not append.
@@ -178,7 +178,7 @@ If `tracked`, skip this step entirely and say nothing — `_lessons.md` already 
 
 - `question`: `".kairos/ is gitignored in this project, so _lessons.md won't reach git history — also append this entry to a durable in-project copy?"`
 - `header`: `"Durable Copy"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Suggested location** (Recommended) — pick the location by discovery, and state the chosen path in the option label: if `README.md`, `CLAUDE.md`, or an equivalent contributor doc already names a place for KAIROS lessons or summaries, use it; else if the project keeps Markdown docs under a recognizable folder (e.g. `docs/`), propose `<that folder>/kairos-lessons.md`; else propose `docs/kairos-lessons.md`.
   - **Other location** — the user names the path (free text via Other / typed reply).
   - **No** — skip; `.kairos/_lessons.md` remains the only copy.

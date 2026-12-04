@@ -69,7 +69,7 @@ For complex multi-layer features, the Orchestrator offers **Layered Mode** when 
 
 | Agent | Role |
 | --- | --- |
-| **Implementer Lead** | Creates binding contracts, verifies every layer against them and runs the tests (the whole suite on the first pass) |
+| **Implementer Lead** | Creates binding contracts, verifies every layer against them and runs the tests (the related tests, never the whole suite unless shared configuration changed) |
 | **Teammate Tests** | Writes the minimum tests the contract needs (RED phase first) |
 | **Teammate Backend** | Implements APIs per contract |
 | **Teammate Frontend** | Implements UI per contract |

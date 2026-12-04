@@ -91,11 +91,11 @@ Any other effort value, or Full Mode implementer output (categories beyond happy
 **Reuse-fresh-execution check** (do this before running anything): skip re-execution and reuse the implementer's own results instead when ALL of these hold:
 - Orchestrator-invoked (pipeline mode — `feature_folder` and the ledger are present; standalone invocations always re-execute, see below).
 - No `.kairos/<feature_folder>/05-test-verification*.md` exists yet (check with `ls`) — its absence means this is the first test-verifier invocation for this feature. Nothing writes to source between the implementer's GREEN run and here on a first pass (`code-reviewer-agent` is read-only). Its presence means test-verifier already ran once before, so this invocation is a review loop re-check, the loop's final pass, a recheck after a fix pass, or a manual re-run — code may have changed since; always re-execute in that case, at the rung the Scope rule below gives.
-- `03-implementation.md`'s frontmatter has a `coverage_summary` block and its `## Test Execution — GREEN` section shows a clean pass of the whole suite (`scope: full`) with real numbers (not `unknown`, not missing) — this only exists on the TDD path.
+- `03-implementation.md`'s frontmatter has a `coverage_summary` block and its `## Test Execution — GREEN` section shows a clean pass of the related tests over the change set (`scope: related`, every changed test file included) with real numbers (not `unknown`, not missing) — this only exists on the TDD path.
 
-When all three hold: populate your own `execution` and `coverage_summary` frontmatter directly from `03-implementation.md`'s GREEN section and `coverage_summary` field — do not shell out. State in the report body that execution was reused, not re-run, and why: `## Test Execution` → "reused implementer's GREEN-phase run from `03-implementation.md` — first pass, nothing has touched the code since." This changes nothing about PHASE 1's static audit below — it still runs in full; only the redundant re-run of the full-suite command the implementer already executed is skipped.
+When all three hold: populate your own `execution` and `coverage_summary` frontmatter directly from `03-implementation.md`'s GREEN section and `coverage_summary` field — do not shell out. State in the report body that execution was reused, not re-run, and why: `## Test Execution` → "reused implementer's GREEN-phase run from `03-implementation.md` — first pass, nothing has touched the code since." This changes nothing about PHASE 1's static audit below — it still runs in full; only the redundant re-run of the test command the implementer already executed is skipped.
 
-Otherwise (any condition fails), **Scope rule** ([`test-scope`](../skills/test-scope/SKILL.md)): the full suite runs on the first invocation that has no run to reuse, on any invocation whose prompt states `final_pass: true`, and on a standalone invocation. Any other later invocation (a loop re-check, a recheck after a fix pass, a manual re-run) runs the related rung over the files the latest pass wrote (the `## Files Written` rows of `03-implementation.md` whose `Pass` is the latest), unless a trigger in `test-scope` §2 forces the full suite. On a related run copy `coverage_summary` from the latest full run on record, set `execution.scope: targeted`, and say in `## Test Execution` which file the numbers come from and why this run was narrower; with no full run on record, run the full suite. A full run executes the project's test+coverage command and captures raw output. Detect framework from project files:
+Otherwise (any condition fails), **Scope rule** ([`test-scope`](../skills/test-scope/SKILL.md)): the first invocation that has no run to reuse and any invocation whose prompt states `final_pass: true` run the related rung over the change set (every file the run wrote, all passes); a standalone invocation does the same over the working-tree diff. Any other later invocation (a loop re-check, a recheck after a fix pass, a manual re-run) runs the related rung over the files the latest pass wrote (the `## Files Written` rows of `03-implementation.md` whose `Pass` is the latest). The whole suite runs only when a trigger in `test-scope` §2 forces it. Measure coverage on the run over the changed files (§5) and set `execution.scope: targeted`; on a recheck carry the earlier `coverage_summary` forward for the files the fix did not touch and say in `## Test Execution` which file the numbers come from. Run the project's test command narrowed to that rung and capture raw output. Detect framework from project files; the commands below are the unscoped form, narrowed per `test-scope` §3 and §5 and run whole only on a §2 trigger:
 
 | Stack | Command |
 |-------|---------|
@@ -176,7 +176,7 @@ Hard fail on any of:
 - Console noise (`console.log` in test body) not behind a debug flag.
 - Duplicate test names in same describe block.
 
-**Cost** (rated `medium`, never a hard fail): only a concrete instance you can cite by `file:line` counts: a real sleep or timer wait, a real network or third-party call, an application, server or database started in every test instead of once per file, or the same behaviour asserted at three levels. Judge by [`test-scope`](../skills/test-scope/SKILL.md) §7. A suite that is merely large is not an issue.
+**Cost** (rated `medium`, never a hard fail): only a concrete instance you can cite by `file:line` counts: a real sleep or timer wait, a real network or third-party call, an application, server or database started in every test instead of once per file, the same behaviour asserted at three levels, or a test in the change set that asserts behaviour no `AC-n` or Risks row names, or code the diff left untouched (cite the test and what it duplicates). Judge by [`test-scope`](../skills/test-scope/SKILL.md) §7. A suite that is merely large is not an issue.
 
 #### 6. Mocking Discipline
 - Is the SUT itself mocked? (anti-pattern — flag as `high`).
@@ -213,7 +213,7 @@ One file: `05-test-verification.md`. YAML frontmatter carries only what the orch
 phase: test-verify
 status: NEEDS_FIXES   # or READY
 execution:
-  scope: full   # full|targeted: targeted carries coverage_summary over from the last full run
+  scope: targeted   # targeted|full: full only when a test-scope trigger forced it
   framework: jest   # jest|vitest|pytest|go|...
   command: "npm test -- --coverage"
   exit_code: 0
@@ -294,7 +294,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Test verification ready — how do you want to proceed?"`
 - `header`: `"Test Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended when `status: READY`) — continue to Release Planner.
   - **Request fixes** (Recommended when `status: NEEDS_FIXES`) — send the Issues table from `05-test-verification.md` back to `implementer-tdd-agent`.
   - **Stop** — halt here.

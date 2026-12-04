@@ -133,7 +133,7 @@ Contract owner and verifier, applying the full TDD discipline across the layer a
 - **GREEN**: `teammate-backend-agent`, `teammate-frontend-agent`, `teammate-database-agent` run in parallel, one call per layer in scope; their goal is to write code to the contract so the pre-existing tests pass. They run static checks at most, never the full suite.
 - **VERIFY**: the lead checks every layer against the contracts and runs the tests related to what the layers wrote, after confirming the test environment can run them (an unreachable test database stops the stage with a question to you), writing `03-verify.md`. Layers it names get a **FIX** call, then VERIFY runs again.
 - **REFACTOR**: the implementation layers improve quality while keeping tests green.
-- **CLOSE**: the lead re-verifies, updates the ledger and writes `03-implementation.md` last. Only the CLOSE of the last planned wave of the first pass runs the full suite; every other run is limited to the related tests, see [Test Scope](/workflow#test-scope).
+- **CLOSE**: the lead re-verifies, updates the ledger and writes `03-implementation.md` last. Every run is limited to the tests related to the change, the widest at the CLOSE of the last planned wave of the first pass, see [Test Scope](/workflow#test-scope).
 
 Does not write code itself, and is dispatched by the Orchestrator: running it on its own is not supported.
 
@@ -206,7 +206,7 @@ Output is a single `04b-security-review.md`: frontmatter (status, finding counts
 
 ## [Test Verifier](/agents/test-verifier-agent)
 
-Verifies test quality, reports coverage (a threshold fails only when the project or a constraint declares one), flags redundant tests, validates assertion quality, and ensures edge cases are covered. Blocks progression if test quality is insufficient. Runs in the review wave and is the only reviewer there that executes the test suite. It runs the whole suite on its first run and on the loop's final pass, and only the tests related to the fix on a recheck, see [Test Scope](/workflow#test-scope). Reads the architecture's Behaviour Delta, when there is one, to check that the new user-visible behaviour on shipped flows is actually tested.
+Verifies test quality, reports coverage (a threshold fails only when the project or a constraint declares one), flags redundant and unneeded tests (behaviour no criterion names, code the change did not touch), validates assertion quality, and ensures edge cases are covered. Blocks progression if test quality is insufficient. Runs in the review wave and is the only reviewer there that executes the test suite. It runs the tests related to the whole change on its first run and on the loop's final pass, and only those related to the fix on a recheck; the whole suite runs only on a trigger, see [Test Scope](/workflow#test-scope). Reads the architecture's Behaviour Delta, when there is one, to check that the new user-visible behaviour on shipped flows is actually tested.
 
 ::: tip Optional enhancements
 **Skills:** `verify` / `run` (built-in)  

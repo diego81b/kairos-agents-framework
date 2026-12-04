@@ -303,7 +303,7 @@ then a three-option prompt: **Confirm Layered Mode**, **Single agent**, **Cancel
 3a  Lead (opus)    reads the design, writes the four contracts and the plan   → plan gate (you approve)
 3b  RED            tests agent      writes the failing tests, alone
     GREEN          backend / frontend / database agents, in parallel, only the layers in scope
-    VERIFY         lead             checks every layer against the contracts and runs the whole suite
+    VERIFY         lead             checks every layer against the contracts and runs the related tests
     FIX            only the layers VERIFY named, then VERIFY again
     REFACTOR       the implementation layers, in parallel, tests stay green
     CLOSE          lead             re-runs the suite, updates the ledger, writes 03-implementation.md
@@ -313,7 +313,7 @@ A review-loop or post-gate fix pass skips RED and REFACTOR: the lead scopes the 
 
 Four rules keep the parallel part safe:
 
-- **One runner of the suite.** The GREEN and REFACTOR layers write code to the contract and run static checks on their own files at most. Only the lead's VERIFY and CLOSE stages run tests, a build or a migration, so three agents in one worktree never trample each other's output; the whole suite runs once, at the close of the last planned wave, and every other run is the related tests. RED runs alone, so the tests agent may run its own new tests to confirm they fail.
+- **One runner of the suite.** The GREEN and REFACTOR layers write code to the contract and run static checks on their own files at most. Only the lead's VERIFY and CLOSE stages run tests, a build or a migration, so three agents in one worktree never trample each other's output; every run is the related tests (the widest, at the close of the last planned wave, covers the whole change), and the whole suite runs only when shared configuration, a helper, a fixture or a migration changed. RED runs alone, so the tests agent may run its own new tests to confirm they fail.
 - **One writer of shared state.** Only the lead writes the ledger and the contracts. Each layer agent writes its own report, `03-layer-<layer>.md`, and the lead writes `03-verify.md`; the Orchestrator keeps `run.md`.
 - **Handoff on disk.** Contracts, fix tasks and cross-domain requests travel as files in the feature folder, not pasted into prompts. A layer that needs a change in another layer's files says so in its report, and the lead routes it.
 - **At most two repeats per contract field.** A layer that misses the same field twice stops the run for your decision instead of being asked a third time.

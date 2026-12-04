@@ -301,7 +301,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Architecture ready — how do you want to proceed?"`
 - `header`: `"Architect Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended by default when `promptable: yes` — this agent otherwise has no pass/fail status) — continue to the implementation plan (the orchestrator chooses the implementer from the Build Facts).
   - **Request changes** (Recommended instead when `promptable: no`) — the Promptable Gaps table lists exactly what's missing; specify what to adjust or resolve those gaps, then re-run this agent.
   - **Stop** (Recommended instead when the Risks table contains a `Premise refutation:` row from step 2b) — halt here. Say why in one line: the issue's stated reachability/severity doesn't hold, so the right move is to rescope or close the issue — Approve remains available if the human judges the refutation wrong, but Request changes is not the answer (re-running this agent against a false premise just regenerates a design for a scenario that cannot occur).

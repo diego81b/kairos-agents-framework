@@ -1,38 +1,40 @@
 ---
-description: How much of the test suite to run at each stop (test files, related tests, or the whole suite), which stage owns the full run, how a targeted run reports coverage, and how to write tests that are cheap to run. Shared by both implementers, the test verifier and the Layered Mode lead.
+description: How much of the test suite to run at each stop (test files or the tests related to the change; the whole suite only on a trigger), how a targeted run reports coverage, and how to write tests that are cheap to run. Shared by both implementers, the test verifier and the Layered Mode lead.
 ---
 
 # Test Scope
 
 Shared reference for `implementer-tdd-agent`, `implementer-coder-agent`, `test-verifier-agent` and `implementer-lead-agent`.
 
-A whole suite is the right check once, on settled code. Run at every stop it is the largest cost of a run: a project with a 25 minute suite waited for it three to five times. Pick the cheapest rung that can still catch what you are checking, and say which one you picked.
+A whole suite mostly re-tests code this change did not touch, and the answer it gives about that code is not a question this run asked. Run at every stop it is the largest cost of a run: a project with a 25 minute suite waited for it three to five times. KAIROS checks the change: the tests that exercise the files the run wrote, and nothing wider unless a trigger in section 2 says so. Pick the cheapest rung that can still catch what you are checking, and say which one you picked.
 
-## 1. The three rungs
+## 1. The rungs
 
 1. **Files**: only the test files this change adds or touches (the runner's path or name filter).
 2. **Related**: the files above plus the tests that exercise the production files the change touched. Resolve them as in section 3.
-3. **Full**: the whole suite, with coverage.
+3. **Full**: the whole suite. Only on a trigger of section 2, never because a stage is the last one.
 
-## 2. Who runs the full suite
+**The change set** is every file the run wrote: the `## Files Written` rows of all passes in `03-implementation.md` (before that, the plan's file table), and in a standalone run `git diff` against `base_commit` from `run.md` or, without one, the working-tree diff plus untracked files. A rung that says *over the change set* is resolved over these files; one that says *over the files the pass wrote* is resolved over the rows of that pass only.
 
-The full suite has one owner per stage. Everything else runs the files or the related rung.
+## 2. Who runs what
 
-| Agent | Full | Narrower |
-|-------|------|----------|
-| `implementer-tdd-agent` | the last planned wave (`wave` equals `total_waves`; a plan with one wave has one) | an earlier planned wave: files. Any other pass (a review loop iteration, a fix pass after the gate, a re-run after Request changes): related |
-| `implementer-coder-agent` | only when a trigger below forces it: on this path the Test Verifier owns the full run, so a second one here repeats it | always related (files, when the change adds only tests) |
-| Test Verifier | its first run when it has no full run to reuse (the coder path, or a TDD run without a clean `coverage_summary`) and any run with `final_pass: true` | every other recheck: related, over the files the pass wrote, read from the `## Files Written` rows of the latest pass in `03-implementation.md` |
-| Layered Mode lead | the `close` of the last planned wave of the first pass (`wave` equals `total_waves`; a plan with one wave has one) | every other `verify` and `close`: related. That covers `verify` of the first pass, an earlier wave's `close`, a fix round, a review loop iteration and a post-gate fix pass |
+Every agent runs the files or the related rung. Nobody owns a full run.
+
+| Agent | Runs |
+|-------|------|
+| `implementer-tdd-agent` | an earlier planned wave: files. The last planned wave (`wave` equals `total_waves`; a plan with one wave has one): related, over the change set. Any other pass (a review loop iteration, a fix pass after the gate, a re-run after Request changes): related, over the files that pass wrote |
+| `implementer-coder-agent` | related, over the files it wrote (files, when it adds only tests) |
+| Test Verifier | its first run when it has no run to reuse (the coder path, or a TDD run without a clean related pass over the change set) and any run with `final_pass: true`: related, over the change set. Every other recheck: related, over the files the latest pass wrote |
+| Layered Mode lead | the `close` of the last planned wave of the first pass: related, over the change set. Every other `verify` and `close`: related, over the files written since its last run. That covers `verify` of the first pass, an earlier wave's `close`, a fix round, a review loop iteration and a post-gate fix pass |
 
 `code-reviewer-agent` runs no tests, as before.
 
-**Always the full suite, whatever the table says,** when any of these holds:
+**The full suite runs only when** any of these holds:
 - the change touches a file no test imports directly: a manifest or lockfile, a build or test configuration (`tsconfig`, `jest.config.*`, `vitest.config.*`, `pytest.ini`, `conftest.py`, `go.mod`), a shared test helper, fixture or setup file, a migration or a schema file;
-- the runner has no related selection and you cannot match the tests to the changed files by import or by name;
-- `test-changed` is `off` (section 4).
+- `test-changed` is `off` (section 4);
+- the person's prompt or a constraint row asks for the full suite by name.
 
-When you cannot tell which rung applies, run the full suite. A wrong narrow run costs a defect that ships; a wrong full run costs minutes.
+When you cannot tell which rung applies, take the narrower one you can justify by name (a changed file and the test that imports it), write in the report what it may miss, and never widen to the full suite to hide the doubt. What the full suite adds, a regression in code the change never touched, is the project's CI to catch: KAIROS reports the related tests as the last run, and says so.
 
 ## 3. Resolving the related rung
 
@@ -73,16 +75,15 @@ An empty result means section 3 decides. A value without `{files}` that is not `
 
 ## 5. Coverage on a targeted run
 
-A related run measures part of the code, so its percentages say nothing about the whole. Never judge coverage from one, and never write a partial number into `coverage_summary`.
+A related run reaches part of the code, so its numbers describe that part. Measure coverage on the run itself, restricted to the changed production files when the runner can do it (Jest `--collectCoverageFrom` per changed file, pytest `--cov=<module>`, Go `-coverpkg`), and write the numbers as `over: changed files`. Never present them as project-wide. A declared coverage target is judged over the changed files, and no project-wide number exists unless a trigger of section 2 made a full run. A runner that cannot restrict coverage reports `coverage: not measured (runner cannot restrict it)`; never run the full suite to get a number.
 
-- `implementer-tdd-agent`: a pass that is not the last planned wave reports no coverage of its own. The last planned wave reports it, as before. `implementer-coder-agent` reports none.
-- `implementer-lead-agent`: the same rule. A `verify` or `close` that is not the full run leaves `coverage` out of `tests:` and judges no coverage target; the full run at the last wave's `close` measures it and judges it. A `close` after a fix round writes the numbers of that full run into `03-implementation.md`, marked as carried over.
-- Test Verifier: on a targeted run copy `coverage_summary` from the latest full run on record (the newest `05-test-verification*.md`, else `03-implementation.md`), set `execution.scope: targeted`, and write in `## Test Execution` one line naming the file the numbers came from and why this run was narrower. If there is no full run on record, this is a full run, not a targeted one.
-- The review loop's final pass is `final_pass: true` and runs full, so what it measures replaces the carried numbers.
+- `implementer-tdd-agent`: an earlier planned wave reports no coverage of its own; the last planned wave and any other pass report it over the changed files. `implementer-coder-agent` reports none.
+- `implementer-lead-agent`: the `close` that runs the related tests over the change set writes `coverage` over the changed files into `03-implementation.md`; a `verify` or an earlier wave's `close` leaves `coverage` out of `tests:` and judges no target. A `close` after a fix round recomputes it over the files the fix wrote and carries the rest over from the earlier `close`, saying so.
+- Test Verifier: when it re-executes, it measures its own run as above and sets `execution.scope: targeted` (`full` only when a trigger forced it). When it reuses the implementer's run, it copies `coverage_summary` from `03-implementation.md`. A recheck over a fix pass carries the earlier `coverage_summary` forward for the files the fix did not touch and replaces it for those it did, with one line in `## Test Execution` naming the source.
 
 ## 6. Say what you ran
 
-One line in the report, in the section that already lists the run: `scope: full (last wave of the first pass)`, `scope: related (4 files, jest --findRelatedTests)`, `scope: files (2 test files)`. A reader must be able to tell a narrow run from a full one without opening the log.
+One line in the report, in the section that already lists the run: `scope: related (change set, 9 files, jest --findRelatedTests)`, `scope: files (2 test files)`, `scope: full (jest.config.ts changed)`. A reader must be able to tell a narrow run from a full one without opening the log.
 
 ## 7. Tests that are cheap to run
 

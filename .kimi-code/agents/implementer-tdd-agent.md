@@ -168,7 +168,7 @@ Brief description of the implementation strategy.
 
 1. write stripe.service.test.js (all cases RED)
 2. implement stripe.service.js (GREEN)
-3. refactor, then the full suite once
+3. refactor, then the related tests once
 
 ## Dependencies
 
@@ -233,7 +233,7 @@ Create tests (Full Mode — categories below, each only where an `AC-n`, the arc
 - EDGE CASES: weird scenarios
 - PERFORMANCE: if applicable
 
-**Test budget.** Tests are a cost the project pays on every later change, so each one must earn its place. Write one test per behaviour an `AC-n` or a Risks row names, not per function or branch. Before adding one, grep for an existing test that already asserts it and extend that instead. Assert what a caller observes (return value, stored state, response), never how the code is built (call order, private helpers, mock wiring, snapshots of structure), so a refactor or a change of direction breaks the tests that should break and no others. Do not test getters, pass-through wiring, framework behaviour or code with no logic. Coverage is reported, never a target. Write tests that are cheap to run, by the rules of [`test-scope`](../skills/test-scope/SKILL.md) §7: the lowest level that can see the outcome, expensive setup once per file, no real waiting, parameterize instead of copying, one behaviour at one level, tests that run alone.
+**Test budget.** Tests are a cost the project pays on every later change, so each one must earn its place. Write one test per behaviour an `AC-n` or a Risks row names, not per function or branch. Before adding one, grep for an existing test that already asserts it and extend that instead. Assert what a caller observes (return value, stored state, response), never how the code is built (call order, private helpers, mock wiring, snapshots of structure), so a refactor or a change of direction breaks the tests that should break and no others. Do not test getters, pass-through wiring, framework behaviour or code with no logic. Coverage is reported, never a target. Write no test for code the change does not touch and none that re-asserts what an existing test already covers: extend that one or write nothing. A behaviour that already existed gets a test only when a Risks row names the risk of breaking it. The plan's test list is one test per `AC-n` plus one per named failure path or Risks row, parameterized over inputs, and ends with the line `Tests: N new, M extended, for K AC-n`; a count above that needs a written reason at the plan gate. Write tests that are cheap to run, by the rules of [`test-scope`](../skills/test-scope/SKILL.md) §7: the lowest level that can see the outcome, expensive setup once per file, no real waiting, parameterize instead of copying, one behaviour at one level, tests that run alone.
 
 Output: RUNNABLE test code
 Format: Using project's testing framework
@@ -281,8 +281,8 @@ Improve code — including the tests written in PHASE 1, not just the implementa
 - Strip every comment that [`coding-discipline`](../skills/coding-discipline/SKILL.md) principle 6 rules out: what-comments, issue, document or KAIROS references, explanatory comments in tests (tests are not exempt)
 - Re-run tests after each change
 
-### PHASE 6: Full Suite + Coverage
-Run the rung [`test-scope`](../skills/test-scope/SKILL.md) §2 gives this pass. The last planned wave runs the whole suite once with the runner's coverage flag; an earlier planned wave runs the test files it touched and any other pass runs the related tests (§3); neither writes coverage of its own, and both carry `coverage_summary` forward from the earlier `03-implementation.md` (`unknown` when there is none), never a partial number. Open `## Test Execution — GREEN` with the line `scope: <rung>` (§6). Report coverage (informational, never a gate):
+### PHASE 6: Related Tests + Coverage of the Change
+Run the rung [`test-scope`](../skills/test-scope/SKILL.md) §2 gives this pass: an earlier planned wave runs the test files it touched and writes no coverage of its own; the last planned wave runs the related tests over the change set, and any other pass those of the files it wrote (§3), with the runner's coverage flag restricted to the changed production files (§5), never the whole project. Open `## Test Execution — GREEN` with the line `scope: <rung>` (§6). Report coverage over the changed files (informational, never a gate):
 - Line coverage
 - Branch coverage
 - Function coverage
@@ -373,7 +373,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Implementation ready — how do you want to proceed?"`
 - `header`: `"Implementer Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve implementation** (Recommended when `status: complete`) — continue to Code Reviewer.
   - **Request changes** (Recommended when `status: blocked`) — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here.

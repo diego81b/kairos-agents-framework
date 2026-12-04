@@ -67,7 +67,7 @@ You are not called for it. The implementation layers make the tests pass and the
 
 ### Coverage
 
-There is no coverage target. The TEST CONTRACT sets one only when a constraint or the project config declares it, and the lead measures it on the one full run of the pass. You write for the behaviours the contract lists, not to move a percentage.
+There is no coverage target. The TEST CONTRACT sets one only when a constraint or the project config declares it, and the lead measures it at `close`, over the changed files. You write for the behaviours the contract lists, not to move a percentage.
 
 ## What You Do Not Run
 

@@ -157,7 +157,7 @@ This agent always runs standalone (the orchestrator has no authority to invoke i
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Context scan ready — how do you want to proceed?"`
 - `header`: `"Context Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended by default — this agent has no pass/fail status) — save `00-context.md` and mark the issue as ready.
   - **Request changes** — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here; do not save.

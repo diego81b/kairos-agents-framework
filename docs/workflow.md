@@ -169,7 +169,7 @@ This phase has **two HITL checkpoints** — a plan gate before any file is writt
 - Same implementer, re-invoked with the approved plan; PHASE 0 is skipped, not repeated
 - Write tests FIRST (RED phase)
 - Implement code to pass tests (GREEN phase)
-- Refactor and run the full suite once, coverage reported
+- Refactor and run the related tests once, coverage reported over the changed files
 
 _Input: `02-architecture.md` + project profile_
 _Output: implementation plan → (approval) → code files + test files + coverage report_
@@ -213,7 +213,7 @@ The same RED → GREEN → REFACTOR discipline as the single agent, split across
 4. **GREEN**: the Orchestrator calls `teammate-backend-agent`, `teammate-frontend-agent` and `teammate-database-agent` in one message, one call each, only for the layers in scope. Each writes code to the contract and a report, `03-layer-<layer>.md`.
 5. **VERIFY**: the Lead checks every layer against the contracts and runs the tests related to the files the layers wrote, not the whole suite (see [Test Scope](#test-scope)). Before any run it checks that the test environment can run them at all: a database the tests need and cannot reach stops the stage with one question to you instead of a long run of failures. The Lead is the only agent that runs tests at this point, so parallel layers never share a build or a database. If something does not match, the Lead writes fix tasks to `03-verify.md`, the Orchestrator calls only the layers named, and VERIFY runs again. A layer that misses the same contract field twice stops the run for your decision.
 6. **REFACTOR**: the implementation layers improve their code in parallel, with the tests staying green.
-7. **CLOSE**: the Lead re-runs the tests, updates the ledger and writes `03-implementation.md`. The close of the last planned wave is the one place the whole suite runs, with coverage.
+7. **CLOSE**: the Lead re-runs the tests, updates the ledger and writes `03-implementation.md`. The close of the last planned wave runs the related tests over the whole change, with coverage over the changed files.
 
 A review-loop or post-gate fix pass skips RED and REFACTOR: the Lead scopes the fix to the layers that own the files in question, those layers fix, and the Lead closes with the related tests only.
 
@@ -332,35 +332,38 @@ Answered at the combined review gate. Gaps and issues you mark **Mitigate now** 
 :::
 
 ::: tip Skips re-running tests on a clean first pass
-`implementer-tdd-agent` runs the whole suite once, in its last planned wave, and reports coverage in `03-implementation.md`. On the first test-verifier invocation for a feature — no prior `05-test-verification.md`, and that run shows a clean pass of the whole suite — Test Verifier reuses those results instead of re-running it. The static audit (comprehensiveness, assertion strength, determinism, hygiene, mocking, TDD reality check) always runs in full regardless; only the redundant command re-run is skipped. Any loop re-check, recheck after a fix pass, or standalone invocation always re-executes, at the rung [Test Scope](#test-scope) gives.
+`implementer-tdd-agent` runs the related tests over the whole change in its last planned wave, and reports coverage over the changed files in `03-implementation.md`. On the first test-verifier invocation for a feature — no prior `05-test-verification.md`, and that run shows a clean pass of the related tests over the change — Test Verifier reuses those results instead of re-running it. The static audit (comprehensiveness, assertion strength, determinism, hygiene, mocking, TDD reality check) always runs in full regardless; only the redundant command re-run is skipped. Any loop re-check, recheck after a fix pass, or standalone invocation always re-executes, at the rung [Test Scope](#test-scope) gives.
 :::
 
 ---
 
 ## Test Scope
 
-Until v9.7.1 every stop ran the whole suite: the implementer once, Test Verifier on every recheck, the Layered Mode lead at verify and again at close (until v9.8.1 the lead still did). On a project whose suite takes 25 minutes, a run with fix passes waited for it three to five times. Now each agent picks the cheapest run that can still catch what it is checking, in three rungs:
+Until v9.7.1 every stop ran the whole suite: the implementer once, Test Verifier on every recheck, the Layered Mode lead at verify and again at close. On a project whose suite takes 25 minutes, a run with fix passes waited for it three to five times. A first fix kept one full run per stage; that still re-tested everything the change never touched. Now each agent checks the change and nothing wider, in two rungs:
 
 1. **Files**: only the test files the change adds or touches.
 2. **Related**: those, plus the tests that exercise the changed production files. The agent uses the runner's own option (`--findRelatedTests` in Jest, `related` in Vitest, the matching test modules in pytest, the changed packages in Go) or the project's `test-changed` command, see [Customizing](/customizing).
-3. **Full**: the whole suite, with coverage.
 
-| Agent | Runs the full suite | Runs less |
-|-------|---------------------|-----------|
-| Implementer, test-first | once, in the last planned wave | earlier waves: files. A fix pass or a loop iteration: related |
-| Implementer, code-first | never, unless a change to shared configuration forces it (Test Verifier owns the full run on this path) | always related |
-| Test Verifier | its first run when no full run exists to reuse, and the review loop's final pass | every other recheck: related, over the files the fix pass wrote |
-| Layered Mode lead | the close of the last planned wave of the first pass (a plan with one wave has one) | every other verify and close: related, including a fix round, a loop iteration and a post-gate fix pass |
+The **change set** is every file the run wrote (all passes of `03-implementation.md`'s `## Files Written`). A rung that runs "over the change set" resolves the related tests from all of it; "over the files of the latest pass" from that pass only.
 
-A run goes to the full suite whatever the rung when the change reaches something no test imports directly (a manifest or lockfile, build or test configuration, a shared helper, fixture or setup file, a migration), when the runner has no related selection and the tests cannot be matched by import or name, and when `test-changed: off`.
+| Agent | Runs |
+|-------|------|
+| Implementer, test-first | an earlier planned wave: files. The last planned wave: related, over the change set. A fix pass or a loop iteration: related, over that pass's files |
+| Implementer, code-first | related, over the files it wrote |
+| Test Verifier | its first run when no clean related pass exists to reuse, and the review loop's final pass: related, over the change set. Every other recheck: related, over the files of the latest fix pass |
+| Layered Mode lead | the close of the last planned wave of the first pass: related, over the change set. Every other verify and close: related, over the files written since its last run |
 
-A related run measures only part of the code, so it never judges coverage. Test Verifier carries `coverage_summary` over from the last full run, writes `scope: targeted` in `execution`, and says in the report where the numbers came from. The loop's final pass runs the full suite and replaces them.
+**The whole suite runs only on a trigger:** the change reaches something no test imports directly (a manifest or lockfile, build or test configuration, a shared helper, fixture or setup file, a migration), `test-changed` is `off`, or you ask for it by name in the prompt or in a constraint. An agent that cannot tell which rung applies takes the narrower one it can justify, says in its report what that may miss, and does not widen to the full suite to hide the doubt.
 
-**What this leaves open.** After a fix pass outside a review loop, in a `simple_fix` (no Test Verifier) and when the code-first implementer wrote no test file (so Test Verifier does not run), the related tests are the last test run before you merge. Keep the whole suite in CI.
+Coverage is measured on the run itself, restricted to the changed production files where the runner can do it, and reported as `over: changed files`; it is never presented as project-wide. A declared coverage target is judged over the changed files. Test Verifier writes `scope: targeted` in `execution`, reuses the implementer's numbers when it reuses its run, and on a recheck carries the earlier numbers forward for the files the fix did not touch.
+
+**What this leaves open.** A regression in code the change never touched, or a coupling an import graph cannot see, is caught only by your CI: after the last KAIROS run the related tests are the last test run before you merge. Keep the whole suite in CI.
+
+**Writing the fewest tests.** Both implementers write one test per behaviour an `AC-n` or a risk row names, none for code the change does not touch, none that repeats what an existing test already asserts (they extend it or write nothing), and a behaviour that already existed gets one only when a risk row names the risk of breaking it. The plan ends its test list with `Tests: N new, M extended, for K AC-n`, so the plan gate sees the volume. Test Verifier flags a test in the change set that asserts behaviour no criterion names, or code the diff left untouched, as a `medium` Hygiene issue.
 
 **Writing tests that are cheap to run.** Both implementers carry the rules in their test budget: assert at the lowest level that can see the outcome, create expensive setup once per file and not once per test, never wait on a real clock or network (fake the timer, fake the call), parameterize instead of copying a test, test one behaviour at one level, and keep end-to-end tests for what no lower level can see. Test Verifier flags a concrete violation (a real sleep, an application or database started in every test, the same behaviour asserted at three levels) as a `medium` issue under its Hygiene check.
 
-Not measured: the rungs and the triggers come from reading where the suite ran in the agent files and from one report of a 25 minute run, and no run has used them yet. Read `scope: targeted` in the next `05-test-verification-recheck.md` files, and look for a defect that reached the final pass and a related run missed.
+Not measured: the rungs and the triggers come from reading where the suite ran in the agent files and from one report of a 25 minute run, and no run has used them yet. Read `scope: targeted` in the next `05-test-verification*.md` files, and look for a defect that reached CI and that a full run would have caught.
 
 ## Phase 5b: QA Plan (QA Plan Agent) — optional
 

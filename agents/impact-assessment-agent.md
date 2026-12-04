@@ -276,7 +276,7 @@ Before proceeding, check if `.kairos/<feature_folder>/ledger/` exists:
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Impact assessment ready — how do you want to proceed?"`
 - `header`: `"Impact Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended by default — this agent has no pass/fail status) — save `00b-impact.md` (the orchestrator derives the pipeline from its facts).
   - **Request changes** — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here; do not save.

@@ -142,7 +142,7 @@ This agent always runs standalone (the orchestrator has no authority to invoke i
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Improvement advisory ready — how do you want to proceed?"`
 - `header`: `"Advisory Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended by default) — write the new ADR file(s) and refresh `_lessons.md`'s Recurring Patterns section.
   - **Request changes** — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here; write nothing.

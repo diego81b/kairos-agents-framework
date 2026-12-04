@@ -219,7 +219,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Code review ready — how do you want to proceed?"`
 - `header`: `"Review Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended when `status: READY`) — continue to Test Verifier.
   - **Request fixes** (Recommended when `status: NEEDS_FIXES`) — send the Issues table from `04-review.md` back to the implementer agent used in this run — when orchestrator-invoked, the table's Disposition column already reflects which issues the human wants mitigated/escalated versus accepted/deferred; standalone runs send the whole table since no per-item disposition ran.
   - **Stop** — halt here.

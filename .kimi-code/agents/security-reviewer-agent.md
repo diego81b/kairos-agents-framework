@@ -182,7 +182,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Security review ready — how do you want to proceed?"`
 - `header`: `"Security Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended when `status: SECURE`) — continue to Test Verifier.
   - **Request fixes** (Recommended when `status: VULNERABILITIES_FOUND`) — send the Findings table of `04b-security-review.md` back to the implementer.
   - **Stop** — halt here.

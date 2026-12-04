@@ -347,7 +347,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"QA plan ready — how do you want to proceed?"`
 - `header`: `"QA Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended when `status: READY`) — continue to Release Planner.
   - **Request changes** (Recommended when `status: NEEDS_ATTENTION`) — say which cases, charters, or risks to add, drop, or rewrite, then re-run this agent.
   - **Stop** — halt here.
