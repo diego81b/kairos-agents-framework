@@ -22,7 +22,7 @@ A row that fails is read as `Unsure:`: rewrite its prefix in the artifact, log `
 
 ## 2. Recommended option by cause
 
-HITL step 2 marks one option `(Recommended)` from the row's impact. For a row with a cause, this table marks it instead, with the reason in one clause. It changes the label and nothing else: every option stays available, and a person who picks another is never overruled. Option names in this table are keys; the person sees the wording of the Risk Disposition Loop's **Option wording** bullet.
+HITL step 2 marks one option `(Recommended)` from the row's impact. For a row with a cause, this table marks it instead. The Why column is the ground of the choice, never the whole reason: the description follows the Recommendation rule of `orchestrator-agent.md` and adds the row's own `Evidence:`. It changes the label and nothing else: every option stays available, and a person who picks another is never overruled. Option names in this table are keys; the person sees the wording of the Risk Disposition Loop's **Option wording** bullet.
 
 | Cause | Recommended | Why |
 |---|---|---|

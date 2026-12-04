@@ -17,6 +17,8 @@ A run used to stop at every gate and on every risk row, and in real runs almost 
 
 The tracking file gains an `Autonomy` line and an `Auto-decisions` section, and the next gate that asks tells you what was decided for you. The limits are first estimates: small fixes had most rows decided in the first real runs, and a large issue with a contract change asked nearly everything. Full description and every case in [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
+Because most answers are "take the recommended one", the recommendation has to carry its own argument. Every question now puts the `(Recommended)` option first, and its description opens with `Why this one:` followed by a fact of your issue or project (a criterion, a file, a constraint, an earlier answer) and the alternative it beats. A reason that would fit any project ("lowest risk", "safe default") does not count; KAIROS reads the cited file or artifact until it has a real one.
+
 ## One configuration file
 
 Everything you can set lives in `.kairos-cfg/config`: the models, the dial, the manual QA answer, the QA plan folder, the related-tests command and two close-out answers (`cleanup` and `project-summary`, so the two questions at the end of a run can be answered once for good). One `key: value` per line, committed with the project, written by `/kairos:setup` for the model lines. [Configuring KAIROS](/customizing) now opens with the five things most people want to change, lists every key with the place that wins, and ends with a troubleshooting table.
