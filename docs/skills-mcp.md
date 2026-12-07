@@ -23,6 +23,17 @@ KAIROS ships its own internal skills, under `skills/` in this repo, for one reas
 
 Chrome DevTools MCP enables screenshot capture, console inspection, network monitoring, Lighthouse audits, and custom in-browser assertions. Playwright MCP enables full E2E test execution against a running app.
 
+::: tip KAIROS does not install or start these servers
+The plugin ships no `.mcp.json`, on purpose: a bundled server would run unpinned third-party code on every machine, start a second copy next to one you already have, and load its tool schemas into projects with no UI. Install the servers yourself, once, where you want them:
+
+```bash
+claude mcp add chrome-devtools --scope user -- npx chrome-devtools-mcp@latest
+claude mcp add playwright --scope user -- npx @playwright/mcp@latest
+```
+
+Both are also available as Claude Code plugins. Either way, run `/mcp` in the project and check the server shows as connected before expecting an agent to use it.
+:::
+
 ::: warning Subagent tool access requires an explicit frontmatter grant
 Installing the MCP server is not enough. `test-verifier-agent`, `teammate-tests-agent`, and `teammate-frontend-agent` run as Claude Code subagents (via the `Agent`/`Task` tool), whose `tools:` frontmatter is a strict allowlist — a tool not listed there is unreachable even if the MCP is connected session-wide, and even if the agent's body prose tells it to use that tool. `agents/test-verifier-agent.md`, `agents/team/teammate-tests-agent.md`, and `agents/team/teammate-frontend-agent.md` all list `mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*` in `tools:` for exactly this reason — if you add MCP tools to another agent, grant them the same way (`mcp__<server>__*` wildcards a whole server) or the agent will silently never call them.
 
