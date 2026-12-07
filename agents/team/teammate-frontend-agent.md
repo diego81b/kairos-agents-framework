@@ -1,7 +1,7 @@
 ---
 name: teammate-frontend-agent
 description: "Frontend layer of Layered Mode: implements UI components and client code per contract. Called by orchestrator-agent as a plain subagent (stages green, fix, refactor)."
-tools: Read, Write, Edit, Bash, Grep, Glob, mcp__chrome-devtools__*, mcp__playwright__*
+tools: Read, Write, Edit, Bash, Grep, Glob, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*
 model: haiku
 model_note: "Implementation-only - use cheap model, follows precise instructions"
 ---
