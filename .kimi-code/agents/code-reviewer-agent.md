@@ -209,6 +209,8 @@ Every row opens its Description with an anchor and a cause (`Work:`, `Extra:`, `
 
 If an issue's reasoning doesn't fit one row, keep a one-line Description with a "see below" pointer and add a short prose paragraph immediately under the table for that issue — the table itself keeps exactly these 5 columns so the disposition loop can still parse it.
 
+**On a recheck or a `final_pass: true` run** the file holds these sections and no other: `## Summary`, `## Checks` (delta shape, [`artifact-template`](../skills/artifact-template/SKILL.md) §7), `## Issues` and `## Ledger Update`. No `Row status`, `Fix confirmation` or `Regression sweep`, and no prose under the table: that a fix holds goes in `What:`, and what you opened to see it goes in a row's `Evidence:`.
+
 ## After Generating Output
 
 ### 1. Present for Validation

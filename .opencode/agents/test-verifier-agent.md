@@ -276,6 +276,8 @@ Issues table columns: `Impact` carries the severity value (`critical | high | me
 
 If an issue's reasoning doesn't fit one row, keep a one-line Description with a "see below" pointer and add a short prose paragraph immediately under the table for that issue — the table itself keeps exactly these 7 columns so the disposition loop can still parse it.
 
+**On a recheck or a `final_pass: true` run** the file holds these sections and no other: `## Summary`, `## Test Execution`, `## Checks` (delta shape, [`artifact-template`](../skills/artifact-template/SKILL.md) §7), `## Uncovered`, `## Acceptance Criteria Mapping`, `## Issues` and `## Ledger Update`. No `Row by row`, no section per fix and no prose under the table: that a fix holds goes in `What:`, and the test you opened to see it goes in a row's `Evidence:`. A `Taste:` finding is not a row there: count it in one `Held back: N` clause at the end of `What`.
+
 Follow [`artifact-bookkeeping`](../skills/artifact-bookkeeping/SKILL.md) for the exact recount, `status` derivation, and AC-coverage counting rule.
 
 Before adding a finding to the Issues table, verify it isn't a false positive: re-check the actual test and SUT code, not just the pattern that triggered the flag.
