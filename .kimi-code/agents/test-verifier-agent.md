@@ -234,7 +234,7 @@ convergence_signal: { issues_critical_high: 1, ac_gaps: 1, iteration: 1 }
 **Needs your attention:** <IDs of `critical`/`high` Issues rows plus any Acceptance Criteria gap, e.g. `I1, AC-3 — see below`; `nothing above medium` if none>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>
 **Could not verify:** <the count and one clause each, e.g. `2: no device for the biometric path; no data for the import size`; `0` when none. Each is also an `Unsure:` row>
-**Next:** release-planner-agent
+**Next:** orchestrator — review gate
 
 ## Checks
 | Check | Result |

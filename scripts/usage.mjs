@@ -44,19 +44,28 @@ const since = sinceRaw ? Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(sinceRaw) ? since
 const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
 const projectsDir = path.join(configDir, 'projects')
 // Claude Code names a project directory after its path with every non-alphanumeric character as '-'.
-const wanted = process.cwd().replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
+const projectKey = (dir) => dir.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
 
 const safeReaddir = (dir) => {
   try { return fs.readdirSync(dir, { withFileTypes: true }) } catch { return [] }
 }
 
+// The orchestrator can be started from the project root or from a folder below it (a feature folder, a
+// sub-package), and the transcripts live under the folder the session was started in. So look at the working
+// directory and every ancestor. With --feature the agent calls are filtered by the folder name anyway, so every
+// match is read; without it, only the nearest one is, so "latest session" stays the latest of this project.
 // Windows drive letters differ in case between sessions ('C--varie-kairos' and 'c--varie-kairos').
-const projectDirs = safeReaddir(projectsDir)
-  .filter((e) => e.isDirectory() && e.name.toLowerCase() === wanted)
-  .map((e) => path.join(projectsDir, e.name))
+const known = safeReaddir(projectsDir).filter((e) => e.isDirectory())
+let projectDirs = []
+for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+  const key = projectKey(dir)
+  const hit = known.filter((e) => e.name.toLowerCase() === key).map((e) => path.join(projectsDir, e.name))
+  projectDirs = projectDirs.concat(hit)
+  if ((hit.length > 0 && !feature) || path.dirname(dir) === dir) break
+}
 
 if (projectDirs.length === 0) {
-  console.log(`No Claude Code transcripts found for ${process.cwd()} under ${projectsDir}.`)
+  console.log(`No Claude Code transcripts found for ${process.cwd()} or a folder above it under ${projectsDir}.`)
   process.exit(0)
 }
 
@@ -271,7 +280,17 @@ if (feature && primary.length) {
   out.push('A transcript holds one session whatever was said in it: this row also covers any other feature run in the same session and any conversation after the run, so read it as an upper bound for this feature.')
 }
 
+// A relative --write names a path under the project's .kairos/, so resolve it from the nearest folder at or above
+// the working directory that holds a .kairos/ (the orchestrator may run from inside the feature folder).
+const projectRoot = (() => {
+  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.kairos'))) return dir
+    if (path.dirname(dir) === dir) return process.cwd()
+  }
+})()
+
 if (writeTo) {
+  const target = path.resolve(projectRoot, writeTo)
   const header = [
     `# Usage — ${feature || 'latest session'}`,
     '',
@@ -279,11 +298,11 @@ if (writeTo) {
     '',
   ]
   try {
-    fs.mkdirSync(path.dirname(writeTo), { recursive: true })
-    fs.writeFileSync(writeTo, header.concat(out).join('\n') + '\n', 'utf8')
-    console.log(`Usage written to ${writeTo} (${rows.length} agent call${rows.length === 1 ? '' : 's'}).`)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.writeFileSync(target, header.concat(out).join('\n') + '\n', 'utf8')
+    console.log(`Usage written to ${target} (${rows.length} agent call${rows.length === 1 ? '' : 's'}).`)
   } catch (err) {
-    console.log(`Could not write ${writeTo}: ${err.message}`)
+    console.log(`Could not write ${target}: ${err.message}`)
   }
 } else {
   console.log(out.join('\n'))

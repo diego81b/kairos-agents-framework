@@ -27,7 +27,7 @@ a. **Finalize** — read the actual files back off disk (never from chat memory 
 
    ```
 
-   **Usage.** `_usage.md` has been refreshed after every agent that returned, so it is already current; refresh it once more here only when an agent returned since. When the file exists, name its path in the summary of sub-step b; when it does not, say nothing about it (the **Usage file** rule: a host without the transcripts has no figures to give, and an absence is not news). Nothing from it is copied into `_tracking.md`.
+   **Usage.** `_usage.md` has been refreshed after every agent that returned; run the **Usage file** command once more here anyway, so the file the person reads at the end covers the whole run even when an earlier refresh failed. When the file exists, name its path in the summary of sub-step b; when it does not, say nothing about it (the **Usage file** rule: a host without the transcripts has no figures to give, and an absence is not news). Nothing from it is copied into `_tracking.md`.
 
    **Areas.** When `areas` is not `all`, the run is complete for the areas it selected and no further. Say which areas have not run (`Areas not run: delivery`) in the `## Run Summary`, and in the 3-5 line summary below.
 

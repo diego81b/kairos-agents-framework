@@ -25,7 +25,7 @@ Every core agent ships with a `model:` in its frontmatter (`opus` or `sonnet`). 
 | Reasoning | `architect-agent`, `impact-assessment-agent`, `security-reviewer-agent`, `bug-triage-agent` | `opus` |
 | Execution | `pm-agent`, `implementer-tdd-agent`, `implementer-coder-agent`, `code-reviewer-agent`, `test-verifier-agent`, `qa-plan-agent`, `release-planner-agent`, `documentation-agent` | `sonnet` |
 
-Not covered, frontmatter only: `orchestrator-agent` (the session's own model), the agents you start yourself (`context-extractor-agent`, `retrospective-agent`, `improvement-advisor-agent`, `dependency-audit-agent`), and the Layered Mode files in `agents/team/`, which keep their frontmatter models (`opus` for the lead, `haiku` for the layer agents). This command writes no line for them. The orchestrator dispatches the lead and each layer agent itself, so a hand-written `model.` line (`model.implementer-lead-agent`, `model.teammate-backend-agent` and so on) does apply to them.
+Not covered, frontmatter only: `orchestrator-agent` (the session's own model: its `opus` applies only when nothing sets one, because a `--model` flag on the command that started the session outranks it), the agents you start yourself (`context-extractor-agent`, `retrospective-agent`, `improvement-advisor-agent`, `dependency-audit-agent`), and the Layered Mode files in `agents/team/`, which keep their frontmatter models (`opus` for the lead, `haiku` for the layer agents). This command writes no line for them. The orchestrator dispatches the lead and each layer agent itself, so a hand-written `model.` line (`model.implementer-lead-agent`, `model.teammate-backend-agent` and so on) does apply to them.
 
 ## Step 1 — Look at what exists
 
