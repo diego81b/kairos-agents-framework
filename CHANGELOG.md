@@ -6,7 +6,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
-## v10.0.0 — November 28, 2026
+## v10.0.0 — December 9, 2026
 
 **BREAKING CHANGE:** a run with no setting now behaves as `autonomy: balanced`, so a team that upgrades sees fewer questions without changing a line, and old feature folders and per-setting files stop being read. To get the 9.x behaviour back, add `autonomy: ask` to `.kairos-cfg/config` (or say `ask all` in the launch prompt); to finish a folder written before v8.5, use 9.10. `docs/whats-new.md` is the reader's version of this entry.
 
