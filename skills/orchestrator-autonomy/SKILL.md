@@ -29,7 +29,7 @@ The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5
 3. Escalate rows, and their follow-up question. Exception: an Escalate linked to a question already open (step 2 of the Risk Disposition Loop) asks nothing, costs no U and is logged as a link.
 4. Decision conflict and Constraint conflict rows (step 1b), and any row or answer that changes scope (a `Scope:` decision) or a product decision.
 5. A Layered Mode `Contract divergence` row, and the Layered Mode cost question.
-6. Anything written outside `.kairos/` or posted to a tracker: the documentation draft, the issue write-back, QA delivery, the project summary, the size label.
+6. Anything written outside `.kairos/` or posted to a tracker: the documentation draft, the issue write-back, the impact comment, QA delivery, the project summary, the size label.
 7. Destructive or irreversible acts: the phase-file cleanup (unless the person's own `cleanup:` setting answers it, which is a standing human answer and not a dial decision), a data migration or rollback row rated `high`.
 8. Failure states: a review loop exhausted with a `Work:` row of `high` or `critical` impact or an `AC-n` gap still standing, an `Unsure:` row kept open or an `AC-n` gap at the review gate ([`orchestrator-review`](../orchestrator-review/SKILL.md) §5), a stalled run, a failed contract check, a failing test.
 9. A `critical` row of any agent.

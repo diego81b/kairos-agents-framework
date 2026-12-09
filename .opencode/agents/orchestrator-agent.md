@@ -552,7 +552,9 @@ jira issue edit PROJ-42 --label size:M --label -size:S --no-input
 
 Leave out `--unlabel` and `--label -size:…` when no other `size:` label is present. A failure or missing CLI is one line (`ℹ️  size:M not set on PROJ-42: <reason>`) and never blocks the run. Log the label in `## Log`.
 
-**Issue Write-back** (after the Size Label, before Phase 1; with its **Paste-ready fallback** and **Mandatory mode**): when the run has an issue reference and `corrected`, `derived_from_checklist` or `manual_pipeline: pending` holds, read [`orchestrator-writeback`](../skills/orchestrator-writeback/SKILL.md) and follow it. Otherwise skip it silently.
+**Impact Comment** (after the Size Label, before the Issue Write-back): when the run has an issue reference and Step 0e dispatched `impact-assessment-agent` in this run, read [`orchestrator-writeback`](../skills/orchestrator-writeback/SKILL.md) § Impact Comment and follow it. Otherwise skip it silently.
+
+**Issue Write-back** (after the Impact Comment, before Phase 1; with its **Paste-ready fallback** and **Mandatory mode**): when the run has an issue reference and `corrected`, `derived_from_checklist` or `manual_pipeline: pending` holds, read [`orchestrator-writeback`](../skills/orchestrator-writeback/SKILL.md) and follow it. Otherwise skip it silently.
 
 Pass `feature_folder`, the original issue reference, the `active_agents` list, and `effort: <value>` explicitly to every subagent prompt, and `scope: <the run's scope line>` too when it names a part of the issue (a slice) rather than the whole issue: it is what tells `pm-agent` which slice to write requirements for and the implementer which slice to plan.
 
@@ -1014,24 +1016,17 @@ RUN METRICS (this run only — not a substitute for cross-run PROOF metrics like
 - Open ledger questions remaining: X (from step 8's ledger audit)
 ```
 
-Omit the `RUN METRICS` block entirely only if every one of its lines would refer to a phase that was `[SKIPPED]` for this run (e.g. no code-reviewer, no test-verifier, no security-reviewer active) — with nothing to report either way, the block would be pure filler. Otherwise keep it: "first-pass, no loop needed" on every remaining line is itself a legitimate, cheap signal worth one line each, not just the loop/thrash cases.
+Omit the `RUN METRICS` block only if every one of its lines would refer to a `[SKIPPED]` phase. Otherwise keep it: "first-pass, no loop needed" is itself a cheap signal.
 
 ## Issue Tracker Integration
 
-KAIROS supports **Jira**, **GitLab Issues**, and **Bitbucket Issues**. If the user mentions an issue reference at the start, pass it to every subagent — each will post its validated output as a comment, making the full pipeline trace visible in the issue timeline. The exception is `qa-plan-agent` in a run you orchestrate: its comment is yours to post, after the QA gate (Phase 5b, QA Delivery).
+KAIROS supports **Jira**, **GitLab Issues**, and **Bitbucket Issues**. If the user mentions an issue reference at the start, pass it to every subagent — each will post its validated output as a comment, making the full pipeline trace visible in the issue timeline. The exceptions are `qa-plan-agent` (its comment is yours to post, after the QA gate: Phase 5b, QA Delivery) and `impact-assessment-agent` (Impact Comment, after the Start Gate).
 
 | Tracker | Reference format | Example prompt |
 |---------|-----------------|----------------|
 | Jira | `PROJ-42` | `"Add Stripe payments — PROJ-42"` |
 | GitLab | `#42` | `"Add Stripe payments — issue #42"` |
 | Bitbucket | `#42` | `"Add Stripe payments — issue #42"` |
-
-Example prompts:
-```
-Add Stripe payments — PROJ-42
-Add Stripe payments — issue #42
-Add Stripe payments
-```
 
 ## Pipeline Outputs
 

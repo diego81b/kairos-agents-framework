@@ -315,7 +315,7 @@ ${KAIROS_EDITOR:-code} ".kairos/$feature_folder/00b-impact.md"
 ```
 
 ### 4. Issue Tracker Comment (optional)
-**Standalone mode only.** Follow [`issue-tracker-comment`](../skills/issue-tracker-comment/SKILL.md) — `{output_file}: 00b-impact.md`, `{title}: ## Impact Assessment`, title-prefixed body, read-only (see that skill's Read-only section).
+**Standalone mode only** (in Orchestrated mode the orchestrator offers the post after its Start Gate). Follow [`issue-tracker-comment`](../skills/issue-tracker-comment/SKILL.md) — `{output_file}: 00b-impact.md`, `{title}: ## Impact Assessment`, title-prefixed body, read-only (see that skill's Read-only section).
 
 ## Optional Enhancements
 

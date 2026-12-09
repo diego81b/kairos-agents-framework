@@ -1,10 +1,25 @@
 ---
-description: "Issue Write-back for orchestrator-agent: saving the human's pipeline correction into the tracker issue as a ## KAIROS Pipeline section, with the mandatory mode of the manual pipeline and the paste-ready fallback. Read when the run has an issue reference and a correction to save."
+description: "Tracker writes for orchestrator-agent: the Impact Comment (offering the impact assessment as an issue comment right after the Start Gate) and the Issue Write-back (saving the human's pipeline correction as a ## KAIROS Pipeline section, with the mandatory mode of the manual pipeline and the paste-ready fallback). Read when the run has an issue reference and Step 0e ran the impact assessment, or a correction to save."
 ---
 
 # Orchestrator: writeback
 
 Text moved unchanged out of `orchestrator-agent`, which names the point where each section applies. Terms such as `derivation`, `areas`, `corrected` and `run.md` keep the meaning they have there.
+
+## Impact Comment
+
+**Impact Comment** (after the Size Label, before the Issue Write-back). The person who may continue this issue tomorrow needs the measured size, domains and findings on the issue now, not in a closeout that comes after the work; `00b-impact.md` otherwise stays in `.kairos/`, because `impact-assessment-agent` posts nothing when orchestrated.
+
+Skip silently when there is no issue reference, when `00b-impact.md` was not written in this run (a pre-built one was offered for posting by its own standalone run), or when `_tracking.md`'s `## Log` already holds `impact posted` for this run.
+
+Ask, always: a tracker write is on the autonomy floor. If `AskUserQuestion` is available, call it, with no typed menu too:
+- `question`: `"Post the impact assessment on <issue key>?"`
+- `header`: `"Impact"`
+- `options` (exactly these 2, in this order):
+  - **Post it** `(Recommended)` — `Why this one:` a colleague who opens <issue key> before this run ends finds the size and the files it touches there instead of re-reading the code. The comment is `## Impact Assessment` plus the content of `00b-impact.md`; nothing else changes on the issue.
+  - **Not now** — nothing is posted.
+
+Without `AskUserQuestion`, print the two options as a menu. On **Post it**, follow [`issue-tracker-comment`](../issue-tracker-comment/SKILL.md): title-prefixed body, `{output_file}: 00b-impact.md`, `{title}: ## Impact Assessment`, run by you because the agent has no `Bash`. A missing CLI or a failed post prints the skill's paste-ready fallback and never blocks the run. Log `impact posted to <issue key>`, `impact not posted: declined` or `impact not posted: <reason>` in `## Log`.
 
 ## Issue Write-back
 
