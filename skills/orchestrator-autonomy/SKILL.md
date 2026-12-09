@@ -1,6 +1,6 @@
 ---
 name: orchestrator-autonomy
-description: "Autonomy for orchestrator-agent: the dial, the attention meter (criticality C and unsupervised load U), which rows and gates the orchestrator may decide without asking, the floor and fixed guards that are always asked, drift, and how every decision is traced and reverted. Read at the Start Gate, and at any Risk Disposition Loop or gate when `autonomy` is not `ask`."
+description: "Autonomy for orchestrator-agent: the dial, the attention meter (criticality C and unsupervised load U), which rows and gates the orchestrator may decide without asking, the floor and fixed guards that are always asked, drift, and how every decision is traced and reverted. Read right after `00b-impact.md` passes the contract check (Step 0e), at the Start Gate when no impact assessment ran, and at any Risk Disposition Loop or gate when `autonomy` is not `ask`."
 ---
 
 # Orchestrator autonomy
@@ -9,7 +9,7 @@ Read by `orchestrator-agent` only. It decides how many questions a run asks. It 
 
 ## 1. The dial
 
-`autonomy` is one of `ask`, `shadow`, `balanced`, `trust`. Resolve it once, at Step 0f, in this order: a phrase of the launch prompt (`chiedi tutto` or `ask all` gives `ask`; `fidati` or `trust` gives `trust`), then the `autonomy:` line of the project's `.kairos-cfg/config` (project folder only, never the home folder), then `balanced`. A saved `## KAIROS Pipeline` carries no autonomy line and never overrides the prompt. An unknown value reads as `balanced` and is named in the Start Gate line. A phrase counts only when it stands alone (a whole line, or a clause between commas or semicolons): `trust` inside a sentence sets nothing. The config line is exactly `autonomy: <value>`, the value trimmed and case-insensitive.
+`autonomy` is one of `ask`, `shadow`, `balanced`, `trust`. Resolve it once, at the point section 3 computes S0 (normally in Step 0e, otherwise Step 0f), in this order: a phrase of the launch prompt (`chiedi tutto` or `ask all` gives `ask`; `fidati` or `trust` gives `trust`), then the `autonomy:` line of the project's `.kairos-cfg/config` (project folder only, never the home folder), then `balanced`. A saved `## KAIROS Pipeline` carries no autonomy line and never overrides the prompt. An unknown value reads as `balanced` and is named in the Start Gate line. A phrase counts only when it stands alone (a whole line, or a clause between commas or semicolons): `trust` inside a sentence sets nothing. The config line is exactly `autonomy: <value>`, the value trimmed and case-insensitive.
 
 | Value | T | Behaviour |
 |---|---|---|
@@ -49,7 +49,7 @@ Two numbers per run, kept in `run.md` under `attention`:
 
 **Rule:** the run may decide on its own while `C + U < T`. At or over T it asks, and the answer resets U, never C. The room is `T - C - U`. A light issue flows through, a heavy one asks almost everything, and a surprise raises C and shrinks the room on the spot. Every figure here is a first cut with no outcome behind it; `shadow` exists to calibrate them.
 
-**S0, the Work Score**, computed once at the Start Gate from facts that exist then (a fact that is absent adds 0, and the Start Gate line says `no impact assessment`):
+**S0, the Work Score**, computed once, right after `00b-impact.md` passes the contract check (Step 0e) and before its rows are dispositioned, so those rows can be auto-decided; at the Start Gate (Step 0f) when no impact assessment ran. It uses the facts that exist then (a fact that is absent adds 0, and the Start Gate line says `no impact assessment`). Step 0f reuses the stored values and recomputes only after a re-run of the assessment, which can change size, domains and risk counts:
 
 | Axis | Points | Source |
 |---|---|---|
@@ -70,9 +70,9 @@ Every C event and U cost is one `_tracking.md` log line, and the next gate that 
 
 ## 4. Row auto-decision
 
-HITL step 2 reads this section once, before it asks anything, when `autonomy` is `balanced` or `trust`. The existing automatic Accept of `low` rows and the `quick_fix_mode` widening stay as they are, cost no U, and run first, except for a row of floor item 10 or 11, which the widening skips (item 11 also the `low` rule).
+HITL step 2 reads this section once, before it asks anything, when `autonomy` is `balanced` or `trust`. The rows of `00b-impact.md` are eligible: S0 and the meter already exist when step 2 runs on them. The existing automatic Accept of `low` rows and the `quick_fix_mode` widening stay as they are, cost no U, and run first, except for a row of floor item 10 or 11, which the widening skips (item 11 also the `low` rule).
 
-A remaining row is decided without asking only when **all** hold: no floor item of section 2 applies; `C + U + cost < T`, with the row's U cost counted first; the row is not a Premise row; the mechanical `(Recommended)` option of step 2 is not Escalate (a Fix that is empty or describes a choice); and the row is **self-contained**: it cites a `file:line` or a section of an artifact, its Fix is one concrete action touching at most three files, it leans on no other row of the same gate and on no open question (`see R4`, `depends on Q2`), and the author's `Needs your attention` line names nothing. A row that fails any of these goes to the prompt loop exactly as today, whatever its impact.
+A remaining row is decided without asking only when **all** hold: no floor item of section 2 applies; `C + U + cost < T`, with the row's U cost counted first; the row is not a Premise row; the mechanical `(Recommended)` option of step 2 is not Escalate (a Fix that is empty or describes a choice); and the row is **self-contained**: it cites a `file:line` or a section of an artifact, its Fix is one concrete action touching at most three files, it leans on no other row of the same gate and on no open question (`see R4`, `depends on Q2`), and the author's `Needs your attention` line names nothing. A row that fails any of these goes to the prompt loop exactly as today, whatever its impact. When `autonomy` is `balanced` or `trust` and a row of `medium` impact or more is asked although its agent's cell below is Accept or Mitigate now, append one `_tracking.md` log line `asked: R3 - <first failing condition>`, the reason being one of `floor <item number>`, `room <T-C-U-cost>`, `not self-contained (<which clause>)`, `recommendation differs from table cell`, `premise`. Rows whose cell is `ask` are not logged. The digest counts them in one clause (`Asked, though the table allows: 3`).
 
 The result is the agent's cell below, and it is taken only when it equals the mechanical recommendation. Where they differ, ask.
 
@@ -97,7 +97,7 @@ A row decided here is written exactly as the person's pick would have been (Disp
 
 ## 5. Drift
 
-**Baseline** = what a person last approved. Record it in `run.md` at the Start Gate (`size`, `effort`, `domains`, the files `00b-impact.md` names, the number of `AC-n`, `contract_change`, the `Scope Contract` of `00d-interview.md` when there is one, and C), replace the file list with the plan's at the approval of the implementation plan gate, and replace the whole baseline only on **Accept and re-measure**. Measured against the declared size instead, the alarm would fire almost every run: growth past the declared size is the norm.
+**Baseline** = what a person last approved. Record it in `run.md` when S0 is computed (`size`, `effort`, `domains`, the files `00b-impact.md` names, the number of `AC-n`, `contract_change`, the `Scope Contract` of `00d-interview.md` when there is one, and C), replace the file list with the plan's at the approval of the implementation plan gate, and replace the whole baseline only on **Accept and re-measure**. Measured against the declared size instead, the alarm would fire almost every run: growth past the declared size is the norm.
 
 **Measure** after the impact assessment, at the plan (3a), at the last wave, at the review gate and after each fix pass, from numbers already in artifacts: production files in the plan and in `## Files Written` (the `Kind` column; `code` rows count), files on neither plan list, plan files absent from `02-architecture.md`, `AC-n` states in `_tracking.md`, `Scope:` decisions, `contract_change` in the diff.
 
@@ -126,7 +126,7 @@ Nothing decided here is hidden.
 - **Log keys.** A row decision adds `auto-decided: R3 Accept, R5 Mitigate now (rule: <agent> <impact>, concrete fix)` beside `auto-accepted` and `off-recommendation`. A guard that stops the run is `auto stopped: <reason>, <n> rows`. A continued gate keeps its existing line and adds `rule:`.
 - **`## Status`** of `_tracking.md` gains one line: `**Autonomy:** balanced · attention C 9 (S0 6, +3), U 5, room 10 · drift green · auto-decided 4`. At `ask` it reads `**Autonomy:** ask`.
 - **`## Auto-decisions`**, a derived section of `_tracking.md`: id, agent, the row in plain words, the option taken, the rule, state (`standing` or `reverted`). Rewritten from one read of `run.md`'s `auto_decided` and the ledger, like the other derived sections.
-- **Digest.** The next gate that asks prints up to three lines of what was decided for the person since the last gate (`Decided for you: R3 Accept (low risk, concrete fix) ...`), and the closing summary lists all.
+- **Digest.** The next gate that asks prints up to three lines of what was decided for the person since the last gate (`Decided for you: R3 Accept (low risk, concrete fix) ...`), then the `asked:` count of section 4 in one clause, and the closing summary lists all.
 - **Revert.** Free text `revert R3` or `annulla R3` at any gate reopens that row at the current gate, while the phase that consumed it has not run: clear its Disposition cell, delete the ledger row the decision wrote, mark the `auto_decided` entry `reverted`, ask the row normally. After that phase has run it is logged as an `after run` line and the person uses Request changes at that phase's gate. A revert costs C +3 and makes the agent's rows ask for the rest of the run (log it).
 - **Second surprise.** A second revert, off-recommendation answer or Request changes in the same run sets `autonomy: ask` for the rest of it; log `auto stopped: trust lost`.
 - **Metrics**, read by a person from the logs: asked gates per run, guard stops per run, rework after a continued gate, `revert` count and `off-recommendation` per agent. A rule whose agent shows a late catch or a revert on more than one decision in ten should be cut.
