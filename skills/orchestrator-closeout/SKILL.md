@@ -43,6 +43,15 @@ b. **Present** — show a 3-5 line summary (same format as step 9). The file is 
    KAIROS files nothing for you and never reads this file back.
    ```
 
+**Split run.** When the log holds `size | XL | split into child issues` and `_issues.md` exists, add this block after the summary, naming the real path, the number of issues and this run's folder:
+   ```
+   The XL issue was split into N issue(s), written as text in <path>. What to do next:
+   1. Read them in order (each names what it depends on) and file each one in the tracker. KAIROS creates none.
+   2. Make the XL issue the epic, or open a new epic, and group the issues under it.
+   3. Run the orchestrator on the first issue. It ends with a pointer to <folder>: on this machine pm-agent and architect-agent do not run again, and the impact assessment measures that issue's slice only. A colleague without the folder runs them from the issue text.
+   Keep <folder> until the issues are done: they read its 01-requirements.md and 02-architecture.md.
+   ```
+
 c. **Cleanup gate** — a separate prompt, only after (b). Read the `cleanup` setting first (see **Settings files**; the person's own standing answer, so it is not a decision of the autonomy dial): `keep` skips the question and logs `cleanup | keep (setting)`; `delete` skips it only when the conditions that mark **Delete phase files, keep tracking** `(Recommended)` below hold, and then deletes the listed files and logs `cleanup | delete (setting)`; when they do not hold, `delete` keeps everything and prints one line naming the unmet condition (`Cleanup kept: <condition>; cleanup: delete applies only when ...`); `ask`, an unusable value or no line asks as below. Before asking, check two things and use them to pick the recommended option:
    - `ls ".kairos/$feature_folder/07-retrospective.md" 2>/dev/null` — if absent, `retrospective-agent` has not run for this feature yet and still needs these files as its own input.
    - Whether any question or constraint is still open — the rows just copied into Open Questions and Open Constraints. Deferred risks do not count: nobody is going to answer them, and counting them would recommend keeping everything forever.
@@ -52,7 +61,7 @@ c. **Cleanup gate** — a separate prompt, only after (b). Read the `cleanup` se
    - `question`: `"Tracking file finalized. Delete the <N> intermediate phase file(s) it now summarizes?"`
    - `header`: `"Cleanup"`
    - `options`:
-     - **Keep everything** — do nothing. Mark `(Recommended)` whenever `07-retrospective.md` is absent, an open question remains, or `areas` is not `all`; state which in the option description (e.g. "retrospective-agent hasn't run yet — it needs these files", "2 open question(s) remain", "1 open constraint remains", "delivery has not run — it reads these files").
+     - **Keep everything** — do nothing. Mark `(Recommended)` whenever `07-retrospective.md` is absent, an open question remains, or `areas` is not `all`; state which in the option description (e.g. "retrospective-agent hasn't run yet — it needs these files", "the child issues read 01-requirements.md and 02-architecture.md from this folder" on a split run, "2 open question(s) remain", "1 open constraint remains", "delivery has not run — it reads these files").
      - **Delete phase files, keep tracking** — delete exactly the listed files; `_tracking.md` and `ledger/` are untouched. Mark `(Recommended)` only when `07-retrospective.md` already exists AND no open question or open constraint remains AND `areas` is `all`.
 
    If `AskUserQuestion` is not available, print the same two options as a typed menu with the same recommendation logic and wait for a reply.

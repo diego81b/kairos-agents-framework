@@ -176,7 +176,7 @@ For selected option:
 
 Run this when no code will be written from this design: `.kairos/<feature_folder>/ledger/run.md`, when it exists, holds an `areas` line that lists areas without `development`, or the invocation prompt asks for issues. Standalone there is no `run.md`, so only the prompt decides. In every other case skip it: an empty file is not a finding. Skip it too when step 2b wrote a `Premise refutation:` row, because the design is for a scenario that cannot occur.
 
-Write `.kairos/<feature_folder>/_issues.md`, laid out exactly as [`issue-text`](../skills/issue-text/SKILL.md) fixes it, with the Design notes filled in: one issue per row of `01-requirements.md`'s `## Slices` table when it has two or more rows, one issue otherwise. A file `pm-agent` wrote earlier in the run is yours to overwrite. The text is for a person to paste where they like. You create nothing on any tracker, and the `## Summary` block's `What:` line names the path and the number of issues.
+Write `.kairos/<feature_folder>/_issues.md`, laid out exactly as [`issue-text`](../skills/issue-text/SKILL.md) fixes it, with the Design notes filled in: one issue per row of `01-requirements.md`'s `## Slices` table when it has two or more rows, one issue otherwise, each ending with the `### KAIROS Pipeline` block the skill fixes (`Analysis:` set to this run's `feature_folder`). A file `pm-agent` wrote earlier in the run is yours to overwrite. The text is for a person to paste where they like. You create nothing on any tracker, and the `## Summary` block's `What:` line names the path and the number of issues.
 
 ## Output Format
 

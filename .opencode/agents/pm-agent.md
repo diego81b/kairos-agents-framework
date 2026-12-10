@@ -207,7 +207,7 @@ API contracts needed?
 ### 8. Issue Text (only when no development follows; runs in Lean Mode too)
 Applies when `ledger/run.md` holds `areas` without `development`, or the prompt asks for issues (`scrivi le issue`, `write the issues`), and `architect-agent` is not in `active_agents` of `ledger/run.md`; with no `run.md`, the prompt decides. Otherwise skip it: either development follows, or the architect writes the file later and overwrites any earlier one.
 
-Once the criteria and `## Slices` are settled, write `.kairos/<feature_folder>/_issues.md` in the layout [`issue-text`](../skills/issue-text/SKILL.md) fixes: one issue per row of `## Slices` when it has two or more rows, one issue otherwise, criteria copied word for word with their `AC-n`, no Design notes (no design exists yet). The file is text for the person to paste where they like; nothing posts it and nothing reads it back.
+Once the criteria and `## Slices` are settled, write `.kairos/<feature_folder>/_issues.md` in the layout [`issue-text`](../skills/issue-text/SKILL.md) fixes: one issue per row of `## Slices` when it has two or more rows, one issue otherwise, criteria copied word for word with their `AC-n`, no Design notes (no design exists yet), each issue ending with the `### KAIROS Pipeline` block the skill fixes (`Analysis:` set to this run's `feature_folder`). The file is text for the person to paste where they like; nothing posts it and nothing reads it back.
 
 ## Output Format
 

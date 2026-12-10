@@ -45,6 +45,9 @@ A slice is one run of one issue in KAIROS. Writing a slice as its own issue is a
 
 **Depends on:** <titles of the issues of this list that must land first, or the number of an existing tracker issue. Omit the line when there is none>
 
+### KAIROS Pipeline
+Analysis: <feature_folder of this run>
+
 ## 2. <Title>
 ...
 
@@ -57,13 +60,14 @@ Rules for each part:
 - **Goal.** Product words. It restates no criterion.
 - **Acceptance criteria.** Copy each criterion from `01-requirements.md` word for word, with its `AC-n` in parentheses at the end as a trace. A later run maps tests against those ids, so a rewritten criterion loses its id. Every `AC-n` of the requirements lands in exactly one issue: the one whose slice row lists it. Without `01-requirements.md`, write criteria from the design's observable outcomes, one per line, with no ids.
 - **Design notes.** Only when `architect-agent` wrote the file: omit the whole block when `pm-agent` did. Written out in full. A reader who opens the issue on a colleague's machine has no `.kairos/` folder, so a pointer to `02-architecture.md`, a ledger row or a `C`/`D`/`Q` id is not content. Keep only the parts this issue builds: the tables, endpoints and constraints of other issues stay with them. A limit names its unit (`400 lock keys per request, 2 per row, so 200 rows`), as in the Behaviour Delta rule.
+- **KAIROS Pipeline.** The last block of every issue: the heading `### KAIROS Pipeline` and the one line `Analysis: <feature_folder of this run>`, a folder name made of `A-Za-z0-9._-` and never a path. It is a pointer for a run on the machine that holds the folder. A colleague's machine has no `.kairos/` folder, so the text above must stand alone (the Design notes rule); the block never replaces any of it. The orchestrator reads it as the issue's own section (a section holding only `Analysis:` is no decision and no fast start).
 - **Depends on.** From the slice row's `Waits for` column, turned into titles. A dependency written as `S1` means nothing outside the run.
 - **Not carried.** The last line of the file, outside any issue: name every criterion of `01-requirements.md` that no issue holds and why (dropped by a `Scope:` decision, moved to a later run, refuted), or write `**Not carried:** none`. Omit the line when there is no `01-requirements.md`.
 - Local ids (`AC-n`, `C`, `D`, `Q`, `R`) appear only in parentheses as a trace, never as the sentence.
 
 ## 4. Rules that hold for the whole file
 
-- Inside an issue no line starts with `#`: the issue's own `##` heading is the only heading line, and the labels above are bold. A pasted body must not look like a `## KAIROS Pipeline` section or a heading of the tracker's own.
+- Inside an issue no line starts with `#` except the closing `### KAIROS Pipeline` heading: the issue's own `##` heading is the only other heading line, and the labels above are bold. A pasted body must not look like a heading of the tracker's own.
 - The language of the text is the language of the requirements, or of the prompt when there are none.
 - No `Size:`, `Effort:`, `Areas:`, `Skip:` or `Epic:` line, in any issue. Each issue's own run measures size and effort, and the author has no second source for them. The epic does not exist when the text is written.
 - No estimate in hours or days.
