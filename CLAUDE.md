@@ -33,7 +33,7 @@ Each `agents/*.md` is Markdown with YAML frontmatter (`name`, `description`, `to
 
 **Kimi Code mirror (`.kimi-code/agents/`).** Same discipline. Frontmatter is near-identical: `name:`, `description:`, `tools:` copy unchanged; only `model: opus` → `model_preference: primary` and `model: sonnet` → `model_preference: secondary` (symbolic, never concrete Claude ids). Mapping in `docs/setup/kimi-code.md`.
 
-Rules for both: any edit to an `agents/*.md` body or frontmatter is mirrored in the same change; adding or removing a core agent adds or removes both counterparts; also update `docs/agent-files.md` (and `docs/agent-files-team.md` for team files), which embed the raw agent Markdown. `agents/team/` is deliberately not mirrored (nobody has run Layered Mode on OpenCode or Kimi); do not add it without a run showing the dispatch pattern works there.
+Rules for both: any edit to an `agents/*.md` body or frontmatter is mirrored in the same change, except Claude Code only fields (`effort:` of `qa-plan-agent`, `Skill` and `Artifact` in the orchestrator's `tools:`), which stay out of the mirrors; adding or removing a core agent adds or removes both counterparts; also update `docs/agent-files.md` (and `docs/agent-files-team.md` for team files), which embed the raw agent Markdown. `agents/team/` is deliberately not mirrored (nobody has run Layered Mode on OpenCode or Kimi); do not add it without a run showing the dispatch pattern works there.
 
 ## Pipeline
 
@@ -131,7 +131,7 @@ Config in `docs/.vitepress/config.js` (reads `version` from `package.json`, inje
 
 Skills ship in the plugin. Shared references: `contract-checklist`, `threat-model`, `migration-safety`, `constraint-taxonomy`, `analysis-discipline`, `coding-discipline`, `code-simplification`, `test-scope`, `issue-text`, `artifact-bookkeeping`, `artifact-template`, `issue-tracker-comment`, `agent-contract`. Nine `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`) hold branch-only text moved unchanged out of `agents/orchestrator-agent.md`, each left there as a one-paragraph stub saying when to read it; read by the orchestrator alone, not mirrored; one that cannot be read is named in one line and its step asks the person instead of improvising (`orchestrator-autonomy` falls back to `autonomy: ask`) (a mirror body carries the stub and the same relative link).
 
-Commands (Claude Code only, not mirrored): `/kairos:setup` (per-tier model setup into `.kairos-cfg/config`), `/kairos:view` (renders one phase artifact as HTML via the Artifact tool, one file per call), `/kairos:usage` (model and token buckets per dispatched agent, measured from the host's subagent transcripts by `scripts/usage.mjs`; best effort since the transcript format is undocumented; response counted once, four token buckets kept apart).
+Commands (Claude Code only, not mirrored): `/kairos:setup` (per-tier model setup into `.kairos-cfg/config`), `/kairos:view` (renders one phase artifact as HTML via the Artifact tool, one file per call; `orchestrator-agent` lists `Skill` and `Artifact` so it runs inside `--agent` sessions), `/kairos:usage` (model and token buckets per dispatched agent, measured from the host's subagent transcripts by `scripts/usage.mjs`; best effort since the transcript format is undocumented; response counted once, four token buckets kept apart).
 
 Token-cost levers are documented in `docs/customizing.md` ("Keeping token use down"); the user's constraint is token volume, not price.
 

@@ -1,7 +1,7 @@
 ---
 name: orchestrator-agent
 description: "Master coordinator for KAIROS Framework. Routes feature requests to specialist subagents and orchestrates the workflow."
-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, Agent
+tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, Agent, Skill, Artifact
 model: opus
 ---
 
