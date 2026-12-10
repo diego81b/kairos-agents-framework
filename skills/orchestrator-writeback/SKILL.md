@@ -16,7 +16,7 @@ Ask, always: a tracker write is on the autonomy floor. If `AskUserQuestion` is a
 - `question`: `"Post the impact assessment on <issue key>?"`
 - `header`: `"Impact"`
 - `options` (exactly these 2, in this order):
-  - **Post it** `(Recommended)` — `Why this one:` a colleague who opens <issue key> before this run ends finds the size and the files it touches there instead of re-reading the code. The comment is `## Impact Assessment` plus the content of `00b-impact.md`; nothing else changes on the issue.
+  - **Post it** `(Recommended)` — `Why this one:` a colleague who opens `<issue key>` before this run ends finds the size and the files it touches there instead of re-reading the code. The comment is `## Impact Assessment` plus the content of `00b-impact.md`; nothing else changes on the issue.
   - **Not now** — nothing is posted.
 
 Without `AskUserQuestion`, print the two options as a menu. On **Post it**, follow [`issue-tracker-comment`](../issue-tracker-comment/SKILL.md): title-prefixed body, `{output_file}: 00b-impact.md`, `{title}: ## Impact Assessment`, run by you because the agent has no `Bash`. A missing CLI or a failed post prints the skill's paste-ready fallback and never blocks the run. Log `impact posted to <issue key>`, `impact not posted: declined` or `impact not posted: <reason>` in `## Log`.

@@ -1,6 +1,6 @@
 ---
 name: orchestrator-readiness
-description: "Readiness check and interview for orchestrator-agent Step 0e: decides whether the issue says enough to build from, runs the pm-agent interview when it does not, and keeps the Scope Contract that later drift is measured against. Read when the impact assessment has returned and analysis or development is in areas."
+description: "Readiness check and interview for orchestrator-agent Step 0e: decides whether the issue says enough to build from, runs the pm-agent interview when it does not, and keeps the Scope Contract that later drift is measured against. Also holds the XL size question (section 7). Read when the impact assessment has returned and analysis or development is in areas."
 ---
 
 # Orchestrator: readiness and interview
@@ -61,3 +61,14 @@ The impact assessment re-runs only when an answer adds or removes a file, flow o
 ## 6. Logs and status
 
 One `_tracking.md` `## Log` line for the verdict (`readiness | thin (S1, S2) | interview`), one per answered question, one for the contract (`readiness | interviewed | ...`) and one for a waiver. `## Status` carries `readiness: ready | interviewed | waived`. `## Issue Alignment` compares each `AC-n` with the contract's `In scope` list.
+
+## 7. Size check (XL)
+
+Runs first at Step 0e, right after Effort Resolution and before section 1, whether or not the issue is ready by construction. It fires when the impact assessment's `size` is `XL`, `derivation = on`, `analysis` or `development` is in `areas`, the run is not resumed, and `decisions.md` holds no row `Scope: XL run whole by choice`. One XL issue in one run is the case where a wrong premise travels furthest: the work spans many files and several agent calls, the orchestrator's context is compacted more than once, and a defect found at the review costs more than one found at a gate. Doing it whole must be the person's considered decision, so the question is asked every time and no dial value answers it (floor item 12).
+
+Header `Size`, asked with `AskUserQuestion` (a typed menu when it is not available). The question opens with the measured numbers in product words (the production files, endpoints or screens, domains and `AC-n` the impact assessment reports, and whether a contract changes), says that KAIROS cannot create the issues and that the person files them, and offers:
+
+- **Split into an epic and child issues** (Recommended): set `areas` to `analysis` for this run, as a Run Intent answer (never stored as `Areas:`, never sets `corrected`). `pm-agent` and `architect-agent` run, and the last of them writes `_issues.md` in the layout of [`issue-text`](../issue-text/SKILL.md): one issue per slice, to be grouped under an epic by the person. Each child is sized and run on its own later. Log `size | XL | split into child issues`.
+- **Run it whole**: add a `decisions.md` row whose Decision is `Scope: XL run whole by choice` (so a new run of the same folder does not ask again) and keep `phase_gates: every_gate`. Log `size | XL | run whole by you`.
+
+Its `Why this one:` names a fact of the issue (`17 production files across 6 controllers`) and the cost of the alternative. **Stop here** is not offered: the Start Gate's **Stop** already ends the run.

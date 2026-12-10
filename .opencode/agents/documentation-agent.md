@@ -86,6 +86,7 @@ One file, `06b-documentation.md`, plus the real documentation files it describes
 phase: documentation
 status: ready   # or needs_input
 findings_summary: { critical: 0, high: 0, medium: 1, low: 0, total: 1 }
+files_to_write: 3   # rows of ## Docs Touched the write step would write; 0 when there are none
 ---
 
 # Documentation — <feature title>
@@ -104,6 +105,8 @@ findings_summary: { critical: 0, high: 0, medium: 1, low: 0, total: 1 }
 | README.md | Changed | Usage → Payments |
 | CHANGELOG.md | Added | Unreleased |
 | docs/api/payments.md | Added | new file |
+
+`files_to_write` counts the rows above. A row for something that is already done (`Already done`, written by the implementer or an earlier run) does not count. With 0, the orchestrator skips the `write` call and may continue past the gate without asking.
 
 ## README Changes
 <prose or diff-style excerpt of what changed>

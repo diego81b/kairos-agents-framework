@@ -107,8 +107,8 @@ It never invents a decision. It only executes the recommended option the agent w
 |-------|-----------------|
 | `ask` | every question, as before v10 |
 | `shadow` | asks exactly as `ask` (it decides nothing, so a run on `shadow` is no less chatty than `ask`), and writes in the log what `balanced` would have decided for you. Use it for a week to see what you would save, then switch to `balanced` |
-| `balanced` | the default. Decides low-risk rows and continues a few gates on its own, always traced |
-| `trust` | as `balanced`, with a higher limit, and a clean review gate may also continue |
+| `balanced` | the default. Decides low-risk rows and continues clean gates on its own (architecture, release plan, implementation plan and review gate of a `simple_fix` or `medium` change, a documentation draft with nothing to write), always traced |
+| `trust` | as `balanced`, with a higher limit |
 
 **What it never decides for you**, whatever the value: security findings of medium impact or more, rows where an agent doubts the premise, anything that changes scope or a product decision, a contract mismatch between layers, anything written outside `.kairos/` or posted to the tracker (documentation, QA delivery, the size label), irreversible steps (the cleanup, a risky migration or rollback), failures, and every `critical` row. Rows of medium impact or more that touch auth or the database stay with you at the architecture and plan gates. The Start Gate and the implementation plan for medium and larger work always ask.
 
