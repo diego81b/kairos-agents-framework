@@ -78,7 +78,7 @@ Rules for each part:
 
 ## 5. Sections a reader recognises
 
-`pm-agent` and `architect-agent` read an issue's sections by heading (or bold label), case-insensitive, whoever wrote the issue: the goal is `Goal` or `Obiettivo`; the criteria are `Acceptance criteria`; the design is `Design notes` or `Dettaglio tecnico`. Other headings (`Comportamento atteso`, `Rischi e assunzioni`, `Open point`, `Note / Riferimenti`) are context. The list is short on purpose: a heading that is not here is read as text, never as a section.
+`pm-agent` and `architect-agent` read an issue's sections by heading (or bold label), case-insensitive, whoever wrote the issue: the goal is `Goal` or `Obiettivo`; the criteria are `Acceptance criteria`; the design is `Design notes` or `Dettaglio tecnico`; the sibling issues are named by `Part of:` or `Parte dell'epica:`. Other headings (`Comportamento atteso`, `Rischi e assunzioni`, `Open point`, `Note / Riferimenti`) are context. The list is short on purpose: a heading that is not here is read as text, never as a section.
 
 ## 6. Deferred findings: `_findings.md`
 
