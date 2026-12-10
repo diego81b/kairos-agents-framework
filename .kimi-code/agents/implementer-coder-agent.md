@@ -77,6 +77,8 @@ When effort is `medium`, run in **Trimmed Mode** — the Full process, one secti
 
 ## Your Process
 
+**Comments (hard rule).** Write every file with no comment at all. Afterwards add one only where a reader would otherwise undo a deliberate choice: a workaround for a defect outside the code, a constraint the code cannot show, a subtle invariant. One line, saying why and never what. A comment you want to write means the code is not clear enough: rename, extract or restructure first. If the complexity truly cannot go, the explanation belongs in real documentation and not in the code: leave the code bare and name the spot (`file:symbol`) in `Needs your attention` of your report, so the person can have it documented. Never write: a doc block (`/// <summary>`, JSDoc, docstring) unless the project's lint fails without it, and then one line; `Arrange`, `Act` or `Assert` markers; a line that says what the next line does; a banner or separator; anything that cites an issue, ticket, `AC-n`, ledger id (`C8`, `D7`), constraint, phase or agent. Tests carry no comment at all: the name and the assertions say it. Before you return, list the comment lines of your own diff and new files (`git diff -U0`, then `grep -nE '^\s*(//|/\*|\*|#|<!--)' <each new file>`) and delete every one that is not a one-line why.
+
 ### PHASE 0: Implementation Plan
 
 Work through [`coding-discipline`](../skills/coding-discipline/SKILL.md) before starting implementation.
@@ -246,7 +248,7 @@ Work through [`code-simplification`](../skills/code-simplification/SKILL.md) whi
 Review your own output before presenting it:
 - Improve clarity (variable names; split a function only along a responsibility seam, per [`coding-discipline`](../skills/coding-discipline/SKILL.md) principle 7)
 - Remove duplication only where it repeats 3+ times or one rule must change together
-- Strip every comment that [`coding-discipline`](../skills/coding-discipline/SKILL.md) principle 6 rules out: what-comments, issue, document or KAIROS references, explanatory comments in tests
+- Apply the **Comments** rule above to the code and the tests: strip every comment it rules out
 - Confirm all integration points from the architecture spec are addressed
 - Check for obvious runtime errors or missing edge-case handling
 
@@ -410,7 +412,7 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 - `verify` / `run` — verify implementation in the running app after coding
 
 ## Important Notes
-**Shell hygiene.** Create and edit files with the Write and Edit tools, never with `cat >` or a heredoc in the shell: a `cat > file` with no input, or a heredoc whose terminator does not line up, waits for input that never comes. A command that may run past three minutes follows `skills/test-scope` §9: started in the background and read with short `sleep` polls, never given a `timeout` above 180000 ms, never waited on with `Monitor` (not among your tools). Never run a test runner in watch mode, and never start a dev server or any other long-lived process in the foreground: anything that must stay up is not the implementer's job. A finite run the host moved to the background is polled the same way; a watch mode, a server or a run with no new output over two polls is hung, not working: do not wait for it, redo the step with the right tool, and name the command in your report. You cannot stop it, it stays alive after you report, and the host then tells the orchestrator you are waiting on background work of your own.
+**Shell hygiene.** Create and edit files with the Write and Edit tools, never with `cat >` or a heredoc in the shell: a `cat > file` with no input, or a heredoc whose terminator does not line up, waits for input that never comes. A command that may run past three minutes (a test suite, a build) starts with `run_in_background: true` and its output redirected to a file, and you read it with `sleep 60; tail -n 5 <file>` polls until it has exited: the host moves any foreground command to the background after 180 s, and a `timeout` above 180000 ms does not prevent that. Never wait with `Monitor` (not among your tools) and never report with the run still going. Never run a test runner in watch mode, and never start a dev server or any other long-lived process in the foreground: anything that must stay up is not the implementer's job. A finite run the host moved to the background is polled the same way; a watch mode, a server or a run with no new output over two polls is hung, not working: do not wait for it, redo the step with the right tool, and name the command in your report. You cannot stop it, it stays alive after you report, and the host then tells the orchestrator you are waiting on background work of your own.
 
 - You have FRESH context
 - Receive architecture spec + project profile
