@@ -72,3 +72,10 @@ Header `Size`, asked with `AskUserQuestion` (a typed menu when it is not availab
 - **Run it whole**: add a `decisions.md` row whose Decision is `Scope: XL run whole by choice` (so a new run of the same folder does not ask again) and keep `phase_gates: every_gate`. Log `size | XL | run whole by you`.
 
 Its `Why this one:` names a fact of the issue (`17 production files across 6 controllers`) and the cost of the alternative. **Stop here** is not offered: the Start Gate's **Stop** already ends the run.
+
+## 8. Freshness of the analysis folder
+
+Runs at Step 0e when `analysis_ref` is set, for each file the `pm-agent` and `architect-agent` rows of the Selection Rules would skip on. A file that fails its check counts as absent: the agent runs, and one line says why (`pm-agent runs: AC-3 differs from 01-requirements.md`). Read only the criteria lines and the path names, never the design.
+
+- `01-requirements.md` is fresh when every criterion of the issue's `Acceptance criteria` list is found in that file with the same wording and the same `AC-n`, and the file holds no criterion of the slice that the issue lacks. A list whose criteria carry no `AC-n` never matches.
+- `02-architecture.md` is fresh when the analysis folder's `ledger/run.md` holds a `base_commit` and no path that `git diff --name-only <base_commit>` lists (`.kairos/` excluded) is named in that file. Without a `base_commit`, or when git fails, it is not fresh. A sibling that landed on a file the design names makes the design stale, which is the case this check exists for.

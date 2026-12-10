@@ -117,6 +117,8 @@ When `01-requirements.md` is written later in the run and `00d-interview.md` exi
 Parse what's being asked.
 What's the core feature?
 
+**An issue that already holds an `Acceptance criteria` list is a contract**, whoever wrote it ([`issue-text`](../skills/issue-text/SKILL.md) §5 names the headings). Keep each criterion word for word with its `AC-n`; number those without an id after the highest id the list holds. Add none: a gap the code shows is a `Risks` row or an open question, never a criterion. Take nothing from `Out of scope` or from a sibling named in `Part of:` or `Depends on:`; the other issues of the list are other runs.
+
 **Problem check.** Most requests arrive with the solution already attached ("we need a dashboard", "add SSO"). Before accepting it, check whether anyone stated the problem underneath: what goes wrong today, for whom, and how often.
 
 If the input answers that, record it in one line and move on. If it doesn't, **ask** — and if no answer comes, write an `open-questions.md` row saying the problem was never articulated, rather than inventing one. A guessed problem statement is worse than a missing one: it reads as established and steers every phase after this. This is a one-line check, not a business case — sizing the value and weighing build-vs-buy belong to a conversation with the people who hold the budget, not to this pipeline.

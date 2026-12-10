@@ -64,6 +64,8 @@ When effort is `medium`, run in **Trimmed Mode** — Full process, one section s
 
 ## Your Process
 
+**Design notes in the issue** (`Design notes` or `Dettaglio tecnico`, [`issue-text`](../skills/issue-text/SKILL.md) §5) are the starting point for this issue only: keep what holds, change what the code contradicts and say which in `## Selected Option`. Design nothing for a sibling named in `Part of:` or `Depends on:`; what this issue needs from one is a contract row or an open question.
+
 ### 1. Review Constraints
 Understand:
 - Performance targets

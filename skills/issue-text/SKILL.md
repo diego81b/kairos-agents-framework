@@ -35,6 +35,8 @@ A slice is one run of one issue in KAIROS. Writing a slice as its own issue is a
 
 **Goal:** <one or two sentences: what a user or the system can do after this issue that it cannot do today>
 
+**Part of:** <the feature in one sentence>. Also in this list: <titles of the other issues, in order>. Omit the line when the list holds one issue
+
 **Out of scope:** <what a reader might expect here that another issue of this list holds, by title. Omit the line when there is none>
 
 **Acceptance criteria**
@@ -58,6 +60,7 @@ Rules for each part:
 
 - **Title.** Imperative, in the words of the product, under about 70 characters. No ids, no phase names.
 - **Goal.** Product words. It restates no criterion.
+- **Part of.** Titles only, never a summary of a sibling's content: a title does not go stale when a sibling changes. It tells a run that has to do its own analysis what belongs to the other issues.
 - **Acceptance criteria.** Copy each criterion from `01-requirements.md` word for word, with its `AC-n` in parentheses at the end as a trace. A later run maps tests against those ids, so a rewritten criterion loses its id. Every `AC-n` of the requirements lands in exactly one issue: the one whose slice row lists it. Without `01-requirements.md`, write criteria from the design's observable outcomes, one per line, with no ids.
 - **Design notes.** Only when `architect-agent` wrote the file: omit the whole block when `pm-agent` did. Written out in full. A reader who opens the issue on a colleague's machine has no `.kairos/` folder, so a pointer to `02-architecture.md`, a ledger row or a `C`/`D`/`Q` id is not content. Keep only the parts this issue builds: the tables, endpoints and constraints of other issues stay with them. A limit names its unit (`400 lock keys per request, 2 per row, so 200 rows`), as in the Behaviour Delta rule.
 - **KAIROS Pipeline.** The last block of every issue: the heading `### KAIROS Pipeline` and the one line `Analysis: <feature_folder of this run>`, a folder name made of `A-Za-z0-9._-` and never a path. It is a pointer for a run on the machine that holds the folder. A colleague's machine has no `.kairos/` folder, so the text above must stand alone (the Design notes rule); the block never replaces any of it. The orchestrator reads it as the issue's own section (a section holding only `Analysis:` is no decision and no fast start).
@@ -73,7 +76,11 @@ Rules for each part:
 - No estimate in hours or days.
 - The Summary's `What:` line of the author's artifact names the path of `_issues.md` and the number of issues, so the gate shows it.
 
-## 5. Deferred findings: `_findings.md`
+## 5. Sections a reader recognises
+
+`pm-agent` and `architect-agent` read an issue's sections by heading (or bold label), case-insensitive, whoever wrote the issue: the goal is `Goal` or `Obiettivo`; the criteria are `Acceptance criteria`; the design is `Design notes` or `Dettaglio tecnico`. Other headings (`Comportamento atteso`, `Rischi e assunzioni`, `Open point`, `Note / Riferimenti`) are context. The list is short on purpose: a heading that is not here is read as text, never as a section.
+
+## 6. Deferred findings: `_findings.md`
 
 A finding the human **Defers** at a gate is tracked outside the run, and "outside" means a separate issue. The orchestrator, the one agent that knows the disposition, appends one entry per Deferred row to `.kairos/<feature_folder>/_findings.md`, creating the file on the first one with the line `# Findings found while building: <the feature>`. It is text for a person to paste into a tracker or to show a customer: nothing in KAIROS files it or reads it back. Premise rows never reach it (Defer is not offered on them). The reader never saw the pipeline and may have to argue with the choice, so an entry holds no ledger id, no phase name and no artifact path outside its last line.
 
