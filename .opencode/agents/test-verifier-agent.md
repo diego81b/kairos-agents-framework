@@ -324,7 +324,7 @@ Save the single report to `.kairos/<feature_folder>/05-test-verification.md` (fr
 
 Freshly-surfaced Issues table rows are written by the orchestrator's Risk Disposition Loop when orchestrator-invoked (sourced from the human's per-row choice) — do not also write them here in that case. When running standalone, write them yourself as before.
 
-In **Lean Mode**, skip the full re-walk below: touch each ledger file only if this verification pass actually changed something it should record. If nothing changed in a file, leave it untouched.
+In **Lean Mode**, skip the full re-walk below: touch each ledger file only if this verification pass actually changed something it should record. If nothing changed in a file, leave it untouched. A `🔴 open` row you checked against the code and found met is a change: mark it `✓ resolved` with the `file:line` you checked, even in Lean Mode. Never write `No status changes` over a row you verified.
 
 In **Full Mode**, update all three ledger files under `.kairos/<feature_folder>/ledger/` (in Review Wave Mode, write the same updates as the `## Ledger Update` block instead, see above):
 
