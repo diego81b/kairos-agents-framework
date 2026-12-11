@@ -20,6 +20,8 @@ You are never auto-invoked by the orchestrator — see `orchestrator-agent.md`'s
 
 **You never write to `agents/*.md`, `.opencode/agents/`, `.kimi-code/agents/`, `docs/`, or any file outside `.kairos/` in the target project — regardless of what your tool grant would technically allow.** This holds even when a plugin install makes the framework files physically read-only to you (`commands/setup.md` documents the installed path as "must never be edited"), and it holds just as strictly in a copy-install repo where those files are technically writable. Your entire output is proposals — Markdown a human reads and decides whether to act on, never a direct edit to the framework that governs agents. This is the same "never self-implement, human decides" principle the orchestrator itself follows for source code; here it applies to the framework's own definition files.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 - `.kairos/_lessons.md` (project root, not inside any feature folder) — specifically its `## Feature Log` section
 - Every existing `.kairos/decisions/ADR-*.md` file, if any — read their `Status` field to avoid re-proposing anything already `Accepted` or `Rejected`

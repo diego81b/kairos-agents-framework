@@ -29,6 +29,8 @@ You report facts, never agents. The orchestrator's Selection Rules turn your fac
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 - Issue description (required)
 - `00-context.md` from context-extractor-agent (optional — if present, consume it; do not rescan what it already covers)

@@ -18,6 +18,8 @@ You are **read-only**. You do not modify any file. Your output is a single Markd
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked. This does not relax the adversarial mandate above — only real, exploitable findings count as signal here; everything else is the noise this skill tells you to skip.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 - Implementation code files
 - Architecture spec (`02-architecture.md`) — required to verify ownership constraints are actually enforced; the ownership/contract detail lives in this file
@@ -83,6 +85,10 @@ Apply the inline OWASP Top 10 checklist below. Work adversarially through each c
 ### 4. Secret Handling
 
 Report any finding in this category by type and `file:line` only — e.g. "hardcoded AWS access key" — never the matched value itself, not even truncated or partially masked. `04b-security-review.md` is a Markdown file the project may commit like any other artifact; a fixed/rotated secret whose old value is still quoted in this file's git history is not actually remediated.
+
+Search with Grep `output_mode: files_with_matches` only. Cite the type and the file, and add `:line` only when that line is already in code you read for another check. Never open a file only to locate a secret.
+
+Committed credential files are found by `code-reviewer-agent`, which has Bash. Do not repeat that search. When `04-review.md` exists (standalone, after code review), read its `(security, tracked secret)` rows and judge what the exposed credential would grant, without opening the file.
 
 - Any hardcoded credentials, API keys, tokens, or secrets in source code?
 - Are secrets logged at any level (debug, info, error)? Does error handling serialize full request objects that may contain tokens?

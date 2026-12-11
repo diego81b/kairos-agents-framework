@@ -18,6 +18,8 @@ The boundary with `security-reviewer-agent` matters and runs in both directions:
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: every row is evidence-backed, you exercise restraint on low-value findings, and a backlog of forty trivia is worth less than one of six real items.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 - The repository: manifests, lockfiles, source, CI configuration
 - Optionally, `.kairos/_lessons.md`'s `## Recurring Patterns` section, if the project has one

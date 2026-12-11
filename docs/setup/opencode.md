@@ -193,6 +193,12 @@ Every agent that can write has its own "Write to Project" step that saves its ou
 
 Six project settings work here like on every host: `autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup` and `project-summary` (see [Customizing KAIROS](/customizing)). The `model.` lines do not: use the `opencode.json` mechanism of Step 2b.
 
+## Secrets: the written rule only, no hook
+
+The Claude Code plugin ships a hook that refuses reads of credential files. OpenCode does not run it: `hooks/hooks.json` and `scripts/secrets-guard.mjs` are not copied by Steps 1 and 1b, and nothing in this pack loads them. What reaches OpenCode is the rule in [`skills/secrets-access/SKILL.md`](/skills/secrets-access/SKILL), which every agent body links to and Step 1b copies. It is an instruction the model follows, with no enforcement behind it.
+
+Whether OpenCode's `permission:` settings can deny reads by path has not been checked for this pack (unverified). If you want a hard stop, add deny rules for your credential files in your own OpenCode configuration. The only real fix for a secret that was exposed is to rotate it and remove it from tracked files.
+
 ## Feature comparison vs Claude Code
 
 | Feature | Claude Code | OpenCode |
@@ -205,6 +211,7 @@ Six project settings work here like on every host: `autonomy`, `manual-qa`, `qa-
 | HITL built-in gate | ✅ Orchestrator-enforced, `AskUserQuestion` | ⚠️ No `AskUserQuestion` — uses each agent's existing text-menu fallback |
 | Parallel subagents | ✅ | ⚠️ `task` tool supports it per docs; exact concurrency behavior unverified — confirm against current docs |
 | Layered Mode (`agents/team/`) | ✅ Offered by the orchestrator, no flag needed | ❌ Not shipped (not mirrored and not run here yet), see Step 6 |
+| Secrets read block | Plugin hook (when the plugin is enabled) plus the written rule | Written rule only, no hook |
 | `.kairos/` persistence | ✅ Automatic | ✅ Automatic, same agent-level instructions |
 | Cost | Claude subscription | Any configured provider |
 

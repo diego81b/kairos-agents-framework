@@ -30,6 +30,8 @@ If any item below is missing from both sources, **stop immediately** and emit th
 
 Follow [`agent-contract`](../skills/agent-contract/SKILL.md)'s Missing-Input Error Format — `{agent-name}: release-planner-agent`.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Ledger Check (required — final accounting pass)
 
 Before proceeding, read all three ledger files:

@@ -85,12 +85,13 @@ any change to `docs/`, `agents/`, or `skills/` (agent files are embedded in the 
 - `skills/` — shared reference skills published with the plugin: `agent-contract`,
   `analysis-discipline`, `artifact-bookkeeping`, `artifact-template`, `code-simplification`,
   `coding-discipline`, `constraint-taxonomy`, `contract-checklist`, `issue-tracker-comment`,
-  `migration-safety`, `threat-model`.
+  `migration-safety`, `secrets-access`, `threat-model`.
 - `.claude-plugin/` — Claude Code plugin metadata (`plugin.json`, `marketplace.json`).
 - `commands/` — Claude Code plugin slash commands: `/kairos:setup` (guided model
   configuration) and `/kairos:view` (render one `.kairos/` phase artifact as a synthetic
   HTML page via the Artifact tool). Plugin root is the repo root, so these are
   auto-discovered.
+- `hooks/` — `hooks.json`, the Claude Code plugin hook that runs `scripts/secrets-guard.mjs` (the secrets read block). Claude Code only, no counterpart for other tools.
 - `.claude/CLAUDE.md`, `.github/copilot-instructions.md` — copies of the commit/versioning
   conventions; keep them consistent with this file when the conventions change.
 - `internal/` — internal reference docs (cost analysis, routing logic, PROOF methodology).

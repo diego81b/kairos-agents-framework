@@ -6,13 +6,13 @@ The rationale, rejected alternatives and "not measured" notes behind each rule b
 
 ## What This Repo Is
 
-KAIROS is a documentation-only project: a collection of AI agent definition files (Markdown) and a VitePress documentation site. There is no compiled code, no test suite, and no runtime beyond the docs build, with one exception: `scripts/usage.mjs`, a dependency-free Node script behind `/kairos:usage`.
+KAIROS is a documentation-only project: a collection of AI agent definition files (Markdown) and a VitePress documentation site. There is no compiled code, no test suite, and no runtime beyond the docs build, with two exceptions: `scripts/usage.mjs`, a dependency-free Node script behind `/kairos:usage`, and `scripts/secrets-guard.mjs`, the dependency-free Node script behind the `hooks/hooks.json` secrets hook.
 
 Deliverables:
 - `agents/` — the agent instruction files (the framework artifact). `agents/team/` holds the 5 Layered Mode agents (Claude Code plugin only; folder and agent ids keep their v9.4 names on purpose, because saved `## KAIROS Pipeline` checklists and `Add:` overrides name them).
 - `docs/` — the VitePress site that documents and exposes those agents.
 - `.opencode/agents/` and `.kimi-code/agents/` — hand-maintained mirrors of the 17 core files in `agents/` (not `agents/team/`).
-- `skills/`, `commands/`, `.claude-plugin/` — plugin parts (see below).
+- `skills/`, `commands/`, `hooks/`, `.claude-plugin/` — plugin parts (see below).
 
 ## Development Commands
 
@@ -129,7 +129,7 @@ Config in `docs/.vitepress/config.js` (reads `version` from `package.json`, inje
 
 ## Skills (`skills/`) and Commands (`commands/`)
 
-Skills ship in the plugin. Shared references: `contract-checklist`, `threat-model`, `migration-safety`, `constraint-taxonomy`, `analysis-discipline`, `coding-discipline`, `code-simplification`, `test-scope`, `issue-text`, `artifact-bookkeeping`, `artifact-template`, `issue-tracker-comment`, `agent-contract`. Nine `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`) hold branch-only text moved unchanged out of `agents/orchestrator-agent.md`, each left there as a one-paragraph stub saying when to read it; read by the orchestrator alone, not mirrored; one that cannot be read is named in one line and its step asks the person instead of improvising (`orchestrator-autonomy` falls back to `autonomy: ask`) (a mirror body carries the stub and the same relative link).
+Skills ship in the plugin. Shared references: `contract-checklist`, `threat-model`, `migration-safety`, `constraint-taxonomy`, `analysis-discipline`, `coding-discipline`, `code-simplification`, `test-scope`, `issue-text`, `artifact-bookkeeping`, `artifact-template`, `issue-tracker-comment`, `agent-contract`, `secrets-access`. Nine `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`) hold branch-only text moved unchanged out of `agents/orchestrator-agent.md`, each left there as a one-paragraph stub saying when to read it; read by the orchestrator alone, not mirrored; one that cannot be read is named in one line and its step asks the person instead of improvising (`orchestrator-autonomy` falls back to `autonomy: ask`) (a mirror body carries the stub and the same relative link).
 
 Commands (Claude Code only, not mirrored): `/kairos:setup` (per-tier model setup into `.kairos-cfg/config`), `/kairos:view` (renders one phase artifact as HTML via the Artifact tool, one file per call; `orchestrator-agent` lists `Skill` and `Artifact` so it runs inside `--agent` sessions), `/kairos:usage` (model and token buckets per dispatched agent, measured from the host's subagent transcripts by `scripts/usage.mjs`; best effort since the transcript format is undocumented; response counted once, four token buckets kept apart).
 
@@ -138,6 +138,8 @@ Token-cost levers are documented in `docs/customizing.md` ("Keeping token use do
 ## Plugin (`.claude-plugin/`)
 
 `plugin.json` carries its own `version`. **Bump `package.json` and `plugin.json` together** when releasing.
+
+`hooks/hooks.json` registers `scripts/secrets-guard.mjs` as a PreToolUse hook that refuses reads of credential files and environment values (Claude Code plugin only, not mirrored; `defaultEnabled: false` still applies). The blocked-name list lives in the script's `RULES` block; `skills/secrets-access/SKILL.md` carries a copy between its `generated:secrets-guard` markers, and after any change to `RULES` the output of `node scripts/secrets-guard.mjs --print-skill-block` must diff empty against it. Every agent body, `agents/team/` included, carries one link line to that skill. The hook is a heuristic that fails open and its facts are documented, not confirmed live; the written rule is the main control, and OpenCode and Kimi Code get the written rule only.
 
 ## Deployment
 

@@ -34,6 +34,8 @@ Before doing anything else, check that required inputs are present.
 
 Follow [`agent-contract`](../skills/agent-contract/SKILL.md)'s Missing-Input Error Format — `{agent-name}: retrospective-agent`.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 Deliberately does **not** require `06-deployment-plan.md` — hard-requiring it would make this agent de facto gated on Phase 6, contradicting its standalone, optional status.
 
 ## Ledger Check (read-only — no ledger writes from this agent)

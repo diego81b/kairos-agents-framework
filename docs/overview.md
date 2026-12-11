@@ -183,10 +183,13 @@ skills/                          ← Shared checklists/formats reused across age
 ├── orchestrator-resume/SKILL.md
 ├── orchestrator-run-choices/SKILL.md
 ├── orchestrator-writeback/SKILL.md
+├── secrets-access/SKILL.md
 ├── test-scope/SKILL.md
 └── threat-model/SKILL.md
 
 commands/                        ← Claude Code slash commands (/kairos:setup, /kairos:view, /kairos:usage)
+hooks/hooks.json                 ← Claude Code plugin hook: the secrets read block (see Setup > Claude Code)
+scripts/                         ← usage.mjs (/kairos:usage) and secrets-guard.mjs (the hook script)
 ```
 
 Each agent file is self-contained — YAML frontmatter for tool and model configuration, markdown body for the agent prompt. How you get these three directories into your tool depends on the tool: Claude Code installs all three together via `claude plugin install` (recommended) or a manual copy; other tools copy `agents/` (and `skills/`/`commands/` where supported) into their own subagent directory. See [Setup](./setup/) for the exact steps per tool.

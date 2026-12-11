@@ -20,6 +20,8 @@ No sections beyond the Output Format below. A note that does not fit a section's
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 - `05-test-verification.md` (test-verifier-agent) — its `## Uncovered` table (each row routed `QA`, `QA + prep`, `Dev` or `—`), `## Acceptance Criteria Mapping` table, and `coverage_summary`. Optional: this is the primary grounding source, but the pipeline can legitimately reach 5b without it (see Input Validation).
 - `01-requirements.md` (pm-agent) — the Success Criteria list with its stable `AC-n` IDs, and the `## Outcome Criterion` section. Use the `AC-n` IDs verbatim, gaps in the sequence included.

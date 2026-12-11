@@ -209,6 +209,49 @@ You can also point it at `_tracking.md`, the orchestrator's own tracking file fo
 `/kairos:view` publishes an Artifact, which needs the `Artifact` and `Skill` tools. `orchestrator-agent` grants both, so the command works in a session started with `claude --agent kairos:orchestrator-agent`, and in a plain session. The other 16 core agents grant neither: if you `@`-mention one mid-conversation, Claude Code dispatches it as a subagent restricted to its own `tools:` frontmatter and the command fails to publish. Same root cause as the `AskUserQuestion` loss described in Step 3 above; exit and relaunch from the primary session if you hit it. The command also needs a Claude Code version that ships the Artifact tool, and Artifacts turned on in settings.
 :::
 
+## Secrets guard (plugin hook)
+
+A plugin install registers one hook, `hooks/hooks.json`, that runs `scripts/secrets-guard.mjs` before every Read, Grep, Bash and PowerShell call. It refuses a call that would read a credential file or print an environment value, so the value does not reach the model provider. It exists because a session once read a `.env` file into the conversation, and once a value is there the only fix is rotating it.
+
+**What it blocks.** `.env` and its variants, `appsettings.<Env>.json`, `Web.config`, `launchSettings.json`, `*.runsettings`, `*.pubxml`, `.npmrc`, `secrets.*` data files, `.netrc`, `.git-credentials`, `.pgpass`, `.envrc`, `local.settings.json`, `*.pem`, `*.pfx`, `id_rsa`, `.aws/credentials`, `settings.json`, `/proc/<pid>/environ`, `dotnet user-secrets list`, environment dumps, and reads of a variable whose name looks sensitive. The list is generated from the script and printed in [`skills/secrets-access/SKILL.md`](/skills/secrets-access/SKILL); that file is the one to read for the exact names.
+
+**What passes.**
+
+- `.example`, `.sample` and `.template` variants, the base `appsettings.json`, and `settings.json` under `.claude/` and `.vscode/`.
+- Glob, which returns names only.
+- Existence checks that print only present or absent, in the closed list of forms the skill gives (`test -f P`, `Test-Path P`, `[ -n "${NAME:+x}" ]`).
+- Grep with `output_mode: files_with_matches` or `count`, and a content Grep that carries the generated exclusion glob, a `glob` whose last path segment selects no blocked name (`*.md`, `src/**/*.ts`), or a `type` from `ts`, `js`, `md`, `cs`, `py`. Any other `type`, `all` included, is blocked, and an anchored exclusion such as `!/.env` excludes nothing. The pieces of a `glob` are read from the last to the first and the last piece that matches a name decides, as in ripgrep: `*.json` followed by the exclusion glob passes, the exclusion glob followed by `*` is blocked.
+
+A block shows the model a message that starts `KAIROS secrets guard blocked this Read call:` (the tool name changes), names the rule and the matched base name or variable name, and never repeats the command text.
+
+**It is a heuristic, and it fails open.** If `node` is missing, the script crashes before a rule matched, or the call takes longer than the 10-second timeout, the call goes through. That is a choice: blocking on every failure would stop every Read in every session when `node` is missing. The written rule in the skill, which every agent body links to, is the main control. The hook is extra protection on the call the model writes, and it does not hold against someone trying to get past it.
+
+**What it cannot catch.**
+
+- A name built in pieces, or a variable that holds the name.
+- `cp` to a neutral name, then a read of the copy.
+- `cd ~/.aws && cat credentials`: `credentials` is blocked only together with its `.aws` folder in the same piece of the command.
+- `git diff`, `git log -p` or `git show <rev>` on a tracked credential file when no blocked name is in the command. Use the diff exclusion pathspec the skill prints.
+- A recursive content search in Bash or PowerShell (`grep -r`, `rg`, `Select-String -Recurse`) over a directory.
+- MCP file tools: the hook watches Read, Grep, Bash and PowerShell only.
+- A hardcoded secret inside a normal source file that a reviewer reads.
+- The narrowing of the Grep rule: names-only modes and a narrowing glob (judged on its last path segment) or a safe `type` pass, because the names-only searches that review needs could not run otherwise.
+- A symlink read through Bash or PowerShell: the symlink and Windows alias resolution (8.3 short names, `::$DATA`, trailing dot) covers Read and the Grep path only.
+- Shell expansion and indirection that hides the name or the value, such as `ls | xargs cat`, a name held in a variable or `eval`.
+- A runner, keyword or assignment in front of the verb (`timeout 5 env`, `time env`, `FOO=1 env`, `if true; then env; fi`) and an ANSI-C spelling of a verb or a name (`$'e'nv`, `cat $'.env'`).
+- A wildcard that can only match an uncommon credential name (`.env.q*` for `.env.qa`, `cat .e*.qa`): wildcards are tested against a fixed list of common names, and a Grep glob also against its literal last segment.
+- A PowerShell command written with typographic (curly) quotes, and an encoded one (`-EncodedCommand`). The reading of `cmd`'s caret and of `cmd /cset` comes from its documentation and was not run.
+
+Eight false positives are known: a `git commit -m` whose message contains `process.env`, `os.environ`, `getenv(` or `GetEnvironmentVariable`; a commit message written as a heredoc that names a blocked file; a `gh issue comment` or `glab issue note` body that names a blocked file in quotes; and a glob that can match a blocked name (`cat *.json`, `git add *`) in any command except a listing or `echo` with no parenthesis grouping and no substitution; a variable with a sensitive-looking name used as the argument of a reader, a listing, a search, `cd`, `basename` or a commit message (`cat "$SECRET_DIR/x"`); `set` with an operand under `cmd` (`cmd /c set /a 1+2`); a case label that is exactly `env`, `printenv` or `set` alone on its line; and a command string that costs more than 600,000 characters to scan across its nested shells and readings.
+
+**The plugin must be enabled.** The plugin ships with `defaultEnabled: false`, so run `claude plugin enable kairos`. Once enabled, the hook applies to every Claude Code session in that project, KAIROS or not.
+
+**Hook facts are documented, not confirmed live.** Discovery of `hooks/hooks.json`, the matcher, the deny signal, the hook running inside subagents and `node` resolving under each shell all come from the Claude Code documentation, not from a run. The maintainer's live checks (the exact transcript wording of a block, a subagent read, Git Bash, PowerShell without Git Bash and POSIX, the PowerShell tool's real input fields) are still pending. The script scans every string value of a PowerShell call until the real field names are recorded.
+
+**A manual copy gets no hook.** Copying `agents/` and `skills/` into `.claude/` gives the agents the written rule and nothing else. The hook file is discovered only from a plugin, and its command uses `${CLAUDE_PLUGIN_ROOT}`; this page does not document a way to register it from a project, and none has been tested. If you copy by hand, treat the rule as the only control.
+
+**If a value was exposed, rotate it.** Nothing here removes a secret from the provider or from your history. Rotate the credential, and remove it from tracked files (and from git history if it was committed).
+
 ## Optional — Issue tracker integration
 
 KAIROS supports **Jira**, **GitLab Issues**, and **Bitbucket Issues**. Add the issue reference at the start of your prompt:

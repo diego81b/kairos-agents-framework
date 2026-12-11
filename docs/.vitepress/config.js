@@ -168,6 +168,7 @@ export default defineConfig({
           { text: 'Artifact Template', link: '/skills/artifact-template/SKILL' },
           { text: 'Coding Discipline', link: '/skills/coding-discipline/SKILL' },
           { text: 'Test Scope', link: '/skills/test-scope/SKILL' },
+          { text: 'Secrets Access', link: '/skills/secrets-access/SKILL' },
           { text: 'Issue Text', link: '/skills/issue-text/SKILL' },
           { text: 'Issue Tracker Comment', link: '/skills/issue-tracker-comment/SKILL' },
           {

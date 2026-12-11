@@ -14,6 +14,8 @@ You do NOT write code. You do NOT modify any file other than your own output. Yo
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 You receive:
 - Issue draft (objective, acceptance criteria, size estimate)

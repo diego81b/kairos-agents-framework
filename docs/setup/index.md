@@ -96,7 +96,8 @@ kairos-agents-framework/
 │   └── team/             ← Layered Mode agents (Claude Code only)
 ├── skills/               ← Shared checklists/formats reused across agents (see Skills & MCP)
 ├── commands/             ← Claude Code slash commands (/kairos:setup, /kairos:view, /kairos:usage)
-├── scripts/              ← usage.mjs, the script behind /kairos:usage (the repo's only code)
+├── hooks/                ← hooks.json, the Claude Code plugin hook of the secrets read block
+├── scripts/              ← usage.mjs (behind /kairos:usage) and secrets-guard.mjs (the hook script), dependency-free Node
 ├── .opencode/agents/     ← OpenCode mirror of the 17 core agents above (see Setup > OpenCode)
 └── .kimi-code/agents/    ← Kimi Code mirror of the 17 core agents above (see Setup > Kimi Code)
 ```

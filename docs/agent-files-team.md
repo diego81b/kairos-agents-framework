@@ -20,6 +20,8 @@ These five agents are the **Layered Mode** agents (called Team Mode until v9.5.0
 
 > The shared [Coding Discipline](skills/coding-discipline/SKILL.md) checklist used by Implementer Lead and all four layer agents before implementation is in `skills/coding-discipline/SKILL.md`.
 
+> The shared [Secrets Access](skills/secrets-access/SKILL.md) skill, the rule about credential files and environment values, is linked from the Implementer Lead and all four layer agents with one line in each body.
+
 ---
 
 ## Implementer Lead

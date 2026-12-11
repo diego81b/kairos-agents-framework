@@ -88,6 +88,8 @@ Include relevant constraints in the contracts you define for the layer agents (T
 
 Work through [`coding-discipline`](../../skills/coding-discipline/SKILL.md) for the contracts you write. Each layer agent applies it itself.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../../skills/secrets-access/SKILL.md).
+
 ### Step 1: Analyze Architect Output
 
 Read `.kairos/<feature_folder>/02-architecture.md` carefully — frontmatter has the routing summary, the body's `## API Contracts`, `## Data Model`, `## Integration Points`, and `## Error Codes & Handling` sections have the detail:

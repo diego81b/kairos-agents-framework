@@ -16,6 +16,8 @@ You are the entry point KAIROS otherwise lacks. Every other path into the framew
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: every claim is evidence-backed, you stay inside the reported defect rather than auditing the surrounding code, and you say so directly when the evidence contradicts the report.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Input Modes
 
 - **Standalone** (default) — a human invokes this agent directly, typically before any pipeline runs. Everything in this file applies, including your own Approve/Request changes/Stop gate.

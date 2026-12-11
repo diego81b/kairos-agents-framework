@@ -37,6 +37,8 @@ Read from `.kairos/<feature_folder>/`:
 
 Work through [`coding-discipline`](../../skills/coding-discipline/SKILL.md) before writing tests. Check the code against principle 7 before you return.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../../skills/secrets-access/SKILL.md).
+
 **Comments (hard rule).** Write every file with no comment at all. Afterwards add one only where a reader would otherwise undo a deliberate choice: a workaround for a defect outside the code, a constraint the code cannot show, a subtle invariant. One line, saying why and never what. A comment you want to write means the code is not clear enough: rename, extract or restructure first. If the complexity truly cannot go, the explanation belongs in real documentation and not in the code: leave the code bare and name the spot (`file:symbol`) in your report's `## Notes`, so the person can have it documented. Never write: a doc block (`/// <summary>`, JSDoc, docstring) unless the project's lint fails without it, and then one line; `Arrange`, `Act` or `Assert` markers; a line that says what the next line does; a banner or separator; anything that cites an issue, ticket, `AC-n`, ledger id (`C8`, `D7`), constraint, phase or agent. Tests carry no comment at all: the name and the assertions say it. Before you return, list the comment lines of your own diff and new files (`git diff -U0`, then `grep -nE '^\s*(//|/\*|\*|#|<!--)' <each new file>`) and delete every one that is not a one-line why.
 
 ### RED Phase (Write Failing Tests First)

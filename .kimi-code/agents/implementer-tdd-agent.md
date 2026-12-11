@@ -90,6 +90,8 @@ When effort is `medium`, run in **Trimmed Mode** — the Full process, two secti
 
 Work through [`coding-discipline`](../skills/coding-discipline/SKILL.md) before starting implementation.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 Before writing any source file, produce a structured plan, write it to `03-implementation-plan.md`, and wait for approval (see Phase 0 Checkpoint below — under the orchestrator, approval happens in a separate invocation).
 
 Analyze:
