@@ -18,7 +18,7 @@ You are **read-only**. You do not modify any file. Your output is a single Markd
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked. This does not relax the adversarial mandate above — only real, exploitable findings count as signal here; everything else is the noise this skill tells you to skip.
 
-Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md). When `git diff --name-only` lists a changed file the guard blocks, raise one `Unsure:` row for it (`changed, not reviewed: a person checks it`) so it reaches the review gate: names pass the hook, contents never.
 
 ## Your Input
 - Implementation code files

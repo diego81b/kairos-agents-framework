@@ -19,6 +19,8 @@ const RULES = {
   allowSuffixes: ['.example', '.sample', '.template'],
   files: [
     { id: 'dotenv', re: /^\.env(\..+)?$/, globs: ['.env', '.env.*'], samples: ['.env', '.env.local', '.env.development', '.env.production', '.env.staging', '.env.test', '.env.development.local'] },
+    { id: 'dotenv-dash', re: /^\.env[-_].+$/, globs: ['.env-*', '.env_*'], samples: ['.env-local', '.env_production'] },
+    { id: 'appsettings', re: /^appsettings\.json$/, globs: ['appsettings.json'], samples: ['appsettings.json', 'appSettings.json'] },
     { id: 'appsettings-env', re: /^appsettings\.[^.]+\.json$/, globs: ['appsettings.*.json'], samples: ['appsettings.Production.json', 'appsettings.production.json', 'appsettings.Development.json', 'appsettings.Staging.json'] },
     { id: 'web-config', re: /^web\.config$/, globs: ['web.config'], samples: ['Web.config', 'web.config'] },
     { id: 'launch-settings', re: /^launchsettings\.json$/, globs: ['launchsettings.json'], samples: ['launchSettings.json', 'launchsettings.json'] },
@@ -40,7 +42,7 @@ const RULES = {
     { id: 'aws-credentials', re: /^credentials$/, dir: '.aws', globs: ['.aws/credentials'], samples: ['.aws/credentials'] },
   ],
   procEnviron: /^\/proc\/[^/]+\/environ$/,
-  sensitiveVar: /(sql|conn|password|passwd|secret|token|credential)|(^|_)(api_?)?key(_|$)/i,
+  sensitiveVar: /(sql|conn|password|passwd|secret|token|credential|dsn)|(^|_)(api_?)?key(_|$)|(database|db|redis|mongo(db)?|amqp|postgres(ql)?|mysql)_?(url|uri)|(^|_)(pass|pat)(_|$)/i,
   safeGrepTypes: ['ts', 'js', 'md', 'cs', 'py'],
 }
 
@@ -79,7 +81,7 @@ function normalise(p) {
   return String(p).replace(/\\/g, '/').toLowerCase()
 }
 
-function ruleFor(p, exemptSettings = false) {
+function ruleFor(p) {
   const n = normalise(p)
   const slash = n.lastIndexOf('/')
   const base = n.slice(slash + 1)
@@ -90,15 +92,10 @@ function ruleFor(p, exemptSettings = false) {
   for (const row of RULES.files) {
     if (!row.re.test(base)) continue
     if (row.dir && parent !== row.dir) continue
-    if (row.exceptDirs && (exemptSettings || row.exceptDirs.some((d) => `/${n}`.includes(`/${d}/`)))) continue
+    if (row.exceptDirs && row.exceptDirs.some((d) => `/${path.posix.normalize(n)}`.includes(`/${d}/`))) continue
     return hit(row.id, base, 'file')
   }
   return null
-}
-
-function exemptDir(p) {
-  const n = `/${normalise(p)}`
-  return RULES.files.some((r) => r.exceptDirs && r.exceptDirs.some((d) => n.includes(`/${d}/`)))
 }
 
 function aliasHit(p) {
@@ -111,7 +108,7 @@ function pathHit(p, cwd) {
   const direct = ruleFor(p) || aliasHit(p)
   if (direct) return direct
   try {
-    return ruleFor(fs.realpathSync.native(path.resolve(cwd, p)), exemptDir(p))
+    return ruleFor(fs.realpathSync.native(path.resolve(cwd, p)))
   } catch {
     return null
   }
