@@ -14,7 +14,9 @@
 //   node usage.mjs --feature <folder> --write <file>
 //                                          write the report to <file> (rewritten whole each time)
 //   node usage.mjs --since <iso-date-time> only agent calls that started at or after it (one run of an issue)
-//   node usage.mjs --json                  machine-readable output
+//   node usage.mjs --json                  machine-readable output (one row per agent call, never grouped)
+//
+// Layered Mode agents (implementer-lead-agent and the teammate-* ones) are one grouped row in the table.
 //
 // Layout read: ~/.claude/projects/<project>/<sessionId>.jsonl            (the primary session)
 //              ~/.claude/projects/<project>/<sessionId>/subagents/agent-<id>.jsonl + .meta.json
@@ -169,14 +171,16 @@ function readModelsFiles() {
   return map
 }
 const overrides = readModelsFiles()
+const AGENT_PREFIX = /^kairos(-v10)?:(team:)?/
 const agentsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'agents')
 function expectedAlias(agentType, frontmatterOnly = false) {
-  const name = agentType.replace(/^kairos:(team:)?/, '')
+  const team = /^kairos(-v10)?:team:/.test(agentType)
+  const name = agentType.replace(AGENT_PREFIX, '')
   // The orchestrator never reads the models files (they set the model of agents it dispatches), so its
   // expected model is its own frontmatter only.
   if (!frontmatterOnly && overrides.has(name)) return overrides.get(name)
   try {
-    const front = fs.readFileSync(path.join(agentsDir, `${name}.md`), 'utf8').split('---')[1] || ''
+    const front = fs.readFileSync(path.join(agentsDir, team ? 'team' : '', `${name}.md`), 'utf8').split('---')[1] || ''
     const m = /^model:\s*(\S+)/m.exec(front)
     if (m) return { alias: m[1].toLowerCase(), source: 'frontmatter' }
   } catch { /* agent file not next to the script */ }
@@ -201,7 +205,7 @@ for (const s of chosen) {
     let meta = {}
     try { meta = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8')) } catch { /* meta is optional */ }
     const agentType = meta.agentType || meta.agent_type || 'unknown'
-    if (!agentType.startsWith('kairos:')) continue
+    if (!/^kairos(-v10)?:/.test(agentType)) continue
     const t = readTranscript(file)
     if (!t || !t.turns) continue
     const fm = /feature[ _]folder:\s*`?([^\s`]+)/i.exec(t.firstUser)
@@ -236,10 +240,45 @@ function summarize(t, agentType, frontmatterOnly = false) {
 
 rows.sort((a, b) => (a.start || 0) - (b.start || 0))
 
+const isLayered = (r) => /^kairos(-v10)?:team:/.test(r.agent)
+function groupLayered(list) {
+  const members = list.filter(isLayered)
+  if (members.length === 0) return list
+  const counts = new Map()
+  for (const m of members) {
+    const name = m.agent.replace(AGENT_PREFIX, '')
+    counts.set(name, (counts.get(name) || 0) + 1)
+  }
+  const models = [...new Set(members.flatMap((m) => m.model.split(' + ')))]
+  const flags = [...new Set(members.filter((m) => m.verdict && m.verdict !== 'ok')
+    .map((m) => `${m.agent.replace(AGENT_PREFIX, '')} ${m.verdict}`))]
+  const sumOf = (k) => members.reduce((a, m) => a + m[k], 0)
+  const timed = members.filter((m) => m.seconds !== null)
+  const grouped = {
+    session: members[0].session,
+    agent: 'kairos:Layered Mode',
+    description: `${members.length} calls: ${[...counts].map(([k, c]) => `${k} x${c}`).join(', ')}`,
+    feature: members[0].feature,
+    model: models.join(' + '),
+    verdict: flags.length ? flags.join('; ') : members.some((m) => m.verdict === 'ok') ? 'ok' : '',
+    turns: sumOf('turns'),
+    peak: Math.max(...members.map((m) => m.peak)),
+    input: sumOf('input'), output: sumOf('output'), cacheWrite: sumOf('cacheWrite'), cacheRead: sumOf('cacheRead'),
+    start: Math.min(...members.map((m) => m.start ?? Infinity)),
+    seconds: timed.length ? timed.reduce((a, m) => a + m.seconds, 0) : null,
+  }
+  if (!Number.isFinite(grouped.start)) grouped.start = null
+  const rest = list.filter((r) => !isLayered(r))
+  rest.push(grouped)
+  return rest.sort((a, b) => (a.start || 0) - (b.start || 0))
+}
+const callCount = rows.length
+
 if (asJson) {
   console.log(JSON.stringify(rows.concat(primary), null, 2))
   process.exit(0)
 }
+const tableRows = groupLayered(rows)
 const n = (x) => x.toLocaleString('en-US')
 const dur = (s) => (s === null ? '-' : s >= 60 ? `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s` : `${s}s`)
 const out = []
@@ -257,15 +296,15 @@ const kt = (x) => `${Math.round(x / 1000)}K`
 out.push('| # | Agent | Model | Check | Turns | Peak ctx | Input | Output | Cache write | Cache read | Time |')
 out.push('|---|-------|-------|-------|-------|----------|-------|--------|-------------|------------|------|')
 const sum = { turns: 0, input: 0, output: 0, cacheWrite: 0, cacheRead: 0 }
-rows.forEach((r, i) => {
+tableRows.forEach((r, i) => {
   for (const k of Object.keys(sum)) sum[k] += r[k]
   const check = r.verdict === 'ok' ? 'ok' : r.verdict ? `⚠ ${r.verdict}` : '-'
-  const label = `${r.agent.replace(/^kairos:/, '')}${r.description ? ` (${r.description.replace(/\|/g, '/')})` : ''}`
+  const label = `${r.agent.replace(/^kairos(-v10)?:/, '')}${r.description ? ` (${r.description.replace(/\|/g, '/')})` : ''}`
   out.push(`| ${i + 1} | ${label} | ${r.model} | ${check} | ${r.turns} | ${kt(r.peak)} | ${n(r.input)} | ${n(r.output)} | ${n(r.cacheWrite)} | ${n(r.cacheRead)} | ${dur(r.seconds)} |`)
 })
 out.push(`| | **Total** | | | ${sum.turns} | | ${n(sum.input)} | ${n(sum.output)} | ${n(sum.cacheWrite)} | ${n(sum.cacheRead)} | |`)
 out.push('')
-out.push('One row per agent call. Tokens are counted once per response and kept apart because they are billed differently: cache reads are the cheapest, cache writes and output the dearest. Peak ctx is the largest prompt one request of that agent carried: every turn rereads its whole context, so tokens grow with turns times context, and a peak far above the others marks a call worth splitting or compacting.')
+out.push('One row per agent call, except Layered Mode: the lead and the layer agents are one row, with its members and call count in the Agent cell, tokens and time summed, Peak ctx the largest of its calls. Tokens are counted once per response and kept apart because they are billed differently: cache reads are the cheapest, cache writes and output the dearest. Peak ctx is the largest prompt one request of that agent carried: every turn rereads its whole context, so tokens grow with turns times context, and a peak far above the others marks a call worth splitting or compacting.')
 if (feature && primary.length) {
   out.push('')
   out.push('Orchestrator, primary session (a session total, not part of the table above or its total):')
@@ -300,7 +339,7 @@ if (writeTo) {
   try {
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, header.concat(out).join('\n') + '\n', 'utf8')
-    console.log(`Usage written to ${target} (${rows.length} agent call${rows.length === 1 ? '' : 's'}).`)
+    console.log(`Usage written to ${target} (${callCount} agent call${callCount === 1 ? '' : 's'}).`)
   } catch (err) {
     console.log(`Could not write ${target}: ${err.message}`)
   }
