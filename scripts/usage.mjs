@@ -257,7 +257,7 @@ function groupLayered(list) {
   const grouped = {
     session: members[0].session,
     agent: 'kairos:Layered Mode',
-    description: `${members.length} calls: ${[...counts].map(([k, c]) => `${k} x${c}`).join(', ')}`,
+    description: `${members.length} call${members.length === 1 ? '' : 's'}: ${[...counts].map(([k, c]) => `${k} x${c}`).join(', ')}`,
     feature: members[0].feature,
     model: models.join(' + '),
     verdict: flags.length ? flags.join('; ') : members.some((m) => m.verdict === 'ok') ? 'ok' : '',
