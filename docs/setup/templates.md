@@ -99,7 +99,7 @@ A few phrases in the prompt that starts the run answer the area question in adva
 | You write | The run covers |
 |---|---|
 | `analizziamo`, `analizza`, `analyze`, `analyse` | `analysis` |
-| `rendi ready`, `rendere ready`, `rendiamo ready`, `make ready`, `make it ready` | `analysis`, with `pm-agent` and `architect-agent` forced on, because a ready issue has requirements and a design |
+| `rendi ready`, `rendere ready`, `rendiamo ready`, `make ready`, `make it ready`, `dev ready`, `dev-ready`, `ready for dev`, `pronta per lo sviluppo` | `analysis`, with `pm-agent` and `architect-agent` forced on, because a ready issue has requirements and a design |
 | `implementiamo`, `implementa`, `sviluppiamo`, `implement` | all areas (no question asked) |
 | `finalizziamo`, `finalizza`, `chiudiamo la issue`, `chiudi la issue`, `finalize`, `wrap up` | `review` (add `delivery` at the start gate to extend it) |
 | `fix rapido`, `fix veloce`, `esegui un fix rapido`, `quick fix` | `development` and `review`: the implementer, the code review and, when tests were written or the project has a test suite, the test review |

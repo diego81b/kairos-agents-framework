@@ -228,7 +228,7 @@ If `AskUserQuestion` is not available, print the same options as a menu and wait
 | Phrase | Sets |
 |---|---|
 | `analizziamo`, `analizza`, `analyze`, `analyse` | `areas: analysis` |
-| `rendi ready`, `rendiamo ready`, `rendere ready`, `make ready`, `make it ready` | `areas: analysis`, and `pm-agent` and `architect-agent` in `overrides.add`: a ready issue has requirements and a design |
+| `rendi ready`, `rendiamo ready`, `rendere ready`, `make ready`, `make it ready`, `dev ready`, `dev-ready`, `ready for dev`, `pronta per lo sviluppo` | `areas: analysis`, and `pm-agent` and `architect-agent` in `overrides.add`: a ready issue has requirements and a design |
 | `scrivi le issue`, `scrivi le issues`, `scrivere le issue`, `write the issues`, `write issues` | `areas: analysis`, and `pm-agent` in `overrides.add`: the issue text is written from requirements |
 | `implementiamo`, `implementa`, `sviluppiamo`, `implement` | `areas: all` |
 | `finalizziamo`, `finalizza`, `chiudiamo la issue`, `chiudi la issue`, `finalize`, `wrap up` | `areas: review` |
