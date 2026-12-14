@@ -195,7 +195,9 @@ export default defineConfig({
         items: [
           { text: '/kairos:setup', link: '/commands/setup' },
           { text: '/kairos:view', link: '/commands/view' },
-          { text: '/kairos:usage', link: '/commands/usage' }
+          { text: '/kairos:usage', link: '/commands/usage' },
+          { text: '/kairos:dashboard', link: '/commands/dashboard' },
+          { text: 'Dashboard guide', link: '/dashboard' }
         ]
       },
       {

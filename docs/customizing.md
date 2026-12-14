@@ -180,6 +180,10 @@ The last column assumes the implementers compact too: the docs say the percentag
 
 Two things are not verified, which is why the first run matters. The docs say the system prompt survives a compaction and do not name an agent started with `--agent`, so check that the orchestrator still holds its gates after one. And an implementer that compacts in the middle of a wave can lose a detail it needed. The run's state is on disk, and the orchestrator re-reads `ledger/run.md` after a compaction, but a summary can still drop something. Try one issue at 250K, then read `/kairos:usage --feature <folder>`: the Peak ctx column should stop near the window, the tokens of the run should drop, and the number of fix passes should not rise. If it rises, raise the window.
 
+## Seeing all your runs: the dashboard
+
+`/kairos:dashboard [root ...] [--since <date>] [--project <name>]` renders the `.kairos/` folders it finds under the roots (default: the current folder) as one HTML page: status per issue, tokens, elapsed time, gates asked against gates continued automatically, and a weekly trend. It reads files and writes nothing inside `.kairos/`, and it has no setting: the options are the command's arguments. `.kairos/` is local, so the view covers this machine only. See [Dashboard](/dashboard).
+
 ## Changing an agent
 
 Everything else about how an agent behaves is its Markdown file, and there is no setting for it. KAIROS has no mechanism yet for team rules that every agent would read (a library to prefer, a wording, a different limit). Today the only way is a fork:
