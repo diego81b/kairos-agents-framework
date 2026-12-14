@@ -41,6 +41,10 @@ Both implementers' plan tables now carry a `Kind` column (`code` or `test`, the 
 
 When the project has a test suite, the triage no longer has to find a command that already reproduces the bug. It can add a failing test, or change the assertion or the data of an existing one that misses the case, run it, and show you the red output. The change stays in the working tree and is saved as `00c-repro.patch`. After the triage you keep it, so the implementer starts from a test that is already red for the reported reason, or discard it and hand the implementer a note on what to verify and where to cover it. Only test files change, never ones with uncommitted work of yours, and KAIROS makes no branch and no commit. Projects with no test suite work exactly as before.
 
+## A known broken test stops a run once
+
+A test that already fails before your change used to stop the run at every gate that reported it: the implementation gate, then each recheck. Now the first stop names the test and what the artifact says about it (pre-existing). If that was the only reason to stop and you approve, KAIROS writes a `Known failure:` row in the decisions and stops asking about that test from then on (the row lives in the feature folder's ledger, so it also holds for a later run of the same issue; delete the row to make the test count again). Any other failing test, or a lower test count, still stops.
+
 ## Stricter than before
 
 - **A criterion with no test is always asked.** A Test Verifier row that names an `AC-n` with no covering test and no `VERIFICATION` row is never accepted automatically, at any dial value, and no longer by the quick-fix shortcut either. It is the only trace of a criterion nobody verified.
