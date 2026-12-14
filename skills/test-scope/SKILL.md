@@ -92,7 +92,7 @@ Most of a long suite is not the number of tests but how each is written. When yo
 - **Lowest level that can see the outcome.** A rule about a calculation is a unit test, not a test that starts the application. Use integration only for what crosses a boundary, end-to-end only for what nothing below it can see.
 - **Expensive setup once.** Build the application, the database schema or a large fixture once per file or per suite and reset state between tests; never once per test.
 - **No real waiting.** No sleep, no real timer, no real network or third-party call. Fake the clock, fake the call, or inject the dependency.
-- **Parameterize, do not copy.** One test over a table of inputs, not a copy per input.
+- **Parameterize, do not copy.** One test over a table of inputs, not a copy per input. The same behaviour across N methods or entities is one parametrized test with N cases, or N new cases of an existing parametrized test that already covers the same path.
 - **One behaviour at one level.** The same rule asserted in a unit test, an API test and a UI test costs three runs and protects once.
 - **Independent and order-free.** A test that needs another to run first cannot be run alone, and the narrow rungs above depend on running one test alone.
 

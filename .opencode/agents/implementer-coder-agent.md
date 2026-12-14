@@ -107,6 +107,7 @@ Establish three facts first, each with its evidence:
 1. **Suite** — does the project have an automated test suite that runs? Name the runner and the command (from the manifest, a runner config, or `00b-impact.md`'s `## Pipeline Facts`), or say there is none.
 2. **Coverage of what you touch** — for every file you will create or modify, grep for the tests that already exercise it and list their paths, or say that none do.
 3. **Bug fix** — is this change a fix for a reported defect (`00c-bug-triage.md` exists, or the input describes wrong behaviour against an expectation)?
+4. **Shape** — how the tests will be written: when 3 or more behaviours are identical across methods or entities and differ only by name, parametrize them (`TestCase`, theory, table) or fold them into an existing parametrized test (such as the one that already covers the not-found case) instead of copying one method per name. A triage repro patch is the RED, not the final shape: you may consolidate it, keeping each case red on the unchanged source. The plan ends its test list with `Tests: N new methods, M new cases, K extended`; a count of new methods above the number of distinct behaviours needs a written reason at the plan gate.
 
 Then decide, taking the first rule that applies:
 - **No suite** → no tests. Name how the change will be verified instead (build, type check, running the app, a manual step) — PHASE 2 records it for `qa-plan-agent`.
@@ -178,6 +179,7 @@ Brief description of the implementation strategy.
 | Suite | yes | vitest, `npm test` |
 | Covers what I touch | partly | `src/payments/payment.service.test.js`; nothing covers `src/app.js` |
 | Bug fix | no | feature request |
+| Shape | extend | refund cases fold into the existing `processCharge` TestCase table; Tests: 0 new methods, 2 new cases, 1 extended |
 
 **Decision:** extend `payment.service.test.js` with the refund path; no test for `src/app.js` (router registration only — covered by the service tests through the route).
 

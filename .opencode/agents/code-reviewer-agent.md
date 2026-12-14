@@ -152,6 +152,7 @@ Apply [`coding-discipline`](../skills/coding-discipline/SKILL.md) — this check
 - Is a flow split into many small methods the reader must jump between, or does the diff refactor code the requirement did not ask to touch? Either is an Issues row.
 - Comments within `coding-discipline` principle 6? Only a one-line why (workaround, hidden constraint, subtle invariant) is allowed. A comment that restates the code, a doc block that repeats the signature, an `Arrange`/`Act`/`Assert` marker or banner, any comment in a unit test, or one that cites an issue, a document or a KAIROS ID is an Issues row, one per file and not per comment: `medium` when it cites an issue, a document or a KAIROS ID, `low` otherwise. The fix is to delete it.
 - Simpler design exists that would satisfy the same constraints?
+- Do 3 or more added tests have bodies that differ only by the method, entity or input name? That is one parametrized test (or new cases of an existing one), not a copy per name: one `Work:` row, `low`, with an `Evidence:` clause citing the tests by `file:line`, the fix being to parametrize.
 - Does this diff push a file past a healthy size (~1000 total lines) without decomposing it first? A small diff can still do this even when the change itself looks contained.
 
 ## Output Format

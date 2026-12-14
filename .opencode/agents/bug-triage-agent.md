@@ -160,8 +160,8 @@ _Only when `repro_patch` is `pending`, `kept` or `discarded`; omit otherwise._
 
 ## Verification Handoff
 _Same condition as `## Repro Patch`. Read by the implementer, who may start from the patch or from this note alone._
-- **Verify:** <the behaviour, in product words>
-- **Where:** <the existing test to extend, or the new file and its convention>
+- **Verify:** <the behaviour, in product words, once; not one test per method>
+- **Where:** <the existing test to extend, or the new file and its convention>. The shape is a suggestion, not an order: the implementer may fold the cases into an existing parametrized test
 - **Data and setup:** <what the case needs>
 - **Assertion:** <what to assert and the failure it must show before the fix>
 - **Confirm:** red on the unchanged source, green after the fix

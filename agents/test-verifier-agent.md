@@ -178,6 +178,8 @@ Hard fail on any of:
 
 **Cost** (rated `medium`, never a hard fail): only a concrete instance you can cite by `file:line` counts: a real sleep or timer wait, a real network or third-party call, an application, server or database started in every test instead of once per file, the same behaviour asserted at three levels, or a test in the change set that asserts behaviour no `AC-n` or Risks row names, or code the diff left untouched (cite the test and what it duplicates). Judge by [`test-scope`](../skills/test-scope/SKILL.md) §7. A suite that is merely large is not an issue.
 
+**Duplication** (rated `low`, one row per group): 3 or more tests added in the change set whose bodies differ only by the method, entity or input name. Cause `Work:`, with an `Evidence:` clause citing the tests by `file:line`; the fix is one parametrized test, or new cases in an existing one that already covers the same path. This holds for the tests of a triage repro patch too: consolidating them is allowed while each case stays red on the unchanged source.
+
 #### 6. Mocking Discipline
 - Is the SUT itself mocked? (anti-pattern — flag as `high`).
 - Are external boundaries (HTTP, DB, FS, clock) mocked consistently?

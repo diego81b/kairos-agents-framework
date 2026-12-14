@@ -123,7 +123,7 @@ List what already exists that the implementer can use directly, with real file p
 - Existing services, utilities, or helpers the issue can call
 - Existing components or hooks the UI can extend
 - Existing patterns to follow (with the exact file as reference)
-- Existing tests the implementer should keep green
+- Existing tests the implementer should keep green, and those on the same code path or the same error that a new case could extend as a parameter (say which, and whether they are parametrizable), so a new behaviour does not start as a copied test
 
 ### 5. Identify Gaps
 List what needs to be created from scratch or significantly changed:
