@@ -179,7 +179,12 @@ export default defineConfig({
               { text: 'Run Choices', link: '/skills/orchestrator-run-choices/SKILL' },
               { text: 'Write-back', link: '/skills/orchestrator-writeback/SKILL' },
               { text: 'Layered Mode', link: '/skills/orchestrator-layered/SKILL' },
-              { text: 'Close-out', link: '/skills/orchestrator-closeout/SKILL' }
+              { text: 'Close-out', link: '/skills/orchestrator-closeout/SKILL' },
+              { text: 'Autonomy', link: '/skills/orchestrator-autonomy/SKILL' },
+              { text: 'Readiness', link: '/skills/orchestrator-readiness/SKILL' },
+              { text: 'Review', link: '/skills/orchestrator-review/SKILL' },
+              { text: 'Profiles', link: '/skills/orchestrator-profiles/SKILL' },
+              { text: 'Repro Patch', link: '/skills/orchestrator-repro-patch/SKILL' }
             ]
           }
         ]

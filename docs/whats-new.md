@@ -45,6 +45,14 @@ When the project has a test suite, the triage no longer has to find a command th
 
 A test that already fails before your change used to stop the run at every gate that reported it: the implementation gate, then each recheck. Now the first stop names the test and what the artifact says about it (pre-existing). If that was the only reason to stop and you approve, KAIROS writes a `Known failure:` row in the decisions and stops asking about that test from then on (the row lives in the feature folder's ledger, so it also holds for a later run of the same issue; delete the row to make the test count again). Any other failing test, or a lower test count, still stops.
 
+## The size can go on the issue as a comment
+
+At the Start Gate KAIROS sets a `size:<XS|S|M|L|XL>` label on the issue so the tracker can group an epic's issues by size. If your team does not group by label, reply `size as comment` (or `size come commento`) and KAIROS posts one line instead, `KAIROS size: M (effort medium)`. The label stays the default, and the confirmation of the start says which one was used. Only the size is posted: the impact assessment is not, because a comment of findings and risks ages as soon as the run decides them. Details in [the development workflow](/workflow#phase-0-prep-pipeline-derivation).
+
+## Layered Mode shows as one row in the usage report
+
+A Layered Mode run calls a lead and up to four layer agents, many times each, so the usage table used to grow by a row per call. `_usage.md` and `/kairos:usage` now show them as one grouped row: tokens and time summed, the peak context the largest of its calls, the members and the number of calls in the Agent cell, and the model flag set when any member ran on a model other than the one its agent file names. `/kairos:usage --json` still prints one row per call. See [Usage](/workflow#usage-model-and-tokens-per-agent).
+
 ## Stricter than before
 
 - **A criterion with no test is always asked.** A Test Verifier row that names an `AC-n` with no covering test and no `VERIFICATION` row is never accepted automatically, at any dial value, and no longer by the quick-fix shortcut either. It is the only trace of a criterion nobody verified.

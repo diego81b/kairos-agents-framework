@@ -178,9 +178,14 @@ skills/                          ← Shared checklists/formats reused across age
 ├── issue-text/SKILL.md
 ├── issue-tracker-comment/SKILL.md
 ├── migration-safety/SKILL.md
+├── orchestrator-autonomy/SKILL.md
 ├── orchestrator-closeout/SKILL.md
 ├── orchestrator-layered/SKILL.md
+├── orchestrator-profiles/SKILL.md
+├── orchestrator-readiness/SKILL.md
+├── orchestrator-repro-patch/SKILL.md
 ├── orchestrator-resume/SKILL.md
+├── orchestrator-review/SKILL.md
 ├── orchestrator-run-choices/SKILL.md
 ├── orchestrator-writeback/SKILL.md
 ├── secrets-access/SKILL.md
