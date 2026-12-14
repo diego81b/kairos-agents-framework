@@ -230,6 +230,8 @@ Standalone runs approve or reject the whole `## Risks` table as one bundle here.
 ---
 
 ### PHASE 1: Generate Test Cases
+**Repro patch.** When the prompt says `Repro patch: kept` or `Repro patch: discarded`, a bug triage already wrote the reproducing test, and it is the RED for the defect: `kept` means its test files are in the working tree, `discarded` means you re-apply them with `git apply .kairos/<feature_folder>/00c-repro.patch` (if it does not apply, follow `## Verification Handoff` in `00c-bug-triage.md` and write the test yourself). Extend those tests rather than writing a duplicate, list each in `## Files Written` with `Kind: test`, and add only the cases the plan names beyond them. If a test of the patch is not red for the reported reason on the unchanged source, stop before changing any source and put it first under **Needs your attention**: the triage's cause is in doubt.
+
 Create tests (Full Mode — categories below, each only where an `AC-n`, the architecture or a Risks row gives a reason; Lean Mode — HAPPY PATH + ERROR CASES only, see Effort Detection above):
 - HAPPY PATH: normal usage
 - BOUNDARIES: min/max values

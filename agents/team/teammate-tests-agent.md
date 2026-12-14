@@ -43,6 +43,8 @@ Never read, print or search a secret value (credential files, environment variab
 
 ### RED Phase (Write Failing Tests First)
 
+**Triage patch.** When the prompt says `Repro patch: kept`, a bug triage already put the reproducing tests in the working tree: extend them and write no duplicate. When it says `discarded`, run `git apply .kairos/<feature_folder>/00c-repro.patch` first (if it does not apply, follow `## Verification Handoff` in `00c-bug-triage.md`). Name each such file in `## Files`. A test of the patch that does not fail for the reported reason goes first in `## Notes`.
+
 **Test budget.** Write what the TEST CONTRACT and the plan's `## Test Cases` list, nothing more. You write no case for every endpoint by habit: the plan already chose the cases, and each names the `AC-n` or risk it proves.
 
 1. **One test per behaviour.** A behaviour is what an `AC-n` or a plan risk says a caller can observe. If two cases would fail for the same reason, keep one.

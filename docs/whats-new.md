@@ -37,6 +37,10 @@ What changes for you: the recommended answer follows the cause; scope questions 
 
 Both implementers' plan tables now carry a `Kind` column (`code` or `test`, the same two values as the files each implementer reports as written) on every file they list. KAIROS counts the production files in a plan to tell whether the work grew past the issue, which is how the drift alarm knows. You do not set it; you will see it when you read a plan.
 
+## A bug triage can reproduce with a test
+
+When the project has a test suite, the triage no longer has to find a command that already reproduces the bug. It can add a failing test, or change the assertion or the data of an existing one that misses the case, run it, and show you the red output. The change stays in the working tree and is saved as `00c-repro.patch`. After the triage you keep it, so the implementer starts from a test that is already red for the reported reason, or discard it and hand the implementer a note on what to verify and where to cover it. Only test files change, never ones with uncommitted work of yours, and KAIROS makes no branch and no commit. Projects with no test suite work exactly as before.
+
 ## Stricter than before
 
 - **A criterion with no test is always asked.** A Test Verifier row that names an `AC-n` with no covering test and no `VERIFICATION` row is never accepted automatically, at any dial value, and no longer by the quick-fix shortcut either. It is the only trace of a criterion nobody verified.
@@ -58,4 +62,4 @@ A profile is a set of overrides of the lowest rank. KAIROS still derives the pip
 - **Old folders do not resume.** A feature folder written before v8.5 (`_recap.md`, `ledger/audit-log.md`, or phase files without `ledger/run.md`) is not resumed: KAIROS prints one line telling you to finish it with 9.10 or remove it.
 - **Per-setting files are ignored.** `.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa` and `.kairos-cfg/qa-dir` are no longer read. Move their lines into `.kairos-cfg/config`. Answers KAIROS asked for itself are still kept in `.kairos/`.
 - **The default changes.** A run with no setting now behaves as `balanced`. To keep every question, add `autonomy: ask` to the project config.
-- **Little else moves.** The phases, the gates you already knew and the agent files keep their names. New: `00d-interview.md` when a thin issue is interviewed, a cause prefix on every reviewer row, and the four new orchestrator skills (`-autonomy`, `-readiness`, `-review`, `-profiles`) the plugin ships and a manual install must copy.
+- **Little else moves.** The phases, the gates you already knew and the agent files keep their names. New: `00d-interview.md` when a thin issue is interviewed, a cause prefix on every reviewer row, and the five new orchestrator skills (`-autonomy`, `-readiness`, `-review`, `-profiles`, `-repro-patch`) the plugin ships and a manual install must copy.

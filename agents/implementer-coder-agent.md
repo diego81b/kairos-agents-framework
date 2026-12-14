@@ -108,7 +108,7 @@ Establish three facts first, each with its evidence:
 
 Then decide, taking the first rule that applies:
 - **No suite** → no tests. Name how the change will be verified instead (build, type check, running the app, a manual step) — PHASE 2 records it for `qa-plan-agent`.
-- **Bug fix** → a regression test that fails without the fix and passes with it, in the file that already covers the broken code, or next to it following the project's convention.
+- **Bug fix** → a regression test that fails without the fix and passes with it, in the file that already covers the broken code, or next to it following the project's convention. When `00c-bug-triage.md` has a Repro Patch (`Repro patch: kept` or `discarded` in the prompt), that patch is the regression test: the plan says `adopt triage patch` and the test is written before the code, as in PHASE 1.
 - **Touched modules already have tests** → extend those tests to cover the behaviour this change adds or alters, and no more: never to raise the module's coverage, and assert what a caller observes, not how the code is built. This is not optional: existing tests on a module are the project telling you how that module is verified.
 - **Touched modules have no tests** → add tests for the new or changed behaviour when the project's own conventions give a place to put them. You may skip them only with a written reason that names what makes a test impractical here (pure layout or styling, configuration only, code reachable only through an external system the suite cannot stand up). "Not needed", "small change" and time are never reasons.
 
@@ -230,6 +230,8 @@ Standalone runs approve or reject the whole `## Risks` table as one bundle here.
 ---
 
 ### PHASE 1: Generate Implementation
+**Repro patch.** When the prompt says `Repro patch: kept` or `Repro patch: discarded`, a bug triage already wrote the reproducing test, and it is the RED for the defect: `kept` means its test files are in the working tree, `discarded` means you re-apply them with `git apply .kairos/<feature_folder>/00c-repro.patch` (if it does not apply, follow `## Verification Handoff` in `00c-bug-triage.md` and write the test yourself). Extend those tests rather than writing a duplicate, list each in `## Files Written` with `Kind: test`, and add only the cases the Test Decision names beyond them. If a test of the patch is not red for the reported reason on the unchanged source, stop before changing any source and put it first under **Needs your attention**: the triage's cause is in doubt.
+
 Write code to fulfil the approved plan:
 - Use project's tech stack
 - Follow project's conventions (naming, structure, file layout)
@@ -239,7 +241,7 @@ Write code to fulfil the approved plan:
 
 ### PHASE 2: Tests
 Carry out the approved `## Test Decision`, after the code exists — this is the difference from `implementer-tdd-agent`, which writes the test first:
-- Write or update exactly the tests the decision names, in the project's own test framework, location and naming convention. For a bug fix, confirm the regression test fails with the fix reverted and passes with it; say in `## Test Execution` how you checked.
+- Write or update exactly the tests the decision names, in the project's own test framework, location and naming convention. For a bug fix, confirm the regression test fails with the fix reverted and passes with it; say in `## Test Execution` how you checked. A triage patch needs no revert: its red run on the unchanged source, from PHASE 1, is the proof; paste it.
 - Run the tests at the rung [`test-scope`](../skills/test-scope/SKILL.md) §2 gives this agent (the related tests over the files you wrote, never the whole suite) and paste the command and its result into `## Test Execution`, opening it with `scope: <rung>` (§6). Write the tests cheap to run, by the rules of §7. A failure you caused is yours to fix before this phase ends; a failure that was already there is reported as pre-existing, never hidden.
 - When the decision was no tests, run what the project does have (build, type check, lint, starting the app) and record in `## Test Execution` how the change was verified instead. `qa-plan-agent` reads that section.
 - Never introduce a test framework the project does not already use: that is a project decision, not an implementation detail.

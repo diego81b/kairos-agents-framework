@@ -33,7 +33,7 @@ Each phase's `status` (or equivalent verdict field) is a fixed threshold rule ov
 | `documentation-agent` | `needs_input` iff any Documentation Gap above `low` impact; else `ready` |
 | `architect-agent` | `promptable` is `yes`/`no` per its own Promptable Signal rule (a judgment call, not a count) — `status` itself stays `ready` regardless |
 | `pm-agent`, `impact-assessment-agent` | no pass/fail state — `status` (or equivalent) is always `ready`; only the recount tallies apply |
-| `bug-triage-agent` | no pass/fail state — `status` is always `ready`. `reproduced`, `root_cause_found`, and `severity` are observations, not a verdict on the artifact; `root_cause_found` is never `yes` when `reproduced` is not `yes`. No Disposition tables, so no recount applies |
+| `bug-triage-agent` | no pass/fail state — `status` is always `ready`. `reproduced`, `root_cause_found`, and `severity` are observations, not a verdict on the artifact; `root_cause_found` is never `yes` when `reproduced` is not `yes`; `repro_patch` records whether the triage left changed test files in the working tree (`pending`), and the Keep or Discard answer (`kept`, `discarded`). No Disposition tables, so no recount applies |
 | `dependency-audit-agent` | no pass/fail state — `status` is always `ready`. `vulnerabilities` is a by-severity tally of Vulnerabilities rows following §1; `backlog_count` is the row count of the Backlog table. No Disposition column anywhere in this artifact, so the Risk Disposition Loop never runs against it |
 | `implementer-tdd-agent`, `implementer-coder-agent`, `implementer-lead-agent` (Phase 3a plan) | no status derivation here — `status` is always `pending_approval` on a plan artifact, and only ever on a plan artifact. The plan's `risk_counts` still follows the recount above |
 
@@ -82,7 +82,7 @@ This is documentation, not enforcement: it lists the values each agent writes, e
 | `context-extractor`, `dependency-audit`, `retrospective`, `pm-agent` | `ready` | none |
 | `improvement-advisory` | `ready`, `insufficient_data` | none |
 | `impact-assessment` | none written | `effort`, `size`, `open_dispositions` |
-| `bug-triage` | `ready` | `reproduced`: `yes`, `no`, `cannot-reproduce-here`; `root_cause_found`: `yes`, `no`; `recommended_entry`: `quick-fix`, `full-pipeline`, `not-a-defect` |
+| `bug-triage` | `ready` | `reproduced`: `yes`, `no`, `cannot-reproduce-here`; `root_cause_found`: `yes`, `no`; `recommended_entry`: `quick-fix`, `full-pipeline`, `not-a-defect`; optional `repro_patch` (absent means `none`): `none`, `pending`, `kept`, `discarded` |
 | `architect` | `ready` | `promptable`: `yes`, `no` |
 | `implementer-plan` | `pending_approval` | none |
 | `implementer` | `complete`, `partial`, `too_big`, `blocked` | none |

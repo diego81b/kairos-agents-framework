@@ -24,6 +24,7 @@ Never read, print or search a secret value (credential files, environment variab
 - Coverage report (line, branch, function)
 - Acceptance criteria — the Success Criteria list from `01-requirements.md` (pm-agent), optional. Each criterion carries an explicit leading ID (`AC-1 — …`) assigned by pm-agent and stable across re-runs; use those IDs verbatim in the mapping below, gaps in the sequence included. **Fallback for legacy artifacts only**: if the list has no leading IDs (written before pm-agent assigned them), number them `AC-1`, `AC-2`, ... in list order and say so in the Acceptance Criteria Mapping section, since those positional IDs are not stable against a later edit of the requirements.
 - TDD verification block from `03-implementation.md` (optional)
+- `00c-repro.patch` and `## Verification Handoff` of `00c-bug-triage.md` (optional; only when the prompt says `Repro patch: kept` or `discarded`)
 - Test Cases table (with its `Intent` column) from `03-implementation-plan.md` (the implementer's approved Phase 0 plan), optional — used for the Assertion Strength intent-consistency check below
 - `## Behaviour Delta` from `02-architecture.md`, optional — the user-visible changes on already-shipped flows, used by the Test Comprehensiveness check below. Absent or `N/A` means there is nothing extra to check.
 
@@ -159,6 +160,7 @@ Flag tests where:
 - Assertion does not depend on SUT behavior (would pass even if SUT returned the wrong value).
 - Snapshot tests with no semantic assertion alongside.
 - **Intent-consistency** (PROOF principle 4 — "ogni test con intent dichiarato"): if the test's declared `Intent` (from `03-implementation-plan.md`'s Test Cases table) is available, does the actual assertion verify that specific behavior? This is stricter than the non-triviality checks above — a non-trivial assertion can still miss its own declared intent (e.g. intent says "locks in that an expired card is rejected before Stripe is called," but the assertion only checks the HTTP status code and never verifies the Stripe client wasn't invoked). Flag as `medium` when the assertion is real but narrower than the declared intent; flag as `high` when the assertion checks something unrelated to the declared intent entirely. If no Intent column was supplied, skip this sub-check and say so once in the report — do not flag missing intent data itself as an issue, and do not fabricate an intent to check against.
+- **Triage patch kept intact** (only with a repro patch): every assertion `00c-repro.patch` adds is still in the suite, none loosened (a weaker matcher, narrower data, a removed case or a skipped test). Compare the diff with the patch; a weakened one is a `Work:` row (the patch is the agreement it breaks), category `assertion`, `high`, anchored at the patch line.
 - **Mutation check** (done by reasoning, not a tool): for each assertion, mentally flip a comparison operator or boundary constant in the SUT — would this test actually fail? If no existing test would catch that mutation, the assertion is too weak even if it isn't trivial by the checks above.
 
 #### 4. Determinism / Flakiness
