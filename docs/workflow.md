@@ -459,6 +459,7 @@ Each KAIROS run maintains three living files under `.kairos/<feature_folder>/led
 | `open-questions.md` | Cross-phase questions with answers, and deferred risks | Any agent or human (via HITL gate) | Any agent |
 | `run.md` | The run's settings: effort, active agents, auto-fix budget, wave gates, phase gates, whether a hand-picked pipeline is saved to the issue yet (`manual_pipeline`), and the agents dispatched but not yet returned (`in_flight`) | Orchestrator, before Phase 1 | Orchestrator |
 | `loops.md` | Auto-fix state while a retry is running, and the history of retries that did not converge | Orchestrator | Orchestrator; the checker adds its convergence signal |
+| `asked.md` | One line per question put to the person: the question in a few words, the option marked `★ … (Recommended)` and the option chosen (risk-row dispositions are in `decisions.md`). For the human; no agent reads it | Orchestrator | Orchestrator |
 
 Every agent reads all three files at the start of its call, so a row is kept short: a `Note` or an `Answer` is one line, the evidence as a `file:line` or a test name, and the reasoning stays in the report that holds it. The rule of a constraint stays whole, because a resolved constraint still binds.
 
