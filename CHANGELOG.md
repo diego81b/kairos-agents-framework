@@ -6,6 +6,14 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.0.6 — December 16, 2026
+
+### Changed
+
+- **`agents/impact-assessment-agent.md`** (and both mirrors), **`docs/agents.md`**, **`CLAUDE.md`** — before it writes `XS` or `S`, the impact assessment finds the callers of each symbol the change edits and names the source the fix reads or calls. Callers that need different behaviour (a flag, mode, status or type) make the size `M` and the effort `medium`. A source it could not open, or whose deployed version is not in the repository, becomes a `medium` `## Risks` row `unverified: <source>`, not a size raise. The read stays at one `Grep` per symbol. In #987 the assessment measured `XS` in 1m06s while two of the six callers needed the opposite behaviour. In #690 it measured `S` while the deployed stored procedure differed from both versions it could read. In both runs the triage raised the effort to `medium` afterwards, and the pm and architect ran at full size with their gates stopping. The effect of the rule is not measured: read it from the `size` and `effort` of `00b-impact.md` against the triage's `recommended_entry` over the next bug runs.
+
+---
+
 ## v10.0.5 — December 16, 2026
 
 ### Changed
