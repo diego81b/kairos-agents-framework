@@ -6,6 +6,17 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.0.5 — December 16, 2026
+
+### Changed
+
+- **`agents/bug-triage-agent.md`** (and both mirrors) — the repro patch holds the red case only. A control case that passes on the unchanged source is run once and cited in `## Evidence`, no longer left in the patch. The case goes in the area's existing test file when its setup fits, and a new file needs a reason in the handoff's `Where`. A patch of more than 40 added lines states what its setup costs. In issue 725 the patch was 139 lines (two cases, about 60 lines of mocks) for a fix of about ten lines, and the reviewer had to read all of it.
+- **`agents/implementer-coder-agent.md`**, **`agents/implementer-tdd-agent.md`** (and both mirrors) — an adopted triage patch is no longer counted as `0 new`. The plan states `adopted: P test lines for C expected changed production lines`. A P above 40 and above 5 times C means consolidate first and drop controls. If the size stays, the reason goes under **Needs your attention** in `03-implementation.md` (a combined run has no plan gate) or at the plan gate. The thresholds are a first cut from one run: read them against `03-implementation.md` of the next bug fixes and change them there, not by analogy.
+- **`agents/test-verifier-agent.md`** (and both mirrors) — dropping a control case that passed on the unchanged source is not a weakened triage patch, when `## Test Decision` says so.
+- **`CLAUDE.md`** — the bug-triage bullet names the one-red-case rule.
+
+---
+
 ## v10.0.4 — December 15, 2026
 
 ### Changed
