@@ -182,6 +182,7 @@ skills/                          ← Shared checklists/formats reused across age
 ├── orchestrator-closeout/SKILL.md
 ├── orchestrator-layered/SKILL.md
 ├── orchestrator-profiles/SKILL.md
+├── orchestrator-qa-delivery/SKILL.md
 ├── orchestrator-readiness/SKILL.md
 ├── orchestrator-repro-patch/SKILL.md
 ├── orchestrator-resume/SKILL.md

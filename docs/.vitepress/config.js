@@ -184,7 +184,8 @@ export default defineConfig({
               { text: 'Readiness', link: '/skills/orchestrator-readiness/SKILL' },
               { text: 'Review', link: '/skills/orchestrator-review/SKILL' },
               { text: 'Profiles', link: '/skills/orchestrator-profiles/SKILL' },
-              { text: 'Repro Patch', link: '/skills/orchestrator-repro-patch/SKILL' }
+              { text: 'Repro Patch', link: '/skills/orchestrator-repro-patch/SKILL' },
+              { text: 'QA Delivery', link: '/skills/orchestrator-qa-delivery/SKILL' }
             ]
           }
         ]

@@ -568,6 +568,8 @@ Execute ONLY phases whose agent is in `active_agents`. Skip the rest.
 2. **Architecture Phase** _(if architect-agent active)_: Call @kairos:architect-agent
 3. **Implementation Phase** _(if an implementer runs — Step 0e's rows decide whether, the Implementer Decision below decides which)_
 
+   **Build precondition** (before the first implementer call, also on resume). Each `🔴 open` row of `constraints.md` noted `BLOCKING — before build` is asked once, one `AskUserQuestion` per row (up to 4 a call), the check in product words first: **Check done** (the free field takes the result), **Build anyway**, **Stop here** `(Recommended)` unless the ledger already holds the result. Check done: the result goes into the row's Note and its status becomes `✓ resolved`; a result that contradicts the cause the artifacts assume stops the run as Stop here does and names the artifact to redo. Build anyway: status `⚠ deferred`, note `built without the check`. Stop here: `run_status: stopped`, print `⛔ Stopped before build: <the check> is still owed. Resume the same issue and this question opens again.` Log each answer. Never auto-decided (autonomy floor 14).
+
    **Implementer Decision (before calling any implementer).** The implementer is not needed until here, and by now the design exists, so this is where it is chosen. Take the first rule that applies:
 
    1. `overrides.add` names an implementer, or the Checklist path checked one → that one.
@@ -661,38 +663,7 @@ Execute ONLY phases whose agent is in `active_agents`. Skip the rest.
 
    **Epic runs.** When `epic_ref` is set, the plan is one cumulative file for the whole epic and the agent must read what earlier issues already wrote into it. So before the call, resolve the QA directory (**QA directory setting**, Step 0e), name the file (a GitLab epic is `epic-<iid>`, a Jira epic is its key; an `Epic:` line is its value with every character outside `A-Za-z0-9._-` replaced by `-`, leading `-` removed, and `epic-` put in front when it then starts with a digit, so `&5` gives `epic-5`) and state `qa_file: <qa-dir>/<name>.md` in the invocation prompt.
 
-   **QA Delivery** — when the QA plan gate resolves to Approve or Skip next, before 4.5's fix pass and before Phase 6; never on Request changes or Stop pipeline, so nothing reaches the repository or the tracker before the human approved the plan. The agent left its deliverables in the feature folder: `_qa-file.md`, the tester's part in full, and `_qa-comment.md`, the heading, the framing line, the Core and a `{qa_pointer}` line. A plan written before v9.2.0 differs: with `delivery: comment` it has only `_qa-comment.md`, which already holds the whole extract, so post it as it is and ask nothing; with `delivery: file` its `_qa-comment.md` ends in a `Full plan (in the repository once the merge request merges): {qa_file}` line, and that whole line is the pointer line. A plan whose frontmatter says `delivery: none` has nothing for a tester, because its tester's part is empty: skip delivery without asking, post no comment, write no file, and print `📋 QA plan: nothing to verify by hand (<the clause after "nothing to verify by hand:" in the Summary's What line>).` The gate before it is unchanged, since a `## Risks` row may still need a decision there. A plan with neither file and no `delivery: none`: skip delivery and say so in one line. If a session ends between the gate and the delivery, `_tracking.md` has no delivery line for it, and Step 0b's resume shows the QA gate again before Phase 6 instead of posting text nobody approved.
-   0. **Choose.** Ask only when `_qa-file.md` exists, an issue reference was given and `epic_ref` is not set. Where a QA person looks for the plan differs between projects, so this is the human's decision each time and never a stored setting. If `AskUserQuestion` is available (Claude Code), call it: `question` `"How should the QA plan reach the tester?"`, `header` `"QA delivery"`, and these options, each shown only when it applies:
-      - **Comment on the issue** — the whole plan as one comment; nothing is uploaded or written to the repository. `(Recommended)` when `05b-qa-plan.md`'s `delivery` is `comment`.
-      - **File attached to the issue** — only when the issue is on GitLab and `glab` is installed: the plan is uploaded to the project and the comment carries the Core and the link; nothing is written to the repository. `(Recommended)` when `delivery` is `file`.
-      - **File in the repository** — written under the QA directory by `documentation-agent`, the comment carries the Core and the path, and the file reaches the default branch with the merge request. `(Recommended)` when `delivery` is `file` and the attached option is not offered.
-
-      Without `AskUserQuestion`, print the same options as a menu and wait for a typed reply. The question is skipped when there is nothing to choose: an epic run delivers its cumulative file to the repository, because neither a comment nor an attachment can gather the plans of several issues; a run with no issue reference writes the repository file when `delivery` is `file` and has nothing to post otherwise.
-   1. **File in the repository** (chosen, or an epic run, or no issue reference with `delivery: file`). Resolve the QA directory if the epic case did not already. The target is `qa_file` on an epic run, else `<qa-dir>/<feature_folder>.md`. Invoke @kairos:documentation-agent in **Verbatim passthrough** mode with `gate: resolved` on its own line, the content of `_qa-file.md` and that exact path, plus a `Target root:` line with the checkout's path when the change was written outside the project root (an epic worktree). On return print `📄 QA plan written to <path> — not committed.` If the agent refuses the path or fails, print where `_qa-file.md` is and the intended target, and continue. The pointer line becomes `Full plan (in the repository once the merge request merges): <path>`, with the intended target when the write failed.
-   1b. **File attached to the issue** (chosen; GitLab with `glab` only). Upload a copy named after the issue, so the attachment carries a name a tester recognises, and read the link out of the response:
-      ```bash
-      d="$(mktemp -d)" && cp ".kairos/$feature_folder/_qa-file.md" "$d/qa-plan-<issue id>.md"
-      glab api --method POST "projects/:fullpath/uploads" --form "file=@$d/qa-plan-<issue id>.md"; rm -rf "$d"
-      ```
-      The response is JSON with `markdown`, `url` and `full_path`: use `markdown` as the link, or `[qa-plan-<issue id>.md](<url>)` when it is absent. GitLab has no separate attachment object, so the file exists for the tester only through that link, and it has to go into the comment. The pointer line becomes `Full plan (attached): <link>`. If the upload fails or the response holds no link, do not post a comment that points nowhere: print `📎 Attach <path of _qa-file.md> to <issue> by hand`, then the paste-ready comment with the pointer line `Full plan: attached to this issue as qa-plan-<issue id>.md`, and continue. The option is offered on GitLab only: no Jira CLI uploads files, and uploading to Bitbucket Issues is not supported here. Untested against a real instance: the `glab api --form` call and the relative link inside a note are read from GitLab's documentation, not run.
-   2. **Comment.** The body is, for **Comment on the issue**, `_qa-file.md` with its first line replaced by `## QA Test Plan`, and for every other case `_qa-comment.md` with its pointer line (`{qa_pointer}`, or the whole `…{qa_file}` line of an older plan) replaced as in step 1 or 1b. The target is the epic when `epic_ref` is set, else the issue; with no issue reference, skip this step. After `command -v` confirms the tool exists:
-      ```bash
-      # Jira, issue or epic
-      jira issue comment add PROJ-42 "$(cat ".kairos/$feature_folder/_qa-comment.md")"
-
-      # GitLab, issue
-      glab issue note <id> --message "$(cat ".kairos/$feature_folder/_qa-comment.md")"
-
-      # GitLab, epic — the notes endpoint takes the epic's `id`, not its `iid`
-      glab api --method POST "groups/<group_id>/epics/<epic id>/notes" --field "body=@.kairos/$feature_folder/_qa-comment.md"
-
-      # Bitbucket
-      jq -Rs '{content:{raw:.}}' ".kairos/$feature_folder/_qa-comment.md" | \
-        curl -X POST "https://api.bitbucket.org/2.0/repositories/{workspace}/{repo}/issues/<id>/comments" \
-          -u "${BITBUCKET_USER}:${BITBUCKET_TOKEN}" -H "Content-Type: application/json" -d @-
-      ```
-      GitLab deprecated its epic notes API in favour of work items, so that call can fail on a newer instance; an `Epic:` line on GitLab carries no `id` or `group_id` at all. Any failure, a missing CLI or a missing `jq` prints the ready-to-paste block from the `issue-tracker-comment` skill's fallback, addressed to the epic or the issue, and the run continues. Delivery never blocks a run.
-   3. Set `qa_delivered: yes` in `run.md` and log the delivery in `_tracking.md`'s `## Log`: the way the human chose, the path or link, and where the comment went or that it was printed for pasting.
+   **QA Delivery** — when the QA plan gate resolves to Approve or Skip next, before 4.5's fix pass and before Phase 6 (never on Request changes or Stop pipeline, so nothing reaches the repository or the tracker before the human approved the plan), read [`orchestrator-qa-delivery`](../skills/orchestrator-qa-delivery/SKILL.md) and follow it: the deliverables, the delivery question, the three ways and the `qa_delivered: yes` line. A session that ends between the gate and the delivery shows the QA gate again on resume (Step 0b). If the skill cannot be read, name it in one line and ask the person how the plan should reach the tester.
 
 6. **Deployment Phase** _(if release-planner-agent active)_: Call @kairos:release-planner-agent
 6b. **Documentation Phase** _(if documentation-agent active)_: two calls, split like Phase 3. This agent writes real files outside `.kairos/` (README, API reference, CHANGELOG), the second agent with that authority after the Phase 3 implementer, scoped to documentation files, never source. As a subagent it cannot ask for the approval that authority depends on: the approval is yours.
@@ -749,7 +720,7 @@ KAIROS is a HITL pipeline. After EVERY active subagent completes:
    - Then, for each remaining undispositioned row (`medium`/`high`/`critical` outside `quick_fix_mode`, or `high`/`critical` inside it), in table order:
      - **If `AskUserQuestion` is available**: batch rows into groups of up to 4 (its per-call maximum). One question per row, worded `"{description} (R{id}, {impact})"`, with exactly these 4 options:
        - **Accept** — acknowledge it and move on; nothing changes in the pipeline and nobody works this row later. No ledger row written.
-       - **Mitigate now** — the row's Mitigation/Fix text becomes a binding requirement the next phase must satisfy before its own gate. Write a `constraints.md` row, status `🔴 open`, note `MUST — from {phase} R{id}`.
+       - **Mitigate now** — the row's Mitigation/Fix text becomes a binding requirement the next phase must satisfy before its own gate. Write a `constraints.md` row, status `🔴 open`, note `MUST — from {phase} R{id}`. A Fix that is a check only a person can run before anything is built (a rerun on the reporter's data, an answer from the reporter) no phase can satisfy: write the note `BLOCKING — before build: {the check in a few words}` instead, and no `Q` row.
        - **Escalate** — you can't settle this yourself and the pipeline shouldn't move past it as if you had; it goes to whoever can. The **Escalate follow-up** below asks that person for the answer in the same sitting and decides what is written. The `Q` and `C` rows written under **Keep it open and go on** below exist only when the row stays open. A row left open does not block Approve at step 4 or change its recommended default (the follow-up asked).
        - **Defer** — shipped with the risk taken, tracked as an issue. Write an `open-questions.md` row, status `⚠ deferred`, note `deferred risk`, and append an entry to `_findings.md` per [`issue-text`](../skills/issue-text/SKILL.md) §6, and after the batch print `Finding written as issue text: <path>`.
        - **On a `Decision conflict` row** (added by step 1b), **Accept** also writes one thing: the human just endorsed this phase replacing an earlier decision. If this phase recorded its own decision row for the change, write the replaced ID (`D{id}`) into that row's `Supersedes` cell; otherwise append a row `D{n} | {what this phase does instead} | {phase} | accepted at the gate over D{id} | — | D{id}`. You are the only writer of that column — see step 1b.
@@ -772,7 +743,7 @@ KAIROS is a HITL pipeline. After EVERY active subagent completes:
        - **Stop here** — halt at this gate and wait for the answer outside this session.
 
        A premise row gets only the last two, with **Stop here** `(Recommended)`: going on is unsafe while its refuting fact stands. The explain trigger above applies to this question as to the first one. The answer decides the writes:
-       - **An alternative or free text**: the row closes as **Mitigate now**. The alternative, or the person's words, becomes its `Mitigation/Fix` cell, and a `constraints.md` row `C{m}` is written `🔴 open` with note `MUST — from {phase} R{id} (escalated, answered: {the answer in a few words})`. No `Q` row and no `BLOCKING` row: nothing is left to answer. When the words say nothing should change, the row closes as **Accept** and writes no ledger row.
+       - **An alternative or free text**: the row closes as **Mitigate now**. The alternative, or the person's words, becomes its `Mitigation/Fix` cell, and a `constraints.md` row `C{m}` is written `🔴 open` with note `MUST — from {phase} R{id} (escalated, answered: {the answer in a few words})`, or the `BLOCKING — before build` note above when the answer is a person's check. No `Q` row and no other `BLOCKING` row: nothing is left to answer. When the words say nothing should change, the row closes as **Accept** and writes no ledger row.
        - **Keep it open and go on**: today's Escalate writes, a `Q{n}` row (`blocks C{m}`) and a `C{m}` row `🔴 open` noted `BLOCKING — see Q{n}`. The `Q{n}` text follows the readability rule. The Disposition cell holds `Escalate`.
        - **Stop here**: the same writes as Keep it open, then write `gate_pending: <the artifact's file name>` as step 5 does, set `run_status: stopped`, print `⛔ Stopped at your request at <phase>: R{id} waits for an answer. Resume the same issue and this gate opens again.` and end the session like **Stop pipeline**. Answers given in the same call are applied first; rows not asked yet keep their empty cell and the loop asks them on resume.
 
@@ -876,7 +847,7 @@ Update rules:
 - **Every section that restates ledger rows is a derived view, never a snapshot.** `## Open Questions`, `## Open Constraints` and `## Accepted Risks` (written once at Step 10) are rewritten whole with `## Status` on every later event, from one ledger read.
 - **`## Log` is append-only.** A gate line's note carries `auto-accepted:` and, when a human answered the gate, `off-recommendation:`, as `<id>` lists in the form the artifact writes them (`R3`): the two keys that let the log compare a gate that asked with one that continued by itself (approval cannot: a continued gate is approved by construction; a row accepted for the human and later promoted to `MUST — from <phase> R<id>` can). Never rewrite, reorder or trim a line. Append with one `Edit` whose `old_string` is the last `## Log` line and whose `new_string` is that line, a newline and the new entries; never anchor on the `## Phases` heading (the blank line above it would land between entries), never at the end of the file or inside a Phases section, also for an event logged after a phase section was written. One physical line per entry, no blank line between two. Sections keep the layout's order; Step 10's follow `## Phases`. The file stays live after Step 10: a question answered later, a constraint resolved, a tracker updated or a commit made is logged as `<date> | after run | <what> | <who> | <note>` and triggers the rewrite above.
 - **`## Auto-decisions`** (only when `autonomy` is not `ask`) is a derived view like the sections above, rewritten whole from `run.md`'s `auto_decided` and the ledger; format in [`orchestrator-autonomy`](../skills/orchestrator-autonomy/SKILL.md) §7.
-- **`## Phases` holds one section per phase**, replaced when its gate resolves (the review wave gets one section naming all three artifacts). Build it from the artifact's `## Summary`.
+- **`## Phases` holds one section per phase**, replaced when its gate resolves (the review wave gets one section naming all three artifacts). Build it from the artifact's `## Summary`, and keep any premise caveat it names (an unconfirmed cause, a check still owed) beside the conclusion.
 - **AC status** comes from the files, never from judgment: every `AC-n` in `01-requirements.md` starts `pending`; once a `05-test-verification.md` exists, its Acceptance Criteria Mapping sets `covered` (a test exists), `manual` (routed to 5b by a `VERIFICATION` row), `later` (the mapping says `later — <slice>`: the criterion belongs to a slice this run does not build, so it is neither covered nor a gap) or `gap`; a `Scope:` decision row naming an `AC-n` sets `changed` or `dropped`, whichever it says. Before `01-requirements.md` exists, the table is replaced by `no acceptance criteria yet`; on a run without pm-agent, by `no acceptance criteria — pm-agent did not run`.
 - **Scope changes** are the `decisions.md` rows whose Decision cell opens with `Scope:`. `pm-agent` and `architect-agent` write that prefix on a decision that widens or narrows what the issue asked. You write it when a human's answer at a gate does the same (a disposition, an answered question or free text that adds flows, drops a criterion or moves work to another issue): add the `Scope:` row to `decisions.md` (`Phase: orchestrator`) in the same step. Never infer a scope change from a decision that lacks the prefix.
 
@@ -943,75 +914,10 @@ If subagent reports issues:
 
 ## Output To User
 
-Present all results in this format:
+Present each phase's result from its artifact, one block per active phase, in this order and only for phases that ran: ANALYSIS (pm-agent: scope, constraints, risks, success criteria), ARCHITECTURE (design option, technology, integration points, database changes, API contracts), PLAN (the gated Phase 3a plan: files, test cases with declared intent for the TDD implementer, waves, risks and their dispositions), IMPLEMENTATION (files generated, and by implementer: tests with coverage and TDD verification for `implementer-tdd-agent`, the Test Decision and any tests written for `implementer-coder-agent`, per-layer files, contract compliance and the RED, GREEN, REFACTOR phases for Layered Mode), QUALITY (standards, security check, performance, issues), SECURITY (findings ranked by exploitable severity, attack scenarios, contract enforcement, IDOR and ownership gaps), TEST QUALITY (coverage status, quality assessment, missing coverage), DEPLOYMENT (steps, risk mitigation, rollback, monitoring), DOCUMENTATION (docs touched by file, gaps). Then:
 
 ```
-ANALYSIS (from PM Agent):
-- Scope
-- Constraints
-- Risks
-- Success Criteria
-
-ARCHITECTURE (from Architect Agent):
-- Design Option Selected
-- Technology Choices
-- Integration Points
-- Database Changes
-- API Contracts
-
-PLAN (from the Phase 3a implementer, gated before any code was written):
-- Files to Create / Modify
-- Test Cases with declared intent (TDD implementer only)
-- Waves (if the plan was split)
-- Risks and how each was dispositioned
-
-IMPLEMENTATION (from implementer-tdd-agent — TDD):
-- Code Files Generated
-- Test Files Generated
-- Coverage Report
-- TDD Verification
-
-IMPLEMENTATION (from implementer-coder-agent — code-first):
-- Code Files Generated
-- Test Decision, and the test files written when it called for them
-
-IMPLEMENTATION — LAYERED MODE (from Implementer Lead + the layer agents):
-- Tests Generated (teammate-tests-agent)
-- Backend Files (teammate-backend-agent)
-- Frontend Files (teammate-frontend-agent)
-- Database Migrations (teammate-database-agent)
-- Contract Compliance Report
-- Coverage Report
-- TDD Phases (RED → GREEN → REFACTOR)
-
-QUALITY (from Code Reviewer):
-- Standards Compliance
-- Security Check
-- Performance Analysis
-- Issues Found (if any)
-
-SECURITY (from Security Reviewer):
-- Findings ranked by exploitable severity
-- Attack scenarios
-- Contract enforcement status (ownership constraints verified)
-- IDOR / ownership gaps
-
-TEST QUALITY (from Test Verifier):
-- Coverage Status
-- Test Quality Assessment
-- Missing Coverage (if any)
-
-DEPLOYMENT (from Release Planner):
-- Deployment Steps
-- Risk Mitigation
-- Rollback Strategy
-- Monitoring Plan
-
-DOCUMENTATION (from Documentation Agent):
-- Docs Touched (README / API reference / CHANGELOG, by file)
-- Documentation Gaps (if any)
-
-RUN METRICS (this run only — not a substitute for cross-run PROOF metrics like Velocity or Rework Ratio):
+RUN METRICS (this run only, not a substitute for cross-run PROOF metrics like Velocity or Rework Ratio):
 - Review wave: first-pass READY/SECURE per reviewer, or review loop N iterations to converge / thrashed / exhausted
 - Fix passes after the review gate: N (Step 4.5), and after QA plan: N
 - Waves: N of M continued automatically, K stopped for a gate (and why)

@@ -63,7 +63,7 @@ No exceptions. A pull request that modifies an agent without a matching changelo
 >
 > The shared [Test Scope](skills/test-scope/SKILL.md) skill — how much of the test suite to run at each stop, when the whole suite runs at all (only on a trigger), and the `test-changed` setting — is read by both Implementers, Test Verifier and the Layered Mode lead. The shared [Issue Text](skills/issue-text/SKILL.md) skill — the layout of `_issues.md`, the text PM and Architect write when a run stops after analysis — is read by those two agents.
 >
-> Ten `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`, `-repro-patch`) hold the parts of the orchestrator that fire in some runs only, each left in the agent as a stub that says when to read the skill. Only the orchestrator reads them.
+> Eleven `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`, `-repro-patch`, `-qa-delivery`) hold the parts of the orchestrator that fire in some runs only, each left in the agent as a stub that says when to read the skill. Only the orchestrator reads them.
 
 > The shared [Secrets Access](skills/secrets-access/SKILL.md) skill — never read, print or search a credential file or an environment value, which names are blocked, what the Claude Code plugin hook enforces and what it cannot catch — is linked from every agent below with one line in each body.
 

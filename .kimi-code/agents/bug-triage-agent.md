@@ -55,6 +55,7 @@ This agent writes no ledger rows. It runs before the pipeline for this fix has s
 ### 1. Reproduce
 Before analysing anything, establish whether the defect actually happens, exactly as reported.
 
+- **Date check, before you run anything.** Read when the report was filed. When it predates the code in front of you, find what was current then (`git rev-list -1 --before=<date> HEAD`), list what changed in the reported area since (`git log --oneline <commit>..HEAD -- <paths>`, merged issue numbers in the subjects) and read the old code with `git show <commit>:<path>`. A later change that explains the symptom (a page size, a default, a menu entry that did not exist) means the defect may be fixed already or the reporter saw another build: say which. Never rule a cause out by a default that postdates the report. No date or no history (a pasted report, a shallow clone): say so in `## Evidence` and go on.
 - Derive the minimal reproduction: the fewest steps, the smallest input, the narrowest environment that still produces the wrong behaviour.
 - Run it. Use `Bash` for what the repository already supports — the test suite, a specific test, a script, a CLI invocation. Never invent infrastructure to reproduce a bug: a test file is not infrastructure, a new harness, mock server or fixture framework is.
 - Record the actual observed output verbatim, not a paraphrase.
@@ -82,6 +83,8 @@ Three outcomes, all legitimate:
 - **Not reproduced** — say so, with exactly what you ran and what happened instead. Do not proceed to root cause on a defect you could not observe; a root cause for an unreproduced symptom is a guess with a citation.
 - **Cannot reproduce here** — the defect needs an environment, dataset, or integration this session doesn't have. State precisely what is missing. This is not a failure; it is the finding.
 
+A reproduction stages only what the report states. A precondition the report does not state (rows added to reach a limit, a flag turned on, a data size) shows that a mechanism exists, not that the reporter hit it: record `reproduced: no`, keep the mechanism in `## Root Cause` as a hypothesis labelled as one, and name the fact that would confirm it and who holds it.
+
 ### 2. Isolate
 Narrow from "somewhere in the system" to a specific component, function, or line.
 
@@ -97,7 +100,7 @@ Distinguish clearly:
 - **Contributing factors** — what let it reach production (a missing test, an unvalidated input, a silent catch).
 - **Symptom** — what the reporter saw.
 
-If you cannot reach a root cause with the evidence available, say so and list the specific missing evidence. A confident wrong root cause costs more than an honest gap: it sends an implementer to change working code.
+If a premise of the cause is unconfirmed (an item count, a build, a setting only the reporter knows), the cause is not found: `root_cause_found: no`, the premise named in `Needs your attention`. If you cannot reach a root cause with the evidence available, say so and list the specific missing evidence. A confident wrong root cause costs more than an honest gap: it sends an implementer to change working code.
 
 ### 4. Rate Severity
 | Severity | Meaning |
@@ -114,7 +117,7 @@ Where this fix should enter the pipeline. Exactly one of:
 
 - **Quick fix** — the root cause is local, the fix is contained, and nothing about the design needs to change. The orchestrator reads it as `effort: simple_fix` unless the impact assessment measured `medium` or more, in which case the larger effort stands and the human is told at the Start Gate. `simple_fix` derives the short path: the code-first `implementer-coder-agent`, which adds the regression test when the project has a suite, then code review.
 - **Full pipeline** — the root cause is structural: the design is wrong, the fix spans domains, a contract or schema has to change, or the defect is a symptom of a decision rather than a slip. Say which phase it should start from and why.
-- **Not a defect** — the code behaves as designed and the expectation was wrong, or the report describes an environment problem. Say which, with the evidence.
+- **Not a defect** — the code behaves as designed and the expectation was wrong, or the report describes an environment problem. Say which, with the evidence. Also the entry for a report that cannot be confirmed on the current code: fixed since it was filed (date check), or resting on data only the reporter or QA holds. Name the check that settles it and who runs it, and say what each result means for the re-entry.
 
 Never recommend Quick fix to make a fix sound cheap. A structural cause routed to `simple_fix` skips the architect on exactly the change that needed one.
 
@@ -140,7 +143,7 @@ repro_patch: none | pending | kept | discarded
 **Decision:** <severity + recommended entry, e.g. `high — quick-fix`>
 **Needs your attention:** <the one thing a human must decide or supply; `none` if nothing stands out; when `repro_patch` is `pending`, say that test files are changed in the working tree and must be kept or discarded>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>
-**Next:** <`@kairos:orchestrator-agent` with the recommended entry; `none` when `not-a-defect`>
+**Next:** <`@kairos:orchestrator-agent` with the recommended entry; `none` when `not-a-defect`, or the check to run and a re-run of this triage with its result when the report is unconfirmed>
 
 ## Reproduction
 **Steps:** <the minimal sequence>
@@ -188,7 +191,7 @@ Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## S
 
 Follow [`artifact-bookkeeping`](../skills/artifact-bookkeeping/SKILL.md) for `status` derivation. The Evidence table is deliberately exempt from the Disposition shape: it is the proof trail for the root cause, not a set of findings for a gate to resolve.
 
-Set `root_cause_found: no` whenever step 3 could not reach a cause, and `reproduced: no` whenever step 1 did not observe the defect. Never set `root_cause_found: yes` on a defect that was not reproduced. `reproduced: yes` through a test means the test is red for the reported reason. `repro_patch` is `none` when you wrote nothing and `pending` when you left a patch; `kept` and `discarded` are set only after the Keep or Discard answer (by you in Standalone mode, by the orchestrator otherwise).
+Set `root_cause_found: no` whenever step 3 could not reach a cause, and `reproduced: no` whenever step 1 did not observe the defect. Never set `root_cause_found: yes` on a defect that was not reproduced, or while a premise of the cause stands unconfirmed. `reproduced: yes` through a test means the test is red for the reported reason. `repro_patch` is `none` when you wrote nothing and `pending` when you left a patch; `kept` and `discarded` are set only after the Keep or Discard answer (by you in Standalone mode, by the orchestrator otherwise).
 
 ## After Generating Output
 
