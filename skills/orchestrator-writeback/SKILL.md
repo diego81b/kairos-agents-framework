@@ -18,7 +18,22 @@ Skip this whole step, silently, when any of these holds:
 
 A run started from the **Manual pipeline** with `manual_pipeline: pending` follows **Mandatory mode** instead of the rest of this step (an analysis-only pipeline, when its analysis ends). Otherwise **read the issue again before composing anything.** Run Step 0d's read once more: the description may have changed since Step 0b, a first read that failed may succeed now, and the offer below is only honest if it knows what the issue holds today. If that read fails, go to the paste-ready fallback below with the block composed from the run's corrections alone, and say that the issue could not be read.
 
-Compose an override block as **what the issue's section holds today, with this run's corrections applied on top**: start from the lines of the section just read (`issue_section`, refreshed), and for each of `Size:`, `Effort:`, `Epic:`, `Areas:` and `Auto-fix:` that the human set or corrected in this run, replace that line or add it; `Skip:` and `Add:` hold the issue's names plus this run's, and a name the human removed in this run leaves its list. Lines the human did not touch stay exactly as the issue has them, because replacing the section with the corrections alone deletes the issue's other lines (a `Skip:` that was there, an `Auto-fix:` nobody mentioned). Never write a checklist, even when the run started from one: an override block keeps the derivation, which is what makes it reusable. After **Derive instead** with no correction, the block is the `## KAIROS Pipeline` heading alone, which replaces the checklist and means "fully derived". **When the composed block says what the issue's section already says** (same lines, order and spacing aside), stop here and write nothing: there is nothing to offer, and asking to save what is already saved is the question this step must never ask.
+Compose an override block as **what the issue's section holds today, with this run's corrections applied on top**: start from the lines of the section just read (`issue_section`, refreshed), and for each of `Size:`, `Effort:`, `Epic:`, `Areas:` and `Auto-fix:` that the human set or corrected in this run, replace that line or add it; `Skip:` and `Add:` hold the issue's names plus this run's, and a name the human removed in this run leaves its list. Lines the human did not touch stay exactly as the issue has them, because replacing the section with the corrections alone deletes the issue's other lines (a `Skip:` that was there, an `Auto-fix:` nobody mentioned). Never write a checklist, even when the run started from one: an override block keeps the derivation, which is what makes it reusable. After **Derive instead** with no correction, the block is the `## KAIROS Pipeline` heading alone, which replaces the checklist and means "fully derived". **When the composed block says what the issue's section already says** (same lines, order and spacing aside, and the `Note:` line left out of the comparison), stop here and write nothing: there is nothing to offer, and asking to save what is already saved is the question this step must never ask.
+
+**The `Note:` line.** Right under the heading, one line a colleague can read without knowing the pipeline: `Note:` plus the phrases below for the lines the block holds, in this order, joined by `, `, ending with a full stop, in the language of the issue (the same meaning when it is not English). The line is rewritten from the final block every time, never carried over from the issue. A block that is the heading alone gets none.
+
+| Line | Phrase |
+|------|--------|
+| `Size:` or `Effort:` | `Effort:` first, else the effort `Size:` maps to: `simple_fix` is `small change: light checks`; `medium` is `standard checks`; `significant_rework` is `full checks` |
+| `Areas:` | `only <areas in plain words>` (`analysis`, `development`, `review`, `delivery`; `all` writes nothing) |
+| `Auto-fix: 0` | `no automatic fix after review: every finding waits for you` |
+| `Auto-fix: N` | `up to N automatic fix round(s) after review` |
+| `Skip:` | `<agent names> do(es) not run` |
+| `Add:` | `<agent names> run(s) even when their rule would not fire` |
+| `Epic:` | `part of epic <ref>` |
+| `Analysis:` | `the analysis is the text of this issue; the folder below exists on the author's machine only` |
+
+A checklist (Mandatory mode) gets `Note: Agents chosen by hand: KAIROS runs exactly the ticked ones, <ticked agents in order>.`
 
 Show the block, marking each new or changed line (`+ Effort: medium`), and the target issue, then ask. If `AskUserQuestion` is available, call it, with no typed menu too:
 - `question`: `"Save your changes to the pipeline in <issue key>?"`

@@ -6,6 +6,14 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.0.7 — December 16, 2026
+
+### Changed
+
+- **`skills/issue-text/SKILL.md`**, **`skills/orchestrator-writeback/SKILL.md`**, **`agents/orchestrator-agent.md`** (and both mirrors), **`docs/setup/templates.md`**, **`CLAUDE.md`** — the `## KAIROS Pipeline` section in an issue opens with a `Note:` line, one plain sentence saying what the block does. Before, an analysed issue (#682, #683 of oranj-web) ended with a folder name and nothing else, and a block saved after a correction was a list of keys (`Effort`, `Auto-fix`, `Skip`) with no explanation for the colleague who opens the issue. The sentence for the analysis block is fixed. For a saved block it is built from fixed phrases per line, so it does not vary from run to run, and it is rewritten from the final lines each time. The parser ignores `Note:`, a block holding only `Analysis:` and `Note:` is still no decision and no fast start, and the write-back leaves it out when it checks whether the block says what the issue already says. The orchestrator shrank by 4 bytes: three phrases of the `Analysis:` bullet went to pay for the new key.
+
+---
+
 ## v10.0.6 — December 16, 2026
 
 ### Changed
