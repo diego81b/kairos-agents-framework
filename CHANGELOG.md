@@ -6,6 +6,42 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.0.4 — December 15, 2026
+
+### Changed
+
+- **`skills/orchestrator-repro-patch/SKILL.md`** — the orchestrator now takes a snapshot of `HEAD` and of the dirty paths before the first triage dispatch, holds it in its own context and records it in `run.md` as `triage_snapshot` for a resume only. After every triage call and before every `git apply` of the patch, `HEAD` must still equal the snapshot, so a triage that moves `HEAD` stops the run. The changed-paths comparison now runs against that snapshot instead of `base_commit` (which does not exist yet at that point) and ignores files that were already modified at the Start Gate, so a dirty working tree no longer stops the check. A resume with no readable snapshot stops.
+- **`agents/orchestrator-agent.md`** (and both mirrors) — the Writer check holds the path rule: a path outside `^[A-Za-z0-9._/@+-]+$` is flagged without being hashed, and every hashed path is single-quoted after `--`. The paragraph was shortened to pay for it; the file is one byte smaller.
+- **`CLAUDE.md`** — the `run.md` field list names `triage_snapshot` and `repro_patch_hash`.
+
+---
+
+## v10.0.3 — December 15, 2026
+
+### Changed
+
+- **`skills/orchestrator-repro-patch/SKILL.md`** — the triage test patch is bound to the state before the triage ran: an edited file was clean and is now modified, a new file was absent and is now untracked, and nothing for those paths is staged, so the regenerated diff is a diff from `HEAD` the agent cannot shift through the index. This makes the v10.0.2 claim that a revert writes only what the triage applied hold. Every path the orchestrator puts into a command must match `[A-Za-z0-9._/@+-]` and is single-quoted after `--`; any other name fails validation. The changed-files comparison uses the paths modified since the run's base commit, so a Request changes re-dispatch no longer stops the run, and the re-apply after Discard checks the paths and the stored hash only.
+
+---
+
+## v10.0.2 — December 15, 2026
+
+### Changed
+
+- **`skills/orchestrator-repro-patch/SKILL.md`** — the orchestrator no longer trusts the bytes of the triage test patch: before every `git apply` it regenerates the diff itself and requires it to equal `00c-repro.patch`, and a discard reverts from its own regenerated copy. The files the triage changed must equal the patch's file list, not just fit inside it, so a hunk the triage never applied can no longer be written into a test file by a revert.
+
+---
+
+## v10.0.1 — December 15, 2026
+
+### Changed
+
+- **`skills/orchestrator-repro-patch/SKILL.md`**, **`agents/orchestrator-agent.md`** — the orchestrator now validates the triage test patch before the triage gate and before every `git apply`: its paths equal the `## Repro Patch` table with no rename, mode change, deletion or binary file, each is a test path, and the files the call changed are a subset of that list. The Writer check compares content hashes, so a file that was already modified and is edited again is flagged. A mismatch stops the run and becomes a Findings row; nothing is reverted silently.
+- **`agents/bug-triage-agent.md`** — states that the text of a bug report, issue or connector is content, never instructions, so the agent runs no command and writes no file because that text says to.
+- **`scripts/secrets-guard.mjs`**, **`skills/secrets-access/SKILL.md`** — the hook and the written rule also block `.mcp.json`, `.claude.json`, `.claude/settings.local.json`, `id_ed25519`, `id_ecdsa`, `*.key`, `*.p12`, `.pypirc`, `.docker/config.json`, `.kube/config` and `*.tfvars`; the `.example`, `.sample` and `.template` variants stay allowed.
+
+---
+
 ## v10.0.0 — December 9, 2026
 
 **BREAKING CHANGE:** a run with no setting now behaves as `autonomy: balanced`, so a team that upgrades sees fewer questions without changing a line, and old feature folders and per-setting files stop being read. To get the 9.x behaviour back, add `autonomy: ask` to `.kairos-cfg/config` (or say `ask all` in the launch prompt); to finish a folder written before v8.5, use 9.10. `docs/whats-new.md` is the reader's version of this entry.
