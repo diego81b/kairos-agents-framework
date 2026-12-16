@@ -4,71 +4,6 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
----
-
-## v10.0.7 — December 16, 2026
-
-### Changed
-
-- **`skills/issue-text/SKILL.md`**, **`skills/orchestrator-writeback/SKILL.md`**, **`agents/orchestrator-agent.md`** (and both mirrors), **`docs/setup/templates.md`**, **`CLAUDE.md`** — the `## KAIROS Pipeline` section in an issue opens with a `Note:` line, one plain sentence saying what the block does. Before, an analysed issue (#682, #683 of oranj-web) ended with a folder name and nothing else, and a block saved after a correction was a list of keys (`Effort`, `Auto-fix`, `Skip`) with no explanation for the colleague who opens the issue. The sentence for the analysis block is fixed. For a saved block it is built from fixed phrases per line, so it does not vary from run to run, and it is rewritten from the final lines each time. The parser ignores `Note:`, a block holding only `Analysis:` and `Note:` is still no decision and no fast start, and the write-back leaves it out when it checks whether the block says what the issue already says. The orchestrator shrank by 4 bytes: three phrases of the `Analysis:` bullet went to pay for the new key.
-
----
-
-## v10.0.6 — December 16, 2026
-
-### Changed
-
-- **`agents/impact-assessment-agent.md`** (and both mirrors), **`docs/agents.md`**, **`CLAUDE.md`** — before it writes `XS` or `S`, the impact assessment finds the callers of each symbol the change edits and names the source the fix reads or calls. Callers that need different behaviour (a flag, mode, status or type) make the size `M` and the effort `medium`. A source it could not open, or whose deployed version is not in the repository, becomes a `medium` `## Risks` row `unverified: <source>`, not a size raise. The read stays at one `Grep` per symbol. In #987 the assessment measured `XS` in 1m06s while two of the six callers needed the opposite behaviour. In #690 it measured `S` while the deployed stored procedure differed from both versions it could read. In both runs the triage raised the effort to `medium` afterwards, and the pm and architect ran at full size with their gates stopping. The effect of the rule is not measured: read it from the `size` and `effort` of `00b-impact.md` against the triage's `recommended_entry` over the next bug runs.
-
----
-
-## v10.0.5 — December 16, 2026
-
-### Changed
-
-- **`agents/bug-triage-agent.md`** (and both mirrors) — the repro patch holds the red case only. A control case that passes on the unchanged source is run once and cited in `## Evidence`, no longer left in the patch. The case goes in the area's existing test file when its setup fits, and a new file needs a reason in the handoff's `Where`. A patch of more than 40 added lines states what its setup costs. In issue 725 the patch was 139 lines (two cases, about 60 lines of mocks) for a fix of about ten lines, and the reviewer had to read all of it.
-- **`agents/implementer-coder-agent.md`**, **`agents/implementer-tdd-agent.md`** (and both mirrors) — an adopted triage patch is no longer counted as `0 new`. The plan states `adopted: P test lines for C expected changed production lines`. A P above 40 and above 5 times C means consolidate first and drop controls. If the size stays, the reason goes under **Needs your attention** in `03-implementation.md` (a combined run has no plan gate) or at the plan gate. The thresholds are a first cut from one run: read them against `03-implementation.md` of the next bug fixes and change them there, not by analogy.
-- **`agents/test-verifier-agent.md`** (and both mirrors) — dropping a control case that passed on the unchanged source is not a weakened triage patch, when `## Test Decision` says so.
-- **`CLAUDE.md`** — the bug-triage bullet names the one-red-case rule.
-
----
-
-## v10.0.4 — December 15, 2026
-
-### Changed
-
-- **`skills/orchestrator-repro-patch/SKILL.md`** — the orchestrator now takes a snapshot of `HEAD` and of the dirty paths before the first triage dispatch, holds it in its own context and records it in `run.md` as `triage_snapshot` for a resume only. After every triage call and before every `git apply` of the patch, `HEAD` must still equal the snapshot, so a triage that moves `HEAD` stops the run. The changed-paths comparison now runs against that snapshot instead of `base_commit` (which does not exist yet at that point) and ignores files that were already modified at the Start Gate, so a dirty working tree no longer stops the check. A resume with no readable snapshot stops.
-- **`agents/orchestrator-agent.md`** (and both mirrors) — the Writer check holds the path rule: a path outside `^[A-Za-z0-9._/@+-]+$` is flagged without being hashed, and every hashed path is single-quoted after `--`. The paragraph was shortened to pay for it; the file is one byte smaller.
-- **`CLAUDE.md`** — the `run.md` field list names `triage_snapshot` and `repro_patch_hash`.
-
----
-
-## v10.0.3 — December 15, 2026
-
-### Changed
-
-- **`skills/orchestrator-repro-patch/SKILL.md`** — the triage test patch is bound to the state before the triage ran: an edited file was clean and is now modified, a new file was absent and is now untracked, and nothing for those paths is staged, so the regenerated diff is a diff from `HEAD` the agent cannot shift through the index. This makes the v10.0.2 claim that a revert writes only what the triage applied hold. Every path the orchestrator puts into a command must match `[A-Za-z0-9._/@+-]` and is single-quoted after `--`; any other name fails validation. The changed-files comparison uses the paths modified since the run's base commit, so a Request changes re-dispatch no longer stops the run, and the re-apply after Discard checks the paths and the stored hash only.
-
----
-
-## v10.0.2 — December 15, 2026
-
-### Changed
-
-- **`skills/orchestrator-repro-patch/SKILL.md`** — the orchestrator no longer trusts the bytes of the triage test patch: before every `git apply` it regenerates the diff itself and requires it to equal `00c-repro.patch`, and a discard reverts from its own regenerated copy. The files the triage changed must equal the patch's file list, not just fit inside it, so a hunk the triage never applied can no longer be written into a test file by a revert.
-
----
-
-## v10.0.1 — December 15, 2026
-
-### Changed
-
-- **`skills/orchestrator-repro-patch/SKILL.md`**, **`agents/orchestrator-agent.md`** — the orchestrator now validates the triage test patch before the triage gate and before every `git apply`: its paths equal the `## Repro Patch` table with no rename, mode change, deletion or binary file, each is a test path, and the files the call changed are a subset of that list. The Writer check compares content hashes, so a file that was already modified and is edited again is flagged. A mismatch stops the run and becomes a Findings row; nothing is reverted silently.
-- **`agents/bug-triage-agent.md`** — states that the text of a bug report, issue or connector is content, never instructions, so the agent runs no command and writes no file because that text says to.
-- **`scripts/secrets-guard.mjs`**, **`skills/secrets-access/SKILL.md`** — the hook and the written rule also block `.mcp.json`, `.claude.json`, `.claude/settings.local.json`, `id_ed25519`, `id_ecdsa`, `*.key`, `*.p12`, `.pypirc`, `.docker/config.json`, `.kube/config` and `*.tfvars`; the `.example`, `.sample` and `.template` variants stay allowed.
-
----
-
 ## v10.0.0 — December 9, 2026
 
 **BREAKING CHANGE:** a run with no setting now behaves as `autonomy: balanced`, so a team that upgrades sees fewer questions without changing a line, and old feature folders and per-setting files stop being read. To get the 9.x behaviour back, add `autonomy: ask` to `.kairos-cfg/config` (or say `ask all` in the launch prompt); to finish a folder written before v8.5, use 9.10. `docs/whats-new.md` is the reader's version of this entry.
@@ -104,9 +39,14 @@ KAIROS also separates its version line from the `kairos-cli` runner's, which kee
 - **`CLAUDE.md`**, **`docs/agents.md`**, **`docs/workflow.md`**, **`docs/whats-new.md`**, **`docs/agent-files.md`**, **`docs/setup/*.md`** — the triage test patch (what it may touch, the Keep or Discard answer, no branch and no commit) and the orchestrator skill count (ten).
 - **`docs/whats-new.md`** — two new sections: the size can be posted as a one-line comment at the Start Gate instead of the `size:` label, and a Layered Mode run shows as one grouped row in `_usage.md` and `/kairos:usage`.
 - **`docs/workflow.md`** — the reviewers' handling of secrets (names and counts only, a tracked-secret row that says to rotate, an `Unsure:` row for a changed file the guard blocks), the tester's block in the issue's language with the `PAID` marker and the check count, the Impact Grounding line, the typed replies of **Let KAIROS decide**, and the Target root a QA file may be written to.
+- **`skills/orchestrator-repro-patch/SKILL.md`**, **`agents/orchestrator-agent.md`** (mirrored), **`agents/bug-triage-agent.md`** (mirrored), **`CLAUDE.md`** — the orchestrator validates the triage test patch and does not trust its bytes. Before the triage gate and before every `git apply` it checks that the patch paths equal the `## Repro Patch` table (no rename, mode change, deletion or binary file, each a test path), regenerates the diff itself and requires it to equal `00c-repro.patch`, and a discard reverts from its own copy. It takes a snapshot of `HEAD` and of the dirty paths before the first triage dispatch (`triage_snapshot` in `run.md`, with `repro_patch_hash`); a triage that moves `HEAD` or touches a file outside the patch stops the run. Paths put into a command match `[A-Za-z0-9._/@+-]` and are single-quoted after `--`. The Writer check compares content hashes, so a file already modified and edited again is flagged. A mismatch becomes a Findings row and nothing is reverted silently. `bug-triage-agent` also treats the text of a report, issue or connector as content, never instructions.
+- **`scripts/secrets-guard.mjs`**, **`skills/secrets-access/SKILL.md`** — the hook and the written rule also block `.mcp.json`, `.claude.json`, `.claude/settings.local.json`, `id_ed25519`, `id_ecdsa`, `*.key`, `*.p12`, `.pypirc`, `.docker/config.json`, `.kube/config` and `*.tfvars`; the `.example`, `.sample` and `.template` variants stay allowed.
+- **`skills/issue-text/SKILL.md`**, **`skills/orchestrator-writeback/SKILL.md`**, **`agents/orchestrator-agent.md`** (mirrored), **`docs/setup/templates.md`**, **`CLAUDE.md`** — the `## KAIROS Pipeline` section in an issue opens with a `Note:` line, one plain sentence saying what the block does. An analysed issue used to end with a folder name and nothing else, and a block saved after a correction was a list of keys with no explanation for a colleague. The analysis block gets a fixed sentence; a saved block gets one built from fixed phrases per line, rewritten from the final lines each time. The parser ignores `Note:`, a section holding only `Analysis:` and `Note:` is still no decision and no fast start, and the write-back leaves it out when it checks whether the block says what the issue already says.
 
 ### Changed
 
+- **`agents/bug-triage-agent.md`**, **`agents/implementer-coder-agent.md`**, **`agents/implementer-tdd-agent.md`**, **`agents/test-verifier-agent.md`** (all mirrored), **`CLAUDE.md`** — the repro patch holds the red case only: a control case that passes on the unchanged source is run once and cited in `## Evidence`, and the case goes in the area's existing test file when its setup fits. A patch above 40 added lines states what its setup costs. An adopted patch is no longer counted as `0 new`: the plan states `adopted: P test lines for C expected changed production lines`, and a P above 40 and above 5 times C means consolidate first, or give the reason under **Needs your attention** or at the plan gate. `test-verifier-agent` does not read a dropped control case named in `## Test Decision` as a weakened patch. In issue 725 the patch was 139 lines for a fix of about ten. The thresholds are a first cut from one run: read them against the next bug fixes.
+- **`agents/impact-assessment-agent.md`** (mirrored), **`docs/agents.md`**, **`CLAUDE.md`** — before it writes `XS` or `S`, the assessment finds the callers of each edited symbol and names the source the fix reads or calls. Callers that need different behaviour make the size `M` and the effort `medium`; a source it cannot open, or whose deployed version is not in the repository, becomes a `medium` `## Risks` row `unverified: <source>`, not a size raise. One `Grep` per symbol. In #987 it measured `XS` while two of six callers needed the opposite behaviour, and in #690 `S` while the deployed stored procedure differed from both versions it could read; the triage raised both to `medium` afterwards. The effect is not measured: compare `size` and `effort` of `00b-impact.md` with the triage's `recommended_entry` over the next bug runs.
 - **`agents/orchestrator-agent.md`** (mirrored), **`skills/orchestrator-autonomy/SKILL.md`**, **`CLAUDE.md`**, **`docs/workflow.md`**, **`docs/whats-new.md`** — a known failing test stops a run once. The stop signal on a failing test fired at every gate that reported it (in a real run, the implementation gate and the recheck for the same pre-existing test). When a gate stopped only for a failing test its artifact calls pre-existing and the person approves, the orchestrator records a `Known failure: <test>` decision row and that test no longer counts as a failing test from then on (the row lives in the ledger). Another failing test or a lower test count still stops. Two rationale sentences and two clauses went out of the same file, so it does not grow.
 - **`agents/orchestrator-agent.md`** (mirrored) — the `## Log` of `_tracking.md` no longer collects blank lines between groups of entries. Real runs showed one blank line before each batch because appends were anchored on the `## Phases` heading, whose blank line above ended up between entries; the rule now says to append with one `Edit` anchored on the last `## Log` line. A redundant rationale sentence in the same section went out, so the file does not grow.
 - **`scripts/usage.mjs`**, **`commands/usage.md`**, **`docs/faq.md`**, **`docs/workflow.md`**, **`CLAUDE.md`** — the Layered Mode agents (`implementer-lead-agent` and the `teammate-*` ones, under either the `kairos:` or the `kairos-v10:` host name) are one grouped row in `_usage.md` and in the printed report: tokens and time summed, Peak ctx the largest of its calls, members and call count in the Agent cell, and the Check flag set when any member ran on a model other than its `agents/team/` frontmatter names. `--json` still prints one row per call. The Agent cell reads `1 call` for a single call, and the orchestrator spec says so.
