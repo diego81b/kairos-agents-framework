@@ -12,7 +12,8 @@
 //                                          prompt carries the name the folder had when the agent was called.
 //   node usage.mjs --session <id>          one session
 //   node usage.mjs --feature <folder> --write <file>
-//                                          write the report to <file> (rewritten whole each time)
+//                                          write the report to <file> (rewritten whole each time); the path must
+//                                          sit under the project's .kairos/, anything else is refused
 //   node usage.mjs --since <iso-date-time> only agent calls that started at or after it (one run of an issue)
 //   node usage.mjs --json                  machine-readable output (one row per agent call, never grouped)
 //
@@ -330,6 +331,13 @@ const projectRoot = (() => {
 
 if (writeTo) {
   const target = path.resolve(projectRoot, writeTo)
+  // The report belongs in .kairos/. A path that lands anywhere else (a bare `_usage.md`, a mistyped folder) is refused,
+  // so a wrong command never leaves a file in the project root.
+  const kairosDir = path.join(projectRoot, '.kairos') + path.sep
+  if (!target.startsWith(kairosDir)) {
+    console.log(`Refused to write ${target}: --write must name a path under ${kairosDir}`)
+    process.exit(1)
+  }
   const header = [
     `# Usage — ${feature || 'latest session'}`,
     '',
