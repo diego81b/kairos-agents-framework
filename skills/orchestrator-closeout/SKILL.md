@@ -1,10 +1,37 @@
 ---
-description: "Close-out for orchestrator-agent Step 10: finalizing _tracking.md, presenting the summary, the phase-file cleanup gate and the optional project summary written by documentation-agent. Read when the last active phase's gate resolves."
+description: "Close-out for orchestrator-agent Steps 8 and 10: the open-points gate (walking the questions and constraints still open, one at a time, then fix round, record or follow-up issue text), finalizing _tracking.md, presenting the summary, the phase-file cleanup gate and the optional project summary written by documentation-agent. Read when the last active phase's gate resolves."
 ---
 
 # Orchestrator: closeout
 
-Text moved unchanged out of `orchestrator-agent`, which names the point where each section applies. Terms such as `derivation`, `areas`, `corrected` and `run.md` keep the meaning they have there.
+The open-points gate below is new text; the rest was moved unchanged out of `orchestrator-agent`, which names the point where each section applies. Terms such as `derivation`, `areas`, `corrected` and `run.md` keep the meaning they have there.
+
+## Open-points gate (Step 8)
+
+Runs on normal completion only, never on **Stop pipeline**, after the last gate has resolved and before Step 10. It replaces the old warning that only listed what was left.
+
+**Items.** Rows of `ledger/open-questions.md` still `🔴 open`, deferred risks excluded (`⚠ deferred`, or an older `🔴 open` row marked `deferred risk`/`deferred contract mismatch`), plus rows of `ledger/constraints.md` still `🔴 open`. A constraint noted `BLOCKING — see Q{n}` and its question are one item: ask the question. With no item, print nothing and go to Step 8b.
+
+**Round.** The gate runs at most twice. A `MUST — from closing` row in `constraints.md` (resolved or not) means a fix round already ran from this gate: the second pass does not offer **Fix it in this run**. Derived from the ledger, so no `run.md` field and a resume reads the same answer.
+
+**1. Entry question** (a fixed checkpoint: no dial value answers it, [`orchestrator-autonomy`](../orchestrator-autonomy/SKILL.md) §2). Set `gate_pending: closing` in `run.md` first, so a session that ends here shows it again on resume. Print the list as the old warning did (`⚠️  LEDGER — X unresolved open question(s) and Y open constraint(s) remain`, each with its id and text), then ask `"N open point(s) remain. Go through them now, one at a time?"`, header `Open points`:
+- `★ Go through them (Recommended)`: at least one item has an alternative to pick or a fix an implementer can apply. The description opens `Why this one:` with the count of items that have one.
+- `Record them and close`: they go into `_tracking.md` as Open Questions and Open Constraints (sub-step a) and the run ends. `(Recommended)` instead when no item has an alternative and each waits on a person outside this session.
+
+**2. One question per item**, one `AskUserQuestion` call each, in ledger order, worded per the **Answerable cold** rule of HITL step 2 (the item in product or code words, a local id only as a closing trace) and the **Recommendation rule** (exactly one `★ ... (Recommended)` first, `Why this one:` naming a fact of this issue). The explain trigger applies. Options, in this order, with **Other** as the free field:
+- For a question: up to two **alternatives** the row or its blocked constraint states, one option each. Free text that answers it counts as an alternative. An answer closes the question `✓ answered` (the answer in the `Answer` cell) and, when it needs a change in code, tests or docs, becomes a fix item. When the words change scope or a product decision, write a `decisions.md` row opening `Scope:` first.
+- **Fix it in this run** (`Fix it in this run`): offered only when an implementer is active in `active_agents` and this is the first pass. Writes a `constraints.md` row `🔴 open`, note `MUST — from closing (<the id>)`, Category per HITL step 2. An existing open `MUST` row is not duplicated: its note gains `, closing`. When `docs_written: yes` or `qa_delivered: yes`, the description says the shipped docs or QA plan go stale after a fix and the option is not the recommended one.
+- **Ship with it, track it as an issue** (Defer): `⚠ deferred` on the row (a constraint too, noted `deferred at closing`), plus an entry in `_findings.md` per [`issue-text`](../issue-text/SKILL.md) §6. KAIROS creates no tracker issue: the person files the entry, as for any deferred finding.
+- **Leave it open**: nothing is written; the item stays `🔴 open` and sub-step a lists it.
+
+Mechanical recommendation: a question with an alternative the row marks as preferred, else its first alternative; a question or constraint stating none, **Leave it open**; a constraint with a Fix an implementer can apply and `docs_written` and `qa_delivered` both `no`, **Fix it in this run**; otherwise **Ship with it**. A premise row never reaches this gate (Refute premise stops the run). Nothing in this gate is auto-decided. Log each answer in `asked.md` and as `<date> | closing | <id> | <option>` in `_tracking.md`'s `## Log`.
+
+**3. Outcome**, read once the last item is answered:
+- At least one `MUST — from closing` row: run **4.5 Fix Pass** with those rows as its whole scope, then its recheck wave and gate. When the recheck gate resolves, return to this gate for the second pass, listing only what is still open (the fix pass's own failures included).
+- None, and at least one answer was **Ship with it**: print `Finding written as issue text: <path>` once, plus the line that KAIROS files no issue.
+- All answers **Leave it open**, or none left: go to Step 8b. Sub-step a writes the still-open rows into `## Open Questions` and `## Open Constraints`.
+
+Set `gate_pending: "-"` when the gate resolves.
 
 ## Close-out (Step 10, sub-steps a to d)
 

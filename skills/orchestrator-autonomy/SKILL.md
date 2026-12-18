@@ -39,7 +39,7 @@ The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5
 13. A reviewer row of cause `Extra:`, `Issue:`, `Design:` or `Unsure:`, `low` ones included: it skips both automatic Accepts and the auto-decision at every dial value ([`orchestrator-review`](../orchestrator-review/SKILL.md) §2).
 14. The build precondition question (Phase 3, before the first implementer call): a `BLOCKING — before build` row is a check only a person can run, so no meter value answers it.
 
-Fixed checkpoints, asked even when `on_signal` would continue: the Start Gate; the implementation plan gate for `significant_rework` (a `simple_fix` or `medium` plan may continue, section 6); the closing question. No dial value lifts the floor or a checkpoint, and no value lets a run go from the Start Gate to the close without a human answer.
+Fixed checkpoints, asked even when `on_signal` would continue: the Start Gate; the implementation plan gate for `significant_rework` (a `simple_fix` or `medium` plan may continue, section 6); the closing question and the open-points gate of Step 8 ([`orchestrator-closeout`](../orchestrator-closeout/SKILL.md)). No dial value lifts the floor or a checkpoint, and no value lets a run go from the Start Gate to the close without a human answer.
 
 ## 3. The attention meter
 
