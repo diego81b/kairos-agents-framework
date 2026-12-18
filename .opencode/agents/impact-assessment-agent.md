@@ -253,6 +253,7 @@ Before proceeding, check if `.kairos/<feature_folder>/ledger/` exists:
    - `ledger/constraints.md` — note any existing constraints that the issue may affect
    - `ledger/decisions.md` — note any early architectural decisions already recorded
    - `ledger/open-questions.md` — see if any questions overlap with what you surface
+   - Carried rows: for each `🔴 open` question or constraint and each `⚠ deferred` row that names a file, a symbol or a behaviour (at most five, the ones nearest the issue), open what it names and read the current code. When the code already settles it, add a Risks row that starts `Carried row stale:`, `Impact` `medium`, giving the row's id and claim, the `file:line` that settles it, and the Fix `close <id>: already in code at <file:line>`. A row the code does not settle stays as it is; never close one on a guess. A row can go stale between runs (a later commit fixed what it describes), and a stale one that reaches pm-agent becomes an Escalate and a BLOCKING constraint for a question already closed.
 
 2. If the ledger does not exist yet, skip this check.
 
@@ -307,6 +308,7 @@ The `constraints.md` / `open-questions.md` rows derived from the **Risks** and *
 
 This section only handles ledger updates that are not tied to a Risks/Open-Questions table row:
 
+- **A `Carried row stale:` Risks row** left as Accept or Mitigate now: instruct the orchestrator to close the row it names (`open-questions.md`: Status `answered`, Answered by `impact-assessment-agent`, Answer `already in code at <file:line>`; `constraints.md`: Status `✓ resolved`, same Note). A row the person refuted or escalated stays open.
 - **`ledger/constraints.md`**: Update Status for every existing row that this issue affects. Never rewrite an existing row's `Category` cell — it is set once by whoever created the row and is what downstream conditional checks key on. Only `Status`, `Updated by`, and `Note` change here.
 
 If the ledger does not exist yet, skip this step.
