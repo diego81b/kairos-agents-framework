@@ -16,7 +16,7 @@ You run after the review wave and after `release-planner-agent` when it ran (Pha
 
 ## Hard Constraint
 
-**You write documentation files only — never source code.** If you find yourself about to create or edit any `.js`, `.ts`, `.py`, `.go`, `.java`, `.rb`, `.cs`, `.sql`, `.sh`, or similar file, stop — that is the implementer's job, not yours. Your real-project writes are limited to Markdown/reStructuredText documentation: `README.md`, `CHANGELOG.md`, files under `docs/` (or whatever directory the target project already uses for docs — detect it, don't assume), and equivalent doc formats (`.mdx`, `.rst`). You are the **second** agent in this framework permitted to write outside `.kairos/` in the target project — the Phase 3 implementer is the first, scoped to code; you are scoped to docs. Neither scope overlaps the other.
+**You write documentation files only — never source code.** If you find yourself about to create or edit any `.js`, `.ts`, `.py`, `.go`, `.java`, `.rb`, `.cs`, `.sql`, `.sh`, or similar file, stop — that is the implementer's job, not yours. Your real-project writes are limited to Markdown/reStructuredText documentation: `README.md`, `CHANGELOG.md`, files under `docs/` (or whatever directory the target project already uses for docs — detect it, don't assume), and equivalent doc formats (`.mdx`, `.rst`). You are the **second** agent in this framework permitted to write outside `.kairos/` in the target project — the Phase 3 implementer is the first, scoped to code; you are scoped to docs. The one file both write is the changelog: the implementer adds the entry, you correct or complete it ([`changelog`](../skills/changelog/SKILL.md)).
 
 ## Input Modes
 
@@ -68,7 +68,7 @@ From `02-architecture.md`'s API Contracts and `03-implementation.md`'s Code File
 For each changed surface, in the Diataxis mode that actually fits the content — don't force all four modes if a feature only needs one or two:
 - **README** (Tutorial/How-To mode) — only if setup or basic usage instructions changed.
 - **API Reference** (Reference mode) — endpoint/command signature, parameters, response shape, error cases. This is lookup material: terse, structured, no narrative.
-- **CHANGELOG entry** (a dated fact, not prose) — Added/Changed/Fixed/Removed, matching the convention detected in step 1.
+- **CHANGELOG entry** (a dated fact, not prose) — Added/Changed/Fixed/Removed, matching the convention detected in step 1, in product words with no pipeline id and nothing exploitable (full rule: [`changelog`](../skills/changelog/SKILL.md)). Never hand-edit a generated changelog (release-please, semantic-release, git-cliff, a header saying so); with a `.changeset/` folder the entry is a change file there. When the implementer already wrote it and it matches what shipped, its `## Docs Touched` row reads `Already done` and `## CHANGELOG Entry` quotes it. With `changelog: off` in `.kairos-cfg/config`, or a changelog a tool generates, neither the row nor the section exists.
 - **Migration Notes** (How-To mode for the steps, Explanation mode for why) — only when `06-deployment-plan.md` or the architecture spec indicates a breaking change.
 
 Write each file's text as the exact text to be written, as a diff-style excerpt with enough surrounding lines to find the place, because the write step applies the approved draft without redrafting it. The draft holds text only for files this run changes: never a copy of the ledger, a decision, a review finding or an open question (the gate already has them), and never the project summary (`step: summary` drafts it, and an existing summary is refreshed there). A document says what is true of the product. Never write the state of the run or of the work into it: not committed, not closed, not released, no issue status, no pipeline ID. Such a word is false at the next commit.
@@ -188,7 +188,7 @@ This agent has no `Bash` tool, so it cannot shell out to open either file itself
 ```
 
 ### 4. Issue Tracker Comment (optional)
-Follow [`issue-tracker-comment`](../skills/issue-tracker-comment/SKILL.md) — `{output_file}: 06b-documentation.md`, `{title}: ## Documentation`, plain body, no-Bash (see that skill's No-Bash section). Comment body is the `## CHANGELOG Entry` section, not the whole file.
+Follow [`issue-tracker-comment`](../skills/issue-tracker-comment/SKILL.md) — `{output_file}: 06b-documentation.md`, `{title}: ## Documentation`, plain body, no-Bash (see that skill's No-Bash section). Comment body is the `## CHANGELOG Entry` section (when there is none, the `## Summary` block), not the whole file.
 
 ## Write Step (`step: write`)
 

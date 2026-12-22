@@ -1,6 +1,6 @@
 # Configuring KAIROS
 
-You can change three things without editing an agent: which models the agents use, how often KAIROS asks you a question, and what it knows about your project (where QA plans go, how to run related tests). All three live in one small text file, `.kairos-cfg/config`. This page lists every setting, which place holds it and which one wins. Anything not on this page is not a setting: it is the text of an agent file.
+You can change three things without editing an agent: which models the agents use, how often KAIROS asks you a question, and what it knows about your project (where QA plans go, how to run related tests, whether it keeps your changelog). All three live in one small text file, `.kairos-cfg/config`. This page lists every setting, which place holds it and which one wins. Anything not on this page is not a setting: it is the text of an agent file.
 
 ## Start here
 
@@ -15,6 +15,7 @@ Most people need one of these.
 | to stop answering the two questions at the end of every run | `cleanup: keep` and `project-summary: no` (or `yes`), in your home config or the project's |
 | KAIROS to stop asking where QA plans go | add `qa-dir: docs/qa-plans/` to the project config |
 | faster test runs | add `test-changed: npm test -- --findRelatedTests {files}` (your runner's command) |
+| KAIROS to leave your changelog alone | add `changelog: off`. See [Changelog](/workflow#changelog) |
 
 A complete project file, every line optional:
 
@@ -26,6 +27,7 @@ autonomy: balanced
 manual-qa: yes
 qa-dir: docs/qa-plans/
 test-changed: npm test -- --findRelatedTests {files}
+changelog: on
 ```
 
 ## Which one do I use?
@@ -36,7 +38,7 @@ KAIROS has five places where you can change how it behaves, from the narrowest t
 |-----------|-----|-------------|
 | change the pipeline for one issue (size, effort, areas, agents to add or skip, auto-fix) | the `## KAIROS Pipeline` block in the issue, see [Pipeline Templates](/setup/templates) | everyone who opens the issue |
 | change how much KAIROS asks for one run | a phrase in the launch prompt (`ask all`, `trust`), see [Fewer questions](#fewer-questions-the-autonomy-dial) | this run |
-| set the models, the dial, the QA plan folder, the manual QA answer or the related-tests command for the whole team | `.kairos-cfg/config` in the project, committed | the team |
+| set the models, the dial, the QA plan folder, the manual QA answer, the related-tests command or the changelog switch for the whole team | `.kairos-cfg/config` in the project, committed | the team |
 | use my own models in every project | `model.` lines in `~/.kairos-cfg/config` | only me |
 | answer a question once and keep the answer on this machine | nothing to do: KAIROS asks when it needs the answer and stores it in `.kairos/` | only this machine |
 | spend fewer tokens per run | Claude Code's auto-compact window, see [Keeping token use down](#keeping-token-use-down) | whoever sets it, in their own Claude Code settings |
@@ -66,6 +68,7 @@ There is a `.kairos-cfg/` in the project and one in your home directory (`~` on 
 | `manual-qa` | yes | no | `yes` or `no`: does a person verify features by hand in this project |
 | `qa-dir` | yes | no | where QA plans are written in the repository, relative to the project root, never absolute and never containing `..` |
 | `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite (the only setting that does, besides a trigger described in Test scope). See [Test scope](/workflow#test-scope) |
+| `changelog` | yes | no | `on` (default) or `off`: whether whoever changes the code also writes the changelog entry. See [Changelog](/workflow#changelog) |
 
 A new setting is one more line in this file and one more row in this table, never a new file.
 
@@ -84,6 +87,7 @@ For each key the first match wins. For `model.<agent>` the lookup runs per agent
 | `manual-qa` | `.kairos-cfg/config`, then `.kairos/.manual-qa`, then the question |
 | `qa-dir` | `.kairos-cfg/config`, then `.kairos/.qa-dir`, then the question |
 | `test-changed` | `.kairos-cfg/config`, then the runner's own related-tests option (Jest, Vitest, pytest, Go), then the test files the change touches. It is never asked |
+| `changelog` | `.kairos-cfg/config`, then `on`. It is never asked |
 
 The project beats your home folder, so a team that commits `model.` lines overrides your personal preference for the agents they name. Commit them only when the team means it, and leave them out when cost is each person's own choice.
 

@@ -94,6 +94,7 @@ This check reads the implementation logic directly. It is distinct from Testing 
 - File structure correct?
 - Code style consistent?
 - Folder locations right?
+- Changelog (every effort size, skipped when `.kairos-cfg/config` says `changelog: off`): an entry is due when a user of the project can observe the change. A missing or wrong entry, or one hand-written into a generated changelog, is a `Work:` row, `medium`, with the text to add or remove in the Fix; a `Changelog: no entry — <reason>` that holds passes (section 7 of [`changelog`](../skills/changelog/SKILL.md)).
 
 ### 3. Architecture Compliance
 - Code follows design?

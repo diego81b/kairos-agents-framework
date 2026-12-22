@@ -35,7 +35,7 @@ What changes for you: the recommended answer follows the cause; scope questions 
 
 ## A plan that says what each file is
 
-Both implementers' plan tables now carry a `Kind` column (`code` or `test`, the same two values as the files each implementer reports as written) on every file they list. KAIROS counts the production files in a plan to tell whether the work grew past the issue, which is how the drift alarm knows. You do not set it; you will see it when you read a plan.
+Both implementers' plan tables now carry a `Kind` column (`code` or `test`, and `docs` for the changelog, the same values as the files each implementer reports as written) on every file they list. KAIROS counts the production files in a plan to tell whether the work grew past the issue, which is how the drift alarm knows. You do not set it; you will see it when you read a plan.
 
 ## A bug triage can reproduce with a test
 
@@ -74,6 +74,10 @@ A profile is a set of overrides of the lowest rank. KAIROS still derives the pip
 ## The release plan is opt-in
 
 `release-planner-agent` no longer runs because a rule fired. Add it (`Add: release-planner-agent`, a profile's `add` line, the manual pipeline, or a box in Decide each step) for a release with steps a person must execute or a migration whose rollback must be written. When the change ships a migration, a deployment or CI file, a configuration template or a dependency change, the review gate names the file and the line that adds it. Without the plan, the close-out lists every constraint still open, so nothing the plan used to close disappears silently.
+
+## The project changelog is kept (10.1)
+
+Whoever changes the code now writes the changelog entry in the same pass, so a small fix no longer ships without one because the documentation phase did not run. It is on by default, adds no agent call and no gate, and `changelog: off` turns it off. See [Changelog](/workflow#changelog).
 
 ## Upgrading from 9.x
 

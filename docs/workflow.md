@@ -369,6 +369,23 @@ Coverage is measured on the run itself, restricted to the changed production fil
 
 Not measured: the rungs and the triggers come from reading where the suite ran in the agent files and from one report of a 25 minute run, and no run has used them yet. Read `scope: targeted` in the next `05-test-verification*.md` files, and look for a defect that reached CI and that a full run would have caught.
 
+## Changelog
+
+A run that changes what a user of the project can observe leaves an entry in the project's changelog. It is on by default; `changelog: off` in `.kairos-cfg/config` turns it off. The rule is one file, the [`changelog`](/skills/changelog/SKILL) skill, read by whoever changes code:
+
+| Who | What it does |
+|-----|--------------|
+| Both implementers | write the entry in the same pass as the code, in the last planned wave; a fix pass corrects it when the visible effect changed |
+| Layered Mode lead | writes it at `close`; layer agents never touch the file, because they run in parallel |
+| Code Reviewer | flags a missing or wrong entry as a `medium` row |
+| Documentation Agent | when it runs, finds the entry, marks it `Already done` and corrects it only where it disagrees with what shipped |
+
+The entry follows the file's own format, under `Unreleased` unless the project's rules say otherwise. A project with no changelog gets a `CHANGELOG.md` holding that entry only: no history is backfilled and no version is invented. A changelog a tool generates (changesets, release-please, semantic-release, git-cliff) is never edited by hand; with changesets the run writes the change file. A change no user can observe (internal refactor, tests, CI) gets no entry, and the plan says `Changelog: no entry` with the reason. The file is listed as `Kind: docs`, so it starts no test verification and does not count as growth of the work.
+
+Outside a run, `/kairos:changelog` applies the same rule to your current diff. There nothing enforces it.
+
+With branches worked in parallel, two entries under `Unreleased` can conflict at merge time.
+
 ## Phase 5b: QA Plan (QA Plan Agent) — optional
 
 - Name the core: what the change fixes (the bug triage's root cause, or the requirement's outcome) and the one to three behaviours that mean it failed, so those cases come first
@@ -437,6 +454,7 @@ User approves the deployment runbook (`06-deployment-plan.md`). This is the last
 - List the user-facing surfaces the change altered, from the architecture's contracts and what the implementer actually shipped
 - Draft the README, API reference, CHANGELOG entry and migration notes those surfaces need, as the exact text to be written; flag what it cannot write without inventing (a missing example, an undocumented error code) as a documentation gap
 - Once you approve the draft, write it into the project's documentation files
+- The changelog entry is the implementer's ([Changelog](#changelog)): this agent corrects or completes it, and writes one only when it is missing
 
 _Input: `02-architecture.md`, `03-implementation.md`, `06-deployment-plan.md` (optional), the project's existing docs_
 _Output: `06b-documentation.md`, then the documentation files it lists_

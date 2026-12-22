@@ -53,7 +53,7 @@ What a `Scope:` row costs the attention meter is set in [`orchestrator-autonomy`
 ## 3. Protect the work done
 
 - A **settled file** is one whose every mapped `AC-n` is `covered` by a passing test at the last review (`05-test-verification.md`'s mapping and `03-implementation.md`'s `## Files Written`). When a row that is not `Work:` and not a security row would be fixed in a settled file, say so in the Mitigate now description (`touches a settled file: Defer recommended`) and recommend **Defer**.
-- A fix pass touches only the files of the rows chosen and their tests. Any other file is the existing "file outside the plan" signal. A fix pass over 30 percent of the diff under review (`git diff --stat` changed lines) adds 2 to C (the meter's rule). The 30 is a first cut.
+- A fix pass touches only the files of the rows chosen, their tests and the changelog or change file (`Kind: docs`, [`changelog`](../changelog/SKILL.md)). Any other file is the existing "file outside the plan" signal. A fix pass over 30 percent of the diff under review (`git diff --stat` changed lines) adds 2 to C (the meter's rule). The 30 is a first cut.
 - On a recheck or a `final_pass: true` run, a reviewer reports only rows about the fix itself. Count each `Held back: N` clause of their Summaries into one line of the gate digest. A `Taste:` row that still arrives in the table is treated as a normal `Taste:` row.
 - Security is never narrowed here: a `high` security row is asked, and **Finish now** never overrides it.
 

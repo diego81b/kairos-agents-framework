@@ -14,7 +14,7 @@ A whole suite mostly re-tests code this change did not touch, and the answer it 
 2. **Related**: the files above plus the tests that exercise the production files the change touched. Resolve them as in section 3.
 3. **Full**: the whole suite. Only on a trigger of section 2, never because a stage is the last one.
 
-**The change set** is every file the run wrote: the `## Files Written` rows of all passes in `03-implementation.md` (before that, the plan's file table), and in a standalone run `git diff` against `base_commit` from `run.md` or, without one, the working-tree diff plus untracked files. A rung that says *over the change set* is resolved over these files; one that says *over the files the pass wrote* is resolved over the rows of that pass only.
+**The change set** is every file the run wrote, `Kind: docs` rows aside: the `## Files Written` rows of all passes in `03-implementation.md` (before that, the plan's file table), and in a standalone run `git diff` against `base_commit` from `run.md` or, without one, the working-tree diff plus untracked files. A rung that says *over the change set* is resolved over these files; one that says *over the files the pass wrote* is resolved over the rows of that pass only.
 
 ## 2. Who runs what
 

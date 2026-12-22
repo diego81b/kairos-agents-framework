@@ -102,7 +102,7 @@ Implements code using **real TDD** (tests written before code). Runs tests itera
 It runs as two Orchestrator invocations. Step 3a produces the implementation plan — `03-implementation-plan.md`, listing files to create and modify, every test case with its declared intent, TDD order and risks — and writes no source file. Step 3b re-invokes the same agent with the approved plan and runs the TDD cycle. The plan is written to disk unconditionally and opened in the editor, so it is reviewable on its own instead of scrolling past RED/GREEN output.
 
 ::: tip Optional enhancements
-**Skills:** `coding-discipline` (internal), `verify` / `run` (built-in)
+**Skills:** `coding-discipline` (internal), `verify` / `run` (built-in), `changelog` (internal)
 :::
 
 ---
@@ -114,7 +114,7 @@ Generates production-ready code **first, then the tests the project calls for** 
 The Orchestrator chooses it, right before the plan, for a `simple_fix`, for a project with no test suite, and when the architecture reports `test_first: no`; Test Verifier runs whenever it wrote a test, or wrote code in a project that has a test suite.
 
 ::: tip Optional enhancements
-**Skills:** `coding-discipline` (internal), `verify` / `run` (built-in)
+**Skills:** `coding-discipline` (internal), `verify` / `run` (built-in), `changelog` (internal)
 :::
 
 ---
@@ -140,7 +140,7 @@ Contract owner and verifier, applying the full TDD discipline across the layer a
 Does not write code itself, and is dispatched by the Orchestrator: running it on its own is not supported.
 
 ::: tip Optional enhancements
-**Skills:** `coding-discipline` (internal)
+**Skills:** `coding-discipline` (internal), `changelog` (internal)
 :::
 
 ### [Teammate Tests](/agents/team/teammate-tests-agent)
@@ -185,7 +185,7 @@ Note: No generic database MCP available — all database MCPs are vendor-specifi
 Checks code quality against standards, verifies pattern compliance, reviews architecture alignment, and suggests improvements. Runs in the review wave alongside Security Reviewer and Test Verifier; inside the wave it leaves test execution to Test Verifier. A defect it finds on lines the change did not introduce is marked `Pre-existing:`: it still reaches you at the gate, but never drives an automatic retry.
 
 ::: tip Optional enhancements
-**Skills:** `code-review` (built-in), `security-review` (built-in), `coding-discipline` (internal, backs the Simplicity check)
+**Skills:** `code-review` (built-in), `security-review` (built-in), `coding-discipline` (internal, backs the Simplicity check), `changelog` (internal)
 :::
 
 ---
@@ -239,7 +239,7 @@ Note: No generic deploy MCP available — all deploy MCPs are vendor-specific (V
 
 Optional Phase 6b, runs after the review wave, and after Release Planner when it ran. Writes feature-facing documentation in the **target project** — README updates, API reference entries, a CHANGELOG entry, migration notes for breaking changes — matching whatever doc conventions the project already has. The second agent in the framework, after the Phase 3 implementer, permitted to write real files outside `.kairos/`; scoped strictly to documentation, never source code. The Orchestrator also uses it at the end of a run: a `step: summary` call drafts the project summary (reading each report's summary and the ledger, redacting security detail, proposing a target path from the project's own docs layout) into `.kairos/`, and nothing else. The summary and the QA plan file are then two verbatim writes: the Orchestrator runs the gate itself, and only an approved draft is handed over, so the agent checks the target is a documentation file and writes it.
 
-Run by the Orchestrator it works in two calls, like the implementer: a draft that writes only `06b-documentation.md`, and, after you approve it at the Orchestrator's gate, a write that applies the approved text to the documentation files. Output is `06b-documentation.md`: a Docs Touched table plus the drafted content, and a Documentation Gaps table (same 5-column shape as every other Risks/Findings table) for anything it can't confidently write without inventing details. It drafts only the text of files this run changes, restates no ledger row or review finding, and on a second pass edits the existing draft in place instead of writing it again.
+Run by the Orchestrator it works in two calls, like the implementer: a draft that writes only `06b-documentation.md`, and, after you approve it at the Orchestrator's gate, a write that applies the approved text to the documentation files. The CHANGELOG entry is normally already there, written by the implementer: this agent corrects it, and writes one only when it is missing. Output is `06b-documentation.md`: a Docs Touched table plus the drafted content, and a Documentation Gaps table (same 5-column shape as every other Risks/Findings table) for anything it can't confidently write without inventing details. It drafts only the text of files this run changes, restates no ledger row or review finding, and on a second pass edits the existing draft in place instead of writing it again.
 
 ---
 
