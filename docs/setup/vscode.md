@@ -155,5 +155,5 @@ Same reasoning/execution split as the shipped `agents/*.md` frontmatter — see 
 | `dependency-audit-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
 
 ::: warning Layered Mode not supported
-VS Code does not run KAIROS Layered Mode (`agents/team/`, called Team Mode until v9.5.0). The orchestrator offers it only on Claude Code, and these agents are not mirrored for VS Code. Use the single implementer.
+VS Code does not run KAIROS Layered Mode (`agents/team/`, called Team Mode until v9.5.0). The orchestrator runs it only on Claude Code, and these agents are not mirrored for VS Code. Use the single implementer.
 :::

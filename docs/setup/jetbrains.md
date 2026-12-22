@@ -106,5 +106,5 @@ Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `clea
 | Feature not available | Custom agents in JetBrains are preview — check plugin version and Copilot plan |
 
 ::: warning Layered Mode not supported
-JetBrains does not run KAIROS Layered Mode (`agents/team/`, called Team Mode until v9.5.0). The orchestrator offers it only on Claude Code, and these agents are not mirrored for JetBrains. Use the single implementer.
+JetBrains does not run KAIROS Layered Mode (`agents/team/`, called Team Mode until v9.5.0). The orchestrator runs it only on Claude Code, and these agents are not mirrored for JetBrains. Use the single implementer.
 :::

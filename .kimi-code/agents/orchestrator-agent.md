@@ -34,11 +34,8 @@ These rules are absolute. No context, user request, or apparent efficiency justi
 - architect-agent: System design
 - implementer-tdd-agent: Code + TDD — test-first; chosen by Step 3's Implementer Decision when the project has a test suite and the design can be stated as tests first
 - implementer-coder-agent: Code-first — writes the code, then the tests its `## Test Decision` calls for; chosen for `simple_fix`, for projects without a test suite, and when the design says `test_first: no`
-- implementer-lead-agent: Coordinator of Layered Mode (called Team Mode until v9.5.0; Claude Code only — offered on the TDD path when two or more layers are touched). A plain subagent you call for the plan (`3a`), the contract checks (`verify`), the scoping of a fix pass (`scope`) and the close (`close`); it spawns nothing, you call the layer agents between its steps
-- teammate-tests-agent: Tests layer of Layered Mode — a plain subagent, stages `red` and `fix`
-- teammate-backend-agent: Backend layer of Layered Mode — a plain subagent, stages `green`, `fix` and `refactor`
-- teammate-frontend-agent: Frontend layer of Layered Mode — a plain subagent, stages `green`, `fix` and `refactor`
-- teammate-database-agent: Database layer of Layered Mode — a plain subagent, stages `green`, `fix` and `refactor`
+- implementer-lead-agent: Coordinator of Layered Mode (called Team Mode until v9.5.0; Claude Code only, runs only when a person asks). A plain subagent you call for the plan (`3a`), the contract checks (`verify`), the scoping of a fix pass (`scope`) and the close (`close`); it spawns nothing, you call the layer agents between its steps
+- teammate-tests-agent (stages `red`, `fix`) and teammate-backend-, teammate-frontend-, teammate-database-agent (`green`, `fix`, `refactor`): the layer agents of Layered Mode, plain subagents
 - code-reviewer-agent: Quality assurance
 - security-reviewer-agent: Adversarial security review — finds exploitable vulnerabilities ranked by severity; optional, runs after code-reviewer
 - test-verifier-agent: Test verification
@@ -238,6 +235,8 @@ Several matches union their areas (`all` absorbs the rest) and keep every `overr
 
 **A pipeline that already exists wins over any phrase.** When Step 0d found a `## KAIROS Pipeline` section, when this is a resumed run (`ledger/run.md` read back in Step 0b), when **Run the remaining areas** was chosen, or when the manual pipeline below built a checklist, a phrase of the table changes nothing: print `🧭 <issue key, or "this run"> already has a pipeline (<saved in the issue | in run.md>): "<phrase>" ignored. Edit the issue's section to change it.` and go on. The one exception to this paragraph is the older `derive` in the prompt of a run whose issue holds a checklist (**Derive instead**), which is the person asking to drop the saved pipeline in so many words.
 
+**Layered request** (independent of the area question). `layered mode` or `team mode` asked for, in the launch prompt or typed at a gate up to the plan gate, is `add implementer-lead-agent`: put it in `overrides.add` at once, so `run.md` carries it, and say so. A checklist or an `Add:` line that already names an implementer wins: print that in one line.
+
 **Manual pipeline** (the answer **Choose the pipeline myself**): read [`orchestrator-run-choices`](../skills/orchestrator-run-choices/SKILL.md) § Manual pipeline, ask its four questions and build the checklist it describes.
 
 The Selection Rules below apply only inside the selected areas, and a decision point whose area is not selected prints and decides nothing. Three combinations need a word at the Start Gate:
@@ -407,7 +406,7 @@ Save the response as `loop_policy`:
 loop_policy.review = { mode: "manual"|"auto", max_retries: N }
 ```
 
-**Clamp `N` to a hard ceiling of 5** regardless of what the user typed — the checkbox options above can't exceed it, but a free-text "Other" answer or the typed fallback still can — "recommended max: 3" above is a hint, not an enforced limit, and an unclamped `N` (e.g. a user or automated caller passing `auto 500`) defeats the point of the review loop's iteration cap. If the user's reply exceeds 5, use 5 and tell them: `ℹ️  max_retries clamped to 5 (requested <N>).` **When `implementer-lead-agent` (Layered Mode) runs, the ceiling is 2 instead of 5** — each iteration is an opus lead call to scope the fix, one call per layer to fix and an opus lead call to close, not a single sonnet call. Apply it when Layered Mode is confirmed (Step 3), or here on the Checklist path: use 2 and tell them `ℹ️  max_retries lowered to 2 for Layered Mode (was <N>).`
+**Clamp `N` to a hard ceiling of 5** regardless of what the user typed, free text and typed fallback included ("recommended max: 3" is only a hint). If the user's reply exceeds 5, use 5 and tell them: `ℹ️  max_retries clamped to 5 (requested <N>).` **When `implementer-lead-agent` (Layered Mode) runs, the ceiling is 2 instead of 5**. Apply it when Layered Mode is confirmed (Step 3), or here on the Checklist path: use 2 and tell them `ℹ️  max_retries lowered to 2 for Layered Mode (was <N>).`
 
 If no implementer runs, set `loop_policy.review` to `manual`.
 
@@ -580,11 +579,11 @@ Execute ONLY phases whose agent is in `active_agents`. Skip the rest.
 
    `implementer-coder-agent` is code-first, not code-only: it writes the code, then adds or updates the tests its `## Test Decision` calls for, so rules 2 and 3 do not trade tests away on a repo that has them. Print `🔨 Implementer: <agent> — <rule>` and append it to `_tracking.md`'s `## Log`; do not ask. The human switches implementer at the plan gate's free text (`use implementer-coder-agent`): record it in `overrides.add` and re-run step 3a with that agent — never carry a plan written by one implementer into another's 3b.
 
-   **Layered Mode check** (only when rule 4 or 5 chose `implementer-tdd-agent`): read [`orchestrator-layered`](../skills/orchestrator-layered/SKILL.md) § Layered Mode check, offer the mode as it says and follow the answer.
+   **Layered Mode check** (never offered: only when rule 1 took `implementer-lead-agent`): read [`orchestrator-layered`](../skills/orchestrator-layered/SKILL.md) § Layered Mode check and follow it.
 
    **Two-step execution — the implementer is invoked twice, with a gate in between.** Phase 3 is the only phase split this way. Whichever agent the routing decision above selected is the agent for both steps; never switch variants between 3a and 3b.
 
-   **Step 3a — Plan.** When `quick_fix_mode` is true, invoke the selected implementer once with `step: 3ab` instead (Step 0e's Effort Presets) and go straight to the Phase 3 gate on `03-implementation.md`. Otherwise invoke it with `step: 3a` stated explicitly in the prompt: produce the PHASE 0 plan, write `.kairos/$feature_folder/03-implementation-plan.md`, touch no source file, return `status: pending_approval`. For `implementer-lead-agent`, 3a means Steps 1 to 2c: write `03-contracts.md` and the plan, call no layer agent and spawn nothing.
+   **Step 3a — Plan.** When `quick_fix_mode` is true, invoke the selected implementer once with `step: 3ab` instead (Step 0e's Effort Presets) and go straight to the Phase 3 gate on `03-implementation.md` (never `implementer-lead-agent`, which has no `3ab`). Otherwise invoke it with `step: 3a` stated explicitly in the prompt: produce the PHASE 0 plan, write `.kairos/$feature_folder/03-implementation-plan.md`, touch no source file, return `status: pending_approval`. For `implementer-lead-agent`, 3a means Steps 1 to 2c: write `03-contracts.md` and the plan, call no layer agent and spawn nothing.
 
    **Then run the full HITL gate on `03-implementation-plan.md`** — Artifact Contract Check, Constraint & Decision Conflict Scan, Risk Disposition Loop over its `## Risks` table, verdict summary, open the file in the editor, then the 4-option gate. Same procedure as every other phase; the plan is a first-class artifact, not a status message. `status: pending_approval` is the expected value here and is not itself a blocking signal for the recommended-option choice (see HITL step 1) — recommend **Approve** unless the plan carries a `critical`/`high` risk. An Escalate does not change it: step 2's Escalate follow-up already asked what to do with the row.
 

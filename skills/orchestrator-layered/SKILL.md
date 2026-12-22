@@ -1,5 +1,5 @@
 ---
-description: "Layered Mode for orchestrator-agent: the offer (cost warning and question) and the stage runner (RED, GREEN, VERIFY, FIX, REFACTOR, CLOSE) that replaces the single Step 3b call. Claude Code only. Read when the implementer decision reaches Layered Mode or implementer-lead-agent is the implementer."
+description: "Layered Mode for orchestrator-agent: the request (cost warning and confirmation; the mode is never offered) and the stage runner (RED, GREEN, VERIFY, FIX, REFACTOR, CLOSE) that replaces the single Step 3b call. Claude Code only. Read when a person asked for Layered Mode or implementer-lead-agent is the implementer."
 ---
 
 # Orchestrator: layered
@@ -8,38 +8,38 @@ Text moved unchanged out of `orchestrator-agent`, which names the point where ea
 
 ## Layered Mode check
 
-**Layered Mode check** (only when rule 4 or 5 chose `implementer-tdd-agent`; called Team Mode until v9.5.0). Offer Layered Mode when both of these hold: two or more of `backend`, `frontend`, `db` are in `domains` (from `02-architecture.md`, else `00b-impact.md`); and the host is Claude Code:
+**Layered Mode check** (never offered: only when a person asked for the mode; called Team Mode until v9.5.0). A request is `implementer-lead-agent` in `overrides.add` or ticked in a checklist, or the words `layered mode` / `team mode` asking for it, in the launch prompt or typed at a gate up to the plan gate, which the agent's **Layered request** records in `overrides.add` as that agent. No rule, domain or layer count starts it. The host must be Claude Code:
 
 ```bash
 echo "$CLAUDECODE"   # 1 inside a Claude Code session
 ```
 
-Nothing else is checked: Layered Mode needs no experimental flag, because you call every agent of it as a plain subagent (**Layered Mode execution**, below). You call a layer agent only for a layer the lead scoped in, so two layers are enough to be worth it. When the check holds, or when `implementer-lead-agent` came from rule 1, show the cost warning and wait for confirmation:
+On another host, say so in one line, drop the request and let Step 3's rules 2 to 5 pick the implementer. Nothing else is checked: Layered Mode needs no experimental flag, because you call every agent of it as a plain subagent (**Layered Mode execution**, below), and you call a layer agent only for a layer the lead scoped in. On a request, show the cost warning and wait for confirmation:
 
 ```
 ⚠️  LAYERED MODE — COST WARNING
 
-Single Agent:  one implementer run (implementer-tdd-agent)
+Single Agent:  one implementer run
 Layered Mode:  more calls than that, several of them on opus (Claude Code only)
 
-Why offered:   <layers in domains>
+Layers:        <layers in domains>
 Calls:         lead plan, tests RED, one call per layer in scope for GREEN, lead verify,
                REFACTOR, lead close, plus a fix round for every contract mismatch found.
-Cost:          not measured. Read _usage.md after the run.
-Worth it for:  changes where the layers must agree on binding contracts.
+Cost:          slower than one implementer for about the same tokens, on the runs measured so far.
+Adds:          contracts written before the code, a separate tests agent, a verify against them.
 ```
 
 Then ask. If `AskUserQuestion` is available (Claude Code), call it — do not also print a typed menu:
-- `question`: `"Layered Mode fits this change but calls more agents than a single implementer. Use it?"`
+- `question`: `"You asked for Layered Mode. It makes more calls than a single implementer and was slower on the runs measured so far. Use it?"`
 - `header`: `"Layered Mode"`
 - `options`:
   - **Confirm Layered Mode** — proceed with `implementer-lead-agent`
-  - **Single agent** — use `implementer-tdd-agent`
+  - **Single agent** — drop the request and use the implementer rules 2 to 5 pick
   - **Cancel pipeline** — halt here
 
 If `AskUserQuestion` is not available, print the same three options as a menu and wait for a typed reply.
 
-If confirmed → call @kairos:team:implementer-lead-agent, and lower `loop_policy.review.max_retries` to 2 if it is higher, saying so (Step 0e's clamp). If single → call @kairos:implementer-tdd-agent. If cancelled → stop. Log the choice. Do NOT call `implementer-lead-agent` without this confirmation.
+If confirmed → call @kairos:team:implementer-lead-agent, and lower `loop_policy.review.max_retries` to 2 if it is higher, saying so (Step 0e's clamp). If single → take `implementer-lead-agent` out of `overrides.add` and call the implementer rules 2 to 5 pick. If cancelled → stop. Log the choice. Do NOT call `implementer-lead-agent` without this confirmation.
 
 ## Layered Mode execution
 

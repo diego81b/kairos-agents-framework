@@ -44,7 +44,7 @@ This is what every agent body means by "Follow `[skill-name]`" — a plain relat
 :::
 
 ::: warning No Layered Mode mirror
-`agents/team/*.md` (the 5 Layered Mode files, called Team Mode until v9.5.0) are **not** mirrored here. The reason that once justified this, their dependence on Claude Code's Agent Teams feature, is gone since v9.5.0: the orchestrator now runs the mode as plain subagent calls in stages. But nobody has run Layered Mode on OpenCode, so mirroring the files is a separate decision, deferred for now. The mirrored orchestrator offers the mode only on Claude Code, so nothing in this pack asks for it. See the comparison table below.
+`agents/team/*.md` (the 5 Layered Mode files, called Team Mode until v9.5.0) are **not** mirrored here. The reason that once justified this, their dependence on Claude Code's Agent Teams feature, is gone since v9.5.0: the orchestrator now runs the mode as plain subagent calls in stages. But nobody has run Layered Mode on OpenCode, so mirroring the files is a separate decision, deferred for now. The mirrored orchestrator runs the mode only on Claude Code, so nothing in this pack asks for it. See the comparison table below.
 :::
 
 ## Step 2 — How the frontmatter was converted
@@ -185,7 +185,7 @@ The orchestrator's gate has four lines; the standalone agents print three (no Sk
 
 ⚠️ OpenCode subagents are invoked through its `task` tool, and its docs describe agents running "multiple units of work in parallel," but the exact concurrency semantics aren't fully documented. Treat this as roughly equivalent to Codex's parallel subagent support, but verify against current OpenCode docs before depending on it.
 
-KAIROS's Layered Mode (`agents/team/*.md`, a lead plus layer agents run in stages) has no OpenCode mirror yet. Its coordination no longer depends on Claude Code's Agent Teams, since the orchestrator runs it as plain subagent calls, but nobody has run it on OpenCode, and its parallel GREEN stage has not been tried against OpenCode's `task` tool. Mirroring the five files is a separate decision, and until then the mirrored orchestrator offers the mode only on Claude Code. If you want it on OpenCode, treat it as its own piece of work: mirror the files and check the stage dispatch against OpenCode's `task` tool.
+KAIROS's Layered Mode (`agents/team/*.md`, a lead plus layer agents run in stages) has no OpenCode mirror yet. Its coordination no longer depends on Claude Code's Agent Teams, since the orchestrator runs it as plain subagent calls, but nobody has run it on OpenCode, and its parallel GREEN stage has not been tried against OpenCode's `task` tool. Mirroring the five files is a separate decision, and until then the mirrored orchestrator runs the mode only on Claude Code. If you want it on OpenCode, treat it as its own piece of work: mirror the files and check the stage dispatch against OpenCode's `task` tool.
 
 ## Step 7 — Save `.kairos/` outputs
 
@@ -210,7 +210,7 @@ Whether OpenCode's `permission:` settings can deny reads by path has not been ch
 | Auto-delegation via `description` | ✅ Automatic | ✅ Automatic, plus manual `@agent-name` |
 | HITL built-in gate | ✅ Orchestrator-enforced, `AskUserQuestion` | ⚠️ No `AskUserQuestion` — uses each agent's existing text-menu fallback |
 | Parallel subagents | ✅ | ⚠️ `task` tool supports it per docs; exact concurrency behavior unverified — confirm against current docs |
-| Layered Mode (`agents/team/`) | ✅ Offered by the orchestrator, no flag needed | ❌ Not shipped (not mirrored and not run here yet), see Step 6 |
+| Layered Mode (`agents/team/`) | ✅ On request, no flag needed | ❌ Not shipped (not mirrored and not run here yet), see Step 6 |
 | Secrets read block | Plugin hook (when the plugin is enabled) plus the written rule | Written rule only, no hook |
 | `.kairos/` persistence | ✅ Automatic | ✅ Automatic, same agent-level instructions |
 | Cost | Claude subscription | Any configured provider |

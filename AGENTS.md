@@ -57,7 +57,7 @@ does not have. `release-planner-agent` produces a plan and stops there by design
 The orchestrator (`orchestrator-agent.md`) routes between phases and enforces the HITL
 gates. Layered Mode (`agents/team/`, called Team Mode until v9.5.0) replaces phase 3 with a
 lead and up to 4 layer agents, which the orchestrator runs in stages as plain subagent calls;
-it is Claude Code only and needs no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed).
+it is Claude Code only, runs only when a person asks for it, and needs no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed).
 
 ## Build and Development Commands
 

@@ -79,6 +79,10 @@ A profile is a set of overrides of the lowest rank. KAIROS still derives the pip
 
 Whoever changes the code now writes the changelog entry in the same pass, so a small fix no longer ships without one because the documentation phase did not run. It is on by default, adds no agent call and no gate, and `changelog: off` turns it off. See [Changelog](/workflow#changelog).
 
+## Layered Mode only when you ask (10.1)
+
+The Orchestrator no longer offers Layered Mode. A run uses one implementer unless you write `layered mode` in the launch prompt or at a gate, add `Add: implementer-lead-agent` to the issue, or pick it in the manual pipeline. On the runs we measured it was slower than one implementer for about the same tokens, and its parallel layers saved only a few minutes. Numbers and how to ask: [Layered Mode setup](/setup/claude-code#how-to-ask-for-layered-mode).
+
 ## Upgrading from 9.x
 
 - **Old folders do not resume.** A feature folder written before v8.5 (`_recap.md`, `ledger/audit-log.md`, or phase files without `ledger/run.md`) is not resumed: KAIROS prints one line telling you to finish it with 9.10 or remove it.

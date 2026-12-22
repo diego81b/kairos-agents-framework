@@ -65,7 +65,7 @@ The other four sit outside this table entirely, all invoked directly by you rath
 
 ### Layered Mode: optional extension (Claude Code only)
 
-For complex multi-layer features, the Orchestrator offers **Layered Mode** when the TDD path was chosen, two or more of backend/frontend/db are touched and the host is Claude Code. On your confirmation it replaces the single Implementer Agent with a lead and up to four layer agents, which the Orchestrator runs in stages (tests first and alone, then the layers in parallel, then one verification against the contracts):
+**Layered Mode** is opt-in: the Orchestrator never offers it, and runs it only when you [ask for it](/setup/claude-code#how-to-ask-for-layered-mode) on Claude Code. After your confirmation it replaces the single Implementer Agent with a lead and up to four layer agents, which the Orchestrator runs in stages (tests first and alone, then the layers in parallel, then one verification against the contracts):
 
 | Agent | Role |
 | --- | --- |
@@ -75,7 +75,7 @@ For complex multi-layer features, the Orchestrator offers **Layered Mode** when 
 | **Teammate Frontend** | Implements UI per contract |
 | **Teammate Database** | Creates schema and migrations per contract |
 
-A Layered Mode run makes more calls than a single implementer (one lead call to plan, one to verify and one to close, plus a call per layer for each stage); what that costs is not measured, so read `_usage.md` after the first runs. It is available only in Claude Code. The Orchestrator coordinates plain subagent calls, with no Agent Teams, no peer messaging and no live progress, and `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed. It asks for confirmation before activating the mode. It was called Team Mode until v9.5.0.
+A Layered Mode run makes more calls than a single implementer (one lead call to plan, one to verify and one to close, plus a call per layer for each stage), and on the runs measured so far it was slower for about the same tokens. It is available only in Claude Code. The Orchestrator coordinates plain subagent calls, with no Agent Teams, no peer messaging and no live progress, and `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed. It was called Team Mode until v9.5.0.
 
 ---
 
@@ -110,7 +110,7 @@ Not every task needs the full pipeline, and you don't pick agents from a menu. T
 | Decided | Agents |
 |---|---|
 | **At the start** | `pm-agent`, `architect-agent`, whether code is written at all, `code-reviewer-agent` |
-| **Right before the plan** | which implementer: `implementer-tdd-agent`, the code-first `implementer-coder-agent`, or Layered Mode (offered, with a note that its cost is not measured) |
+| **Right before the plan** | which implementer: `implementer-tdd-agent`, or the code-first `implementer-coder-agent` (Layered Mode only if you asked for it) |
 | **At the implementation gate** | `test-verifier-agent` (the diff has a test file, or code in a project with a test suite), `security-reviewer-agent` |
 | **At the review gate** | `qa-plan-agent`, `documentation-agent` (`release-planner-agent` is never derived: you add it) |
 

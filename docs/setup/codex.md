@@ -55,7 +55,7 @@ Mapping from KAIROS Markdown frontmatter to TOML:
 
 The two read-only agents, `impact-assessment-agent` and `security-reviewer-agent`, carry no `Write` or `Edit` in `tools:` and the orchestrator writes their artifacts; give them `sandbox_mode = "read-only"` (not run on this page).
 
-Repeat for the 17 core agent files in `agents/` (skip `agents/team/`: the Layered Mode agents are offered only on Claude Code and are not mirrored for Codex). Use underscores in `name`, so the file ids are `orchestrator_agent`, `pm_agent`, `architect_agent`, `implementer_tdd_agent`, `implementer_coder_agent`, `code_reviewer_agent`, `test_verifier_agent`, `release_planner_agent` and so on. The orchestrator's body names its agents with hyphens (`pm-agent`); whether Codex matches that to `pm_agent` was not run here, so if a spawn fails, name the underscore id.
+Repeat for the 17 core agent files in `agents/` (skip `agents/team/`: the Layered Mode agents run only on Claude Code and are not mirrored for Codex). Use underscores in `name`, so the file ids are `orchestrator_agent`, `pm_agent`, `architect_agent`, `implementer_tdd_agent`, `implementer_coder_agent`, `code_reviewer_agent`, `test_verifier_agent`, `release_planner_agent` and so on. The orchestrator's body names its agents with hyphens (`pm-agent`); whether Codex matches that to `pm_agent` was not run here, so if a spawn fails, name the underscore id.
 
 ::: tip Keep `.md` files as source of truth
 The `agents/` folder remains the canonical source. The `.codex/agents/*.toml` files are derived — regenerate them when you update the originals.

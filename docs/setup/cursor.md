@@ -195,5 +195,5 @@ Same reasoning/execution split as the shipped `agents/*.md` frontmatter — see 
 | `dependency-audit-agent` | `sonnet` | Scanning and tabulation; upgrade only for large monorepos with tangled transitive trees |
 
 ::: warning Layered Mode not supported
-Cursor does not run KAIROS Layered Mode (`agents/team/`, called Team Mode until v9.5.0). The orchestrator offers it only on Claude Code, and these agents are not mirrored for Cursor. Use the single implementer.
+Cursor does not run KAIROS Layered Mode (`agents/team/`, called Team Mode until v9.5.0). The orchestrator runs it only on Claude Code, and these agents are not mirrored for Cursor. Use the single implementer.
 :::

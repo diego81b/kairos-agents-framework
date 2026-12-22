@@ -23,7 +23,7 @@ Every gate below is an interactive `AskUserQuestion` prompt — **but only when 
 
 Phases 4, 4b and 5 run together as one **review wave**: the active reviewers read the same code, in parallel where the host allows it, and you answer one gate for all three (see [Review Wave](#review-wave-phases-4-4b-and-5)).
 
-Phase 3 routes to one of three paths, chosen from the design's facts right before the plan: the TDD Implementer (plan gate, then RED → GREEN → REFACTOR), the code-first Implementer (plan gate, then code and the tests the project calls for), or Layered Mode (Claude Code only, offered when the TDD path spans two or more layers) where an Implementer Lead defines binding contracts and the Orchestrator then runs Tests / Backend / Frontend / Database layer agents in stages before the Lead aggregates their output.
+Phase 3 routes to one of three paths, chosen from the design's facts right before the plan: the TDD Implementer (plan gate, then RED → GREEN → REFACTOR), the code-first Implementer (plan gate, then code and the tests the project calls for), or, only when you ask for it, Layered Mode (Claude Code only) where an Implementer Lead defines binding contracts and the Orchestrator then runs Tests / Backend / Frontend / Database layer agents in stages before the Lead aggregates their output.
 
 Each HITL checkpoint is an interactive prompt (Claude Code's `AskUserQuestion` tool), not a text menu to reply to. Before it, if the phase's output has a Risks/Issues/Findings table with any row left undispositioned, the **Risk Disposition Loop** walks through those rows first — one at a time (or up to 4 per prompt), with **Accept / Mitigate now / Escalate / Defer** — instead of forcing an approve-or-reject on the whole table at once. Each row is worded so you can answer it with only that text in front of you: the open point in product or code words, two or three alternatives with what each costs, and the internal ids (`T5`, `G13`, `AC-2`) only as a trace in parentheses. When a row names an id you cannot place, the Orchestrator resolves it from the reports it holds before asking, and says so when it cannot. Only once every row has a disposition does the whole-artifact gate below appear; it marks one option as recommended based on the phase's own status, and always leaves a free-text option for detailed feedback:
 
@@ -154,7 +154,7 @@ Slices are runs of one issue by design. Whether they become several issues is yo
 
 ## Phase 3: Implementation
 
-Right before the plan, the Orchestrator chooses the implementer from facts and prints the rule that chose it: no test suite or `simple_fix` → the code-first `implementer-coder-agent`; otherwise the architecture's `test_first` fact (`yes` → `implementer-tdd-agent`, `no` → the coder), and without an architecture a project with a test suite gets TDD. On the TDD path, Layered Mode is offered when two or more of backend/frontend/db are touched and the host is Claude Code.
+Right before the plan, the Orchestrator chooses the implementer from facts and prints the rule that chose it: no test suite or `simple_fix` → the code-first `implementer-coder-agent`; otherwise the architecture's `test_first` fact (`yes` → `implementer-tdd-agent`, `no` → the coder), and without an architecture a project with a test suite gets TDD. Layered Mode is never chosen or offered by the rules: it runs only when you [ask for it](/setup/claude-code#how-to-ask-for-layered-mode).
 
 ### Default: Implementer Agent
 
@@ -203,7 +203,7 @@ User reviews generated code and test coverage before the review phase. Presented
 
 ### Layered Mode: Implementer Lead + layer agents (Claude Code only, optional)
 
-Offered only when its rule holds: the TDD path, two or more of backend/frontend/db touched, and Claude Code as the host. The Orchestrator shows a short cost note and waits for confirmation before proceeding. (This mode was called Team Mode until v9.5.0; see [Layered Mode setup](/setup/claude-code#layered-mode-no-extra-setup) for what changed.)
+Opt-in: the Orchestrator never offers it. When you [ask for it](/setup/claude-code#how-to-ask-for-layered-mode) on Claude Code, it shows a short cost note and waits for confirmation before proceeding. (This mode was called Team Mode until v9.5.0; see [Layered Mode setup](/setup/claude-code#layered-mode-no-extra-setup) for what changed.)
 
 **How it works, TDD across layers:**
 
@@ -234,12 +234,12 @@ It does not use Claude Code's experimental Agent Teams and needs no flag. `CLAUD
 
 | Tool | Layered Mode |
 | --- | --- |
-| **Claude Code (plugin)** | ✅ |
-| Cursor, VS Code Copilot, JetBrains, Codex CLI, OpenCode, Kimi Code | ❌ not offered |
+| **Claude Code (plugin)** | ✅ on request |
+| Cursor, VS Code Copilot, JetBrains, Codex CLI, OpenCode, Kimi Code | ❌ not available |
 :::
 
 ::: tip When is Layered Mode worth it?
-Binding contracts reduce frontend/backend contract mismatches, and the stages cost more calls than one implementer: a lead call to plan, one to verify and one to close, plus a call per layer for each stage. The cost is not measured, so check `_usage.md` after your first runs. For the vast majority of features, the single agent is sufficient.
+Rarely. Use the single implementer unless you have seen the layers of your project drift apart without written contracts. On the runs measured so far Layered Mode was slower for about the same tokens: see [why it is no longer offered](/setup/claude-code#how-to-ask-for-layered-mode).
 :::
 
 ---

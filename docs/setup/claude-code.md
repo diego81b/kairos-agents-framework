@@ -92,7 +92,7 @@ Copy **both** `implementer-tdd-agent.md` and `implementer-coder-agent.md`. Durin
 - `implementer-tdd-agent` — **default** when the project has a test suite. Full TDD cycle (RED → GREEN → REFACTOR).
 - `implementer-coder-agent` — **code-first**. Writes the code, then the tests its plan's Test Decision calls for: it extends existing tests of the modules it touches and adds a regression test for a bug fix. Chosen for `simple_fix`, for projects with no test suite, and when the architecture says `test_first: no`.
 
-The `team/` folder (`implementer-lead-agent.md` + the four layer agents) is only needed if you want Layered Mode to be offered.
+The `team/` folder (`implementer-lead-agent.md` + the four layer agents) is only needed for Layered Mode, which runs when you ask for it.
 :::
 
 ## Step 2 — Understand how subagents are loaded
@@ -296,7 +296,7 @@ Requires the respective CLI authenticated: `jira init`, `glab auth login`, or a 
 
 ## Layered Mode: no extra setup
 
-Layered Mode replaces the single implementer (`implementer-tdd-agent` or `implementer-coder-agent`) with a lead and up to four layer agents: tests, backend, frontend and database. It needs no flag and no setting, only Claude Code and the plugin, which ships the `team/` folder with the rest.
+Layered Mode is opt-in: it runs only when you [ask for it](#how-to-ask-for-layered-mode). It replaces the single implementer (`implementer-tdd-agent` or `implementer-coder-agent`) with a lead and up to four layer agents: tests, backend, frontend and database. It needs no flag and no setting, only Claude Code and the plugin, which ships the `team/` folder with the rest.
 
 ::: info Formerly Team Mode
 Until v9.5.0 this was called Team Mode and ran on Claude Code's experimental Agent Teams feature. Under the Orchestrator it could not start: the Orchestrator dispatches the lead as a subagent, and only the main conversation can create an Agent Team. The mode now runs as ordinary subagent calls that the Orchestrator coordinates. The agent ids and file names are unchanged (`kairos:team:implementer-lead-agent`, `teammate-*-agent`), so a `## KAIROS Pipeline` checklist or an `Add:` line that names them keeps working.
@@ -319,26 +319,46 @@ Until v9.5.0 this was called Team Mode and ran on Claude Code's experimental Age
 
 What it keeps from the old design: four binding contracts written before any layer starts, tests before code (RED before GREEN), owned paths per layer, the layers working in parallel, and one compliance check against the contracts.
 
-What it costs is not measured. A run is one `opus` lead call to plan, one to verify and one to close (more for each fix round), plus one `haiku` call per layer for each stage. The old "3.5 times" figure predicted a mode that never ran, so it is gone. Read `_usage.md` after the first runs to see what your project pays.
+A run is one `opus` lead call to plan, one to verify and one to close (more for each fix round), plus one `haiku` call per layer for each stage. See [why it is no longer offered](#how-to-ask-for-layered-mode) for what was measured, and `_usage.md` for what your project pays.
 
-### How Layered Mode is offered
+### How to ask for Layered Mode
 
-It is never started automatically. Right before the implementation plan, when the TDD path was chosen, two or more of backend/frontend/db are touched and the host is Claude Code, the Orchestrator offers it with a short cost note and asks for confirmation. The same question appears when an issue checklist or an `Add:` override names `implementer-lead-agent`:
+Since v10.1 the Orchestrator never offers it. A run uses one implementer unless you ask:
+
+| Where | What you write |
+| --- | --- |
+| Launch prompt | `implement #123 with layered mode` |
+| Any gate up to the implementation plan | `layered mode` |
+| The issue's `## KAIROS Pipeline` section | `Add: implementer-lead-agent` |
+| **Choose the pipeline myself** | pick `implementer-lead-agent` |
+
+It needs Claude Code; on any other host the run uses one implementer and says so. Before it starts, the Orchestrator shows a short cost note and asks you to confirm:
 
 ```
 ⚠️  LAYERED MODE — COST WARNING
 
-Single Agent:  one implementer run (implementer-tdd-agent)
+Single Agent:  one implementer run
 Layered Mode:  more calls than that, several of them on opus (Claude Code only)
 
-Why offered:   <layers in domains>
+Layers:        <layers in domains>
 Calls:         lead plan, tests RED, one call per layer in scope for GREEN, lead verify,
                REFACTOR, lead close, plus a fix round for every contract mismatch found.
-Cost:          not measured. Read _usage.md after the run.
-Worth it for:  changes where the layers must agree on binding contracts.
+Cost:          slower than one implementer for about the same tokens, on the runs measured so far.
+Adds:          contracts written before the code, a separate tests agent, a verify against them.
 ```
 
-then a three-option prompt: **Confirm Layered Mode**, **Single agent**, **Cancel pipeline**. Confirming lowers the review loop's retries to 2 if they were higher.
+Then a three-option prompt: **Confirm Layered Mode**, **Single agent**, **Cancel pipeline**. Confirming lowers the review loop's retries to 2 if they were higher.
+
+::: warning Why it is no longer offered
+We compared five Layered runs with nine single-implementer runs on changes of similar size, taken from the maintainers' own projects. The sample is small and it was not a controlled test.
+
+- Layered Mode took more time per changed file (median 2.4 minutes of agent run time, parallel layers counted once, against 1.5) for about the same tokens (0.64 against 0.58 million per file). The count favours Layered Mode: only its first pass is counted, while the single implementer's fix passes are too.
+- Running the layers in parallel saved 4 to 6 minutes per run: the tests agent runs alone first, and the frontend layer finishes in 3 to 4 minutes, so there is little to overlap.
+- The lead's plan, verify and close were more than half of the agent time.
+- No verify found a backend/frontend contract mismatch on the first pass. The fixes were test compile and setup errors, one warning and one comment.
+
+Review quality was not compared. If your layers really do disagree without written contracts, ask for it and read `_usage.md`.
+:::
 
 ### Stages
 
@@ -368,7 +388,7 @@ Contract mismatches found while the lead writes the contracts appear as rows in 
 | Host | Layered Mode |
 | --- | --- |
 | **Claude Code plugin** | Yes. The Orchestrator coordinates the stages above. |
-| OpenCode, Kimi Code, Cursor, VS Code, JetBrains, Codex | Not offered. The `team/` agents are not mirrored there, and the Orchestrator offers the mode only on Claude Code. Use the single implementer. |
+| OpenCode, Kimi Code, Cursor, VS Code, JetBrains, Codex | Not offered. The `team/` agents are not mirrored there, and the Orchestrator runs the mode only on Claude Code. Use the single implementer. |
 | **kairos-cli** (the runner, a separate project with its own version line) | Not part of this repository, and Layered Mode there is a separate decision. A runner schedules waves natively, so it needs no Agent Teams: the same stages (contracts first, RED before GREEN, parallel GREEN per layer, one verify) are what its dispatcher would run. |
 
 ---

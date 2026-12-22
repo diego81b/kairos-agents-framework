@@ -117,7 +117,7 @@ Project-root exceptions (persist across features; one writer each): `.kairos/_le
 
 ## Layered Mode (`agents/team/`)
 
-Replaces Phase 3's single implementer with a lead (`implementer-lead-agent`) and up to four layer agents (`teammate-tests-agent`, `-backend-`, `-frontend-`, `-database-`). Claude Code only, no Agent Teams, no flag. Offered only when the TDD path was chosen, two or more of backend/frontend/db are touched and the host is Claude Code (the cost question stays). The orchestrator is the coordinator; all stages are plain subagent calls. Details: `skills/orchestrator-layered/SKILL.md`.
+Replaces Phase 3's single implementer with a lead (`implementer-lead-agent`) and up to four layer agents (`teammate-tests-agent`, `-backend-`, `-frontend-`, `-database-`). Claude Code only, no Agent Teams, no flag. Never offered (since v10.1.0): it runs only when a person asks (`layered mode` / `team mode` at launch or at a gate, `Add:` or a checklist naming `implementer-lead-agent`), after the cost question. The orchestrator is the coordinator; all stages are plain subagent calls. Details: `skills/orchestrator-layered/SKILL.md`.
 
 Stages: 3a lead writes `03-contracts.md` and the plan, spawns nothing; **RED** (`teammate-tests-agent`, alone) → **GREEN** (one call per in-scope layer in one message) → **VERIFY** (lead; compliance against contracts) → **FIX** (only layers the verify named, then verify again) → **REFACTOR** → **CLOSE** (lead; re-verify, ledger update, `03-implementation.md` last). A review-loop or post-gate fix pass runs `scope` (lead) → `fix` (layers) → `close`.
 

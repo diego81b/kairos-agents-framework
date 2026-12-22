@@ -31,7 +31,7 @@ Two formats are read:
 
 - no test suite in the project, or effort `simple_fix` → `implementer-coder-agent`;
 - otherwise the architecture's `test_first` fact decides: `yes` → `implementer-tdd-agent`, `no` → `implementer-coder-agent`. Without an architecture, a project with a test suite gets `implementer-tdd-agent`;
-- on the TDD path, Layered Mode (`implementer-lead-agent`) is offered when two or more of backend/frontend/db are touched and you are in Claude Code. No flag is needed, and you still confirm it; what it costs is not measured, so read `_usage.md` after a run.
+- Layered Mode (`implementer-lead-agent`) is never offered: add it with `Add: implementer-lead-agent` or ask for it at launch ([how](/setup/claude-code#how-to-ask-for-layered-mode)). Claude Code only, and you still confirm it.
 
 `implementer-coder-agent` is **code-first**, not code-only: it writes the code, then adds or updates tests where the project has them. When the modules it touches already have tests it must extend them, and it may skip tests only with a written reason in the plan.
 

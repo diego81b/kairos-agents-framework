@@ -62,7 +62,7 @@ A: Treat it as a strong draft that still needs your review. The point of the gat
 
 **Q: What does Layered Mode cost?**
 
-A: It is not measured. A Layered Mode run makes more calls than a single implementer (a lead call to plan, one to verify and one to close, plus a call per layer for each stage), so expect it to use more; read `_usage.md` after a run to see what it spent. It needs Claude Code and no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed), and the Orchestrator asks for confirmation before it activates. For most features the single implementer is the right call. It was called Team Mode until v9.5.0.
+A: On the maintainers' runs (a small sample) about the same tokens per changed file as a single implementer, and more time ([numbers](/setup/claude-code#how-to-ask-for-layered-mode)). A Layered Mode run makes more calls than a single implementer (a lead call to plan, one to verify and one to close, plus a call per layer for each stage). Read `_usage.md` after a run to see what it spent. It needs Claude Code and no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed). The Orchestrator never offers it: you ask for it (`layered mode` in the launch prompt, or `Add: implementer-lead-agent` in the issue) and confirm. For most features the single implementer is the right call. It was called Team Mode until v9.5.0.
 
 ---
 

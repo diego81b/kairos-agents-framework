@@ -80,9 +80,9 @@ A release means: bump `package.json` and `.claude-plugin/plugin.json` together, 
 | Mode | Cost | Works on | When to use |
 | --- | --- | --- | --- |
 | Single Agent (default) | Baseline (read `_usage.md`) | Everywhere | All features |
-| Layered Mode (optional) | Not measured (read `_usage.md`) | Claude Code only | Offered on the TDD path when two or more of backend/frontend/db are touched |
+| Layered Mode (optional) | Not measured (read `_usage.md`) | Claude Code only | Opt-in: never offered, runs when you ask for it |
 
-Layered Mode (called Team Mode until v9.5.0) runs a Lead plus layer agents in stages that the Orchestrator coordinates as plain subagent calls: Tests first and alone, then Backend, Frontend and Database in parallel for the layers in scope, then one verification against the contracts. It needs no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed). The Orchestrator offers it only when the change spans two or more layers and the host is Claude Code, and asks for confirmation before enabling it.
+Layered Mode (called Team Mode until v9.5.0) runs a Lead plus layer agents in stages that the Orchestrator coordinates as plain subagent calls: Tests first and alone, then Backend, Frontend and Database in parallel for the layers in scope, then one verification against the contracts. It needs no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed). It is opt-in: the Orchestrator never offers it, and runs it only when you ask (`layered mode` in the launch prompt, or `Add: implementer-lead-agent`) on Claude Code, after a confirmation. On the runs measured so far it was slower than a single implementer for about the same tokens.
 
 ## License
 

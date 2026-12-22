@@ -29,7 +29,7 @@ Or globally, at `~/.kimi-code/agents/` (or the cross-tool `~/.agents/agents/`), 
 :::
 
 ::: warning No Layered Mode mirror
-`agents/team/*.md` (the 5 Layered Mode files, called Team Mode until v9.5.0) are **not** mirrored here, the same status as in the OpenCode pack. The reason that once justified this, their dependence on Claude Code's Agent Teams feature, is gone since v9.5.0: the orchestrator now runs the mode as plain subagent calls in stages. But nobody has run Layered Mode on Kimi Code, so mirroring the files is a separate decision, deferred for now. The mirrored orchestrator offers the mode only on Claude Code, so nothing in this pack asks for it. See Step 8.
+`agents/team/*.md` (the 5 Layered Mode files, called Team Mode until v9.5.0) are **not** mirrored here, the same status as in the OpenCode pack. The reason that once justified this, their dependence on Claude Code's Agent Teams feature, is gone since v9.5.0: the orchestrator now runs the mode as plain subagent calls in stages. But nobody has run Layered Mode on Kimi Code, so mirroring the files is a separate decision, deferred for now. The mirrored orchestrator runs the mode only on Claude Code, so nothing in this pack asks for it. See Step 8.
 :::
 
 ## Step 2 — How the frontmatter was converted
@@ -151,7 +151,7 @@ This keeps every agent body's relative skill references working, and registers e
 
 ## Step 8 — Parallel review and Layered Mode
 
-Kimi Code's `Agent` tool dispatches subagents and `AgentSwarm` runs them in parallel — so the "parallel review" pattern works here better than on most non-Claude tools. Layered Mode (`agents/team/*.md`, a lead plus layer agents run in stages) no longer depends on Claude Code's Agent Teams, since the orchestrator runs it as plain subagent calls, but nobody has run it on Kimi Code, so the pack ships no Layered Mode mirror and the mirrored orchestrator offers the mode only on Claude Code. If you want it on Kimi Code, treat it as its own piece of work: mirror the files and check the stage dispatch against `Agent`/`AgentSwarm`.
+Kimi Code's `Agent` tool dispatches subagents and `AgentSwarm` runs them in parallel — so the "parallel review" pattern works here better than on most non-Claude tools. Layered Mode (`agents/team/*.md`, a lead plus layer agents run in stages) no longer depends on Claude Code's Agent Teams, since the orchestrator runs it as plain subagent calls, but nobody has run it on Kimi Code, so the pack ships no Layered Mode mirror and the mirrored orchestrator runs the mode only on Claude Code. If you want it on Kimi Code, treat it as its own piece of work: mirror the files and check the stage dispatch against `Agent`/`AgentSwarm`.
 
 ## Step 9 — Save `.kairos/` outputs
 
@@ -181,7 +181,7 @@ Whether Kimi Code can deny reads by path in its own settings has not been checke
 | Auto-delegation via `description` | ✅ Automatic | ✅ Automatic, plus `kimi --agent <name>` to bind the main agent at launch |
 | HITL built-in gate | ✅ Orchestrator-enforced, `AskUserQuestion` | ✅ **Native `AskUserQuestion`** — same primary branch as Claude Code |
 | Parallel subagents | ✅ | ✅ `Agent` / `AgentSwarm`, foreground or background |
-| Layered Mode (`agents/team/`) | ✅ Offered by the orchestrator, no flag needed | ❌ Not shipped (not mirrored and not run here yet), see Step 8 |
+| Layered Mode (`agents/team/`) | ✅ On request, no flag needed | ❌ Not shipped (not mirrored and not run here yet), see Step 8 |
 | Secrets read block | Plugin hook (when the plugin is enabled) plus the written rule | Written rule only, no hook |
 | `.kairos/` persistence | ✅ Automatic | ✅ Automatic, same agent-level instructions |
 | Cost | Claude subscription | Kimi membership / API quota |
