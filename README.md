@@ -8,7 +8,7 @@ Intelligent multi-agent SDLC orchestration
 
 - **agents/** - 17 core agent definitions + 5 optional Layered Mode agents
 - **skills/** - shared skills the agents read (checklists, artifact rules, test scope, issue text, the orchestrator's branch-only sections)
-- **commands/** - Claude Code slash commands: `/kairos:setup`, `/kairos:view`, `/kairos:usage`
+- **commands/** - Claude Code slash commands: `/kairos:setup`, `/kairos:view`, `/kairos:usage`, `/kairos:dashboard`
 - **docs/** - Complete documentation site (VitePress)
 - **CHANGELOG.md** - Version history
 

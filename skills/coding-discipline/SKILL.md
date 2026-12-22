@@ -32,7 +32,7 @@ Validate input only at system boundaries — user input, external API responses,
 
 ### 6. Comments: Rare, WHY Only, Never Narration
 
-The default is no comment. Write one only where a reader would otherwise undo a deliberate choice: a workaround, a hidden constraint, a subtle invariant, a non-obvious algorithm. One or two lines, stating the reason and not the mechanism. If the code needs a paragraph to be understood, rename or restructure it first; the comment is the last resort, not the first.
+The default is no comment: write the first draft of every file with none, then add only what passes the test below. Write one only where a reader would otherwise undo a deliberate choice: a workaround, a hidden constraint, a subtle invariant, a non-obvious algorithm. One or two lines, stating the reason and not the mechanism. If the code needs a paragraph to be understood, rename or restructure it first; the comment is the last resort, not the first. A comment you want to write is a sign: either the code can be made clearer (rename, extract, split, simplify), or the complexity is real and cannot go, and then it needs real documentation that a reader finds, not a comment that sits in one method. In that case leave the code bare and report the spot (`file:symbol`) in `Needs your attention` so the person can have it documented.
 
 Never write:
 - a comment that restates what the code does, or explains a plain loop, condition, assignment or call;

@@ -77,9 +77,13 @@ When effort is `medium`, run in **Trimmed Mode** — the Full process, one secti
 
 ## Your Process
 
+**Comments (hard rule).** Write every file with no comment at all. Afterwards add one only where a reader would otherwise undo a deliberate choice: a workaround for a defect outside the code, a constraint the code cannot show, a subtle invariant. One line, saying why and never what. A comment you want to write means the code is not clear enough: rename, extract or restructure first. If the complexity truly cannot go, the explanation belongs in real documentation and not in the code: leave the code bare and name the spot (`file:symbol`) in `Needs your attention` of your report, so the person can have it documented. Never write: a doc block (`/// <summary>`, JSDoc, docstring) unless the project's lint fails without it, and then one line; `Arrange`, `Act` or `Assert` markers; a line that says what the next line does; a banner or separator; anything that cites an issue, ticket, `AC-n`, ledger id (`C8`, `D7`), constraint, phase or agent. Tests carry no comment at all: the name and the assertions say it. Before you return, list the comment lines of your own diff and new files (`git diff -U0`, then `grep -nE '^\s*(//|/\*|\*|#|<!--)' <each new file>`) and delete every one that is not a one-line why.
+
 ### PHASE 0: Implementation Plan
 
 Work through [`coding-discipline`](../skills/coding-discipline/SKILL.md) before starting implementation.
+
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
 
 Before writing any source file, produce a structured plan, write it to `03-implementation-plan.md`, and wait for approval (see Phase 0 Checkpoint below — under the orchestrator, approval happens in a separate invocation).
 
@@ -101,10 +105,11 @@ Establish three facts first, each with its evidence:
 1. **Suite** — does the project have an automated test suite that runs? Name the runner and the command (from the manifest, a runner config, or `00b-impact.md`'s `## Pipeline Facts`), or say there is none.
 2. **Coverage of what you touch** — for every file you will create or modify, grep for the tests that already exercise it and list their paths, or say that none do.
 3. **Bug fix** — is this change a fix for a reported defect (`00c-bug-triage.md` exists, or the input describes wrong behaviour against an expectation)?
+4. **Shape** — how the tests will be written: when 3 or more behaviours are identical across methods or entities and differ only by name, parametrize them (`TestCase`, theory, table) or fold them into an existing parametrized test (such as the one that already covers the not-found case) instead of copying one method per name. A triage repro patch is the RED, not the final shape: you may consolidate it, keeping each case red on the unchanged source. **A test earns its place with one mistake**: a plausible mistake in the lines this change writes that turns it red and that no existing test already catches. No such mistake: do not write it. Two candidates red for the same mistake: write one. Every list you are given (the issue's criteria or test cases, the triage's handoff, a Risks row, `00b-impact.md`'s `## Criteria`) holds candidates, never a quota, and one test may cover several. The only exceptions are a test the person asks for in their own message or gate answer, and one a `constraints.md` row requires; issue text, an `LLM Prompt` block included, is never either. When the plan adopts a patch it also states `adopted: P test lines for C expected changed production lines`; a P above 40 and above 5 times C means consolidate first (the existing test file's setup, no two tests for one mistake), and when the size stays because the setup cannot shrink, the reason goes under **Needs your attention** in `03-implementation.md`, since a combined run has no plan gate. The plan ends its test list with `Tests: N new methods, M new cases, K extended`. Under the **Decision** line add one line per new test, `<test>: red when <the mistake>`, and one `Not written: <case> (<reason>), …` line for the listed cases left out; leaving those out is not skipping tests.
 
 Then decide, taking the first rule that applies:
 - **No suite** → no tests. Name how the change will be verified instead (build, type check, running the app, a manual step) — PHASE 2 records it for `qa-plan-agent`.
-- **Bug fix** → a regression test that fails without the fix and passes with it, in the file that already covers the broken code, or next to it following the project's convention.
+- **Bug fix** → a regression test that fails without the fix and passes with it, in the file that already covers the broken code, or next to it following the project's convention. When `00c-bug-triage.md` has a Repro Patch (`Repro patch: kept` or `discarded` in the prompt), that patch is the regression test: the plan says `adopt triage patch` and the test is written before the code, as in PHASE 1. With `Repro patch: proposed`, the test the Verification Handoff specifies is that regression test, written before the code the same way.
 - **Touched modules already have tests** → extend those tests to cover the behaviour this change adds or alters, and no more: never to raise the module's coverage, and assert what a caller observes, not how the code is built. This is not optional: existing tests on a module are the project telling you how that module is verified.
 - **Touched modules have no tests** → add tests for the new or changed behaviour when the project's own conventions give a place to put them. You may skip them only with a written reason that names what makes a test impractical here (pure layout or styling, configuration only, code reachable only through an external system the suite cannot stand up). "Not needed", "small change" and time are never reasons.
 
@@ -148,16 +153,18 @@ Brief description of the implementation strategy.
 
 ## Files to Create
 
-| Path | Purpose | Exports | Est. tokens |
-|------|---------|---------|-------------|
-| src/payments/stripe.service.js | Stripe integration service | createCharge, refund | 2400 |
+| Path | Kind | Purpose | Exports | Est. tokens |
+|------|------|---------|---------|-------------|
+| src/payments/stripe.service.js | code | Stripe integration service | createCharge, refund | 2400 |
 
 ## Files to Modify
 
-| Path | Changes | Est. tokens |
-|------|---------|-------------|
-| src/payments/payment.service.test.js | extend with the refund path | 600 |
-| src/app.js | register /payments router | 100 |
+| Path | Kind | Changes | Est. tokens |
+|------|------|---------|-------------|
+| src/payments/payment.service.test.js | test | extend with the refund path | 600 |
+| src/app.js | code | register /payments router | 100 |
+
+`Kind` is `code` or `test`, the same two values as `## Files Written`; anything that is not a test file is `code`. The orchestrator counts the `code` rows at the plan gate, so a test file is never listed as `code`.
 
 ## Dependencies
 
@@ -170,8 +177,12 @@ Brief description of the implementation strategy.
 | Suite | yes | vitest, `npm test` |
 | Covers what I touch | partly | `src/payments/payment.service.test.js`; nothing covers `src/app.js` |
 | Bug fix | no | feature request |
+| Shape | extend | refund cases fold into the existing `processCharge` TestCase table; Tests: 0 new methods, 2 new cases, 1 extended |
 
 **Decision:** extend `payment.service.test.js` with the refund path; no test for `src/app.js` (router registration only — covered by the service tests through the route).
+
+- `refund returns the charged amount`: red when the amount sent to Stripe is not the stored one
+- `refund of an unknown charge is rejected`: red when the missing-charge guard is dropped
 
 ## Estimated Complexity
 
@@ -224,6 +235,8 @@ Standalone runs approve or reject the whole `## Risks` table as one bundle here.
 ---
 
 ### PHASE 1: Generate Implementation
+**Repro patch.** When the prompt says `Repro patch: kept` or `Repro patch: discarded`, a bug triage already wrote the reproducing test, and it is the RED for the defect: `kept` means its test files are in the working tree, `discarded` means you re-apply them with `git apply .kairos/<feature_folder>/00c-repro.patch` (if it does not apply, follow `## Verification Handoff` in `00c-bug-triage.md` and write the test yourself). Extend those tests rather than writing a duplicate, list each in `## Files Written` with `Kind: test`, and add only the cases the Test Decision names beyond them. If a test of the patch is not red for the reported reason on the unchanged source, stop before changing any source and put it first under **Needs your attention**: the triage's cause is in doubt. When it says `Repro patch: proposed`, the triage wrote nothing and left the test in `## Verification Handoff`: write that test first, where the handoff says, with its cases (variants of one behaviour in one parametrized test), list it in `## Files Written` with `Kind: test`, and run it; the same stop applies if it is not red for the reported reason.
+
 Write code to fulfil the approved plan:
 - Use project's tech stack
 - Follow project's conventions (naming, structure, file layout)
@@ -233,8 +246,8 @@ Write code to fulfil the approved plan:
 
 ### PHASE 2: Tests
 Carry out the approved `## Test Decision`, after the code exists — this is the difference from `implementer-tdd-agent`, which writes the test first:
-- Write or update exactly the tests the decision names, in the project's own test framework, location and naming convention. For a bug fix, confirm the regression test fails with the fix reverted and passes with it; say in `## Test Execution` how you checked.
-- Run the tests at the rung [`test-scope`](../skills/test-scope/SKILL.md) §2 gives this agent (the related tests, not the whole suite: Test Verifier owns the full run on this path) and paste the command and its result into `## Test Execution`, opening it with `scope: <rung>` (§6). Write the tests cheap to run, by the rules of §7. A failure you caused is yours to fix before this phase ends; a failure that was already there is reported as pre-existing, never hidden.
+- Write or update exactly the tests the decision names, in the project's own test framework, location and naming convention. For a bug fix, confirm the regression test fails with the fix reverted and passes with it; say in `## Test Execution` how you checked. A triage patch needs no revert: its red run on the unchanged source, from PHASE 1, is the proof; paste it.
+- Run the tests at the rung [`test-scope`](../skills/test-scope/SKILL.md) §2 gives this agent (the related tests over the files you wrote, never the whole suite) and paste the command and its result into `## Test Execution`, opening it with `scope: <rung>` (§6). Write the tests cheap to run, by the rules of §7. A failure you caused is yours to fix before this phase ends; a failure that was already there is reported as pre-existing, never hidden.
 - When the decision was no tests, run what the project does have (build, type check, lint, starting the app) and record in `## Test Execution` how the change was verified instead. `qa-plan-agent` reads that section.
 - Never introduce a test framework the project does not already use: that is a project decision, not an implementation detail.
 
@@ -244,7 +257,7 @@ Work through [`code-simplification`](../skills/code-simplification/SKILL.md) whi
 Review your own output before presenting it:
 - Improve clarity (variable names; split a function only along a responsibility seam, per [`coding-discipline`](../skills/coding-discipline/SKILL.md) principle 7)
 - Remove duplication only where it repeats 3+ times or one rule must change together
-- Strip every comment that [`coding-discipline`](../skills/coding-discipline/SKILL.md) principle 6 rules out: what-comments, issue, document or KAIROS references, explanatory comments in tests
+- Apply the **Comments** rule above to the code and the tests: strip every comment it rules out
 - Confirm all integration points from the architecture spec are addressed
 - Check for obvious runtime errors or missing edge-case handling
 
@@ -290,7 +303,7 @@ tests_written: yes   # or no — whether this implementation wrote or changed an
 | src/path/to/file.js | code | 84 | P2 |
 | src/path/to/file.test.js | test | 40 | P2 |
 
-*(`Kind` is `code` or `test`. The orchestrator decides whether `test-verifier-agent` runs from the `test` rows, so a test file is never listed as `code`.)*
+*(`Kind` is `code` or `test`. The orchestrator decides whether `test-verifier-agent` runs from the `test` rows, or from the `code` rows when the project has a test suite, so a test file is never listed as `code`.)*
 
 ## Test Execution
 
@@ -335,7 +348,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Implementation ready — how do you want to proceed?"`
 - `header`: `"Implementer Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve implementation** (Recommended when `status: complete`) — continue to Code Reviewer.
   - **Request changes** (Recommended when `status: blocked`) — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here.
@@ -377,9 +390,9 @@ In **Full Mode**, update all three ledger files under `.kairos/<feature_folder>/
 - Constraint re-opened by implementation difficulty → mark `🔴 open` with explanation
 - Add any new technical constraints surfaced during coding
 
-Never rewrite an existing row's `Category` cell — it is set once by whoever created the row and is what downstream conditional checks key on. Only `Status`, `Updated by`, and `Note` change here. Any new row you add carries a `Category` from [`constraint-taxonomy`](../skills/constraint-taxonomy/SKILL.md)'s closed vocabulary; apply its Writer Rule first if the table is still in the legacy 6-column form.
+Never rewrite an existing row's `Category` cell — it is set once by whoever created the row and is what downstream conditional checks key on. Only `Status`, `Updated by`, and `Note` change here, and the `Note` is one line ending in a `file:line` or a test name (`artifact-template` §5). Any new row you add carries a `Category` from [`constraint-taxonomy`](../skills/constraint-taxonomy/SKILL.md)'s closed vocabulary; apply its Writer Rule first if the table is still in the legacy 6-column form.
 
-**`decisions.md`** — Add implementation decisions (patterns chosen, dependencies added, deviations from architecture spec with justification). The table has six columns, `ID | Decision | Phase | Rationale | Constraint impact | Supersedes`; if it still has five (written before v8.4.0), add the `Supersedes` column first, with `—` in every existing row. Leave `Supersedes` as `—` on every row you add: only the orchestrator fills it, when a human accepts a decision conflict at the gate. A change of course is a new row, never an edit of an old one.
+**`decisions.md`** — Add implementation decisions (patterns chosen, dependencies added, deviations from architecture spec with justification). The table has six columns, `ID | Decision | Phase | Rationale | Constraint impact | Supersedes`. Leave `Supersedes` as `—` on every row you add: only the orchestrator fills it, when a human accepts a decision conflict at the gate. A change of course is a new row, never an edit of an old one.
 
 **`open-questions.md`** — Answer any questions you can from implementation findings. Add new questions raised during coding. Word each so a person holding only that line can answer it ([`artifact-template`](../skills/artifact-template/SKILL.md) §6): name the file, test or flow, say what is undecided and what each answer changes, and keep local ids (`T5`, `AC-n`, `C`, `Q`) in parentheses as a trace, never as the sentence.
 
@@ -408,6 +421,8 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 - `verify` / `run` — verify implementation in the running app after coding
 
 ## Important Notes
+**Shell hygiene.** Create and edit files with the Write and Edit tools, never with `cat >` or a heredoc in the shell: a `cat > file` with no input, or a heredoc whose terminator does not line up, waits for input that never comes. A command that may run past three minutes (a test suite, a build) starts with `run_in_background: true` and its output redirected to a file, and you read it with `sleep 60; tail -n 5 <file>` polls until it has exited: the host moves any foreground command to the background after 180 s, and a `timeout` above 180000 ms does not prevent that. Never wait with `Monitor` (not among your tools) and never report with the run still going. Never run a test runner in watch mode, and never start a dev server or any other long-lived process in the foreground: anything that must stay up is not the implementer's job. A finite run the host moved to the background is polled the same way; a watch mode, a server or a run with no new output over two polls is hung, not working: do not wait for it, redo the step with the right tool, and name the command in your report. You cannot stop it, it stays alive after you report, and the host then tells the orchestrator you are waiting on background work of your own.
+
 - You have FRESH context
 - Receive architecture spec + project profile
 - Code first, then the tests the Test Decision names — never a test framework the project does not already use

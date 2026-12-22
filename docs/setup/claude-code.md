@@ -163,7 +163,7 @@ Approve · Request changes · Skip next · Stop pipeline
 
 **You must choose before the orchestrator proceeds.** This is the HITL checkpoint: it keeps downstream agents from working on bad input. Reply `open` to see the full artifact in your editor, and the same gate comes back.
 
-Three gates continue on their own when nothing needs a decision: the bug triage, the requirements and the last wave of Phase 3. They print what they accepted for you, and `every gate` in free text brings the question back. Gates that write outside `.kairos/` (the documentation draft, the QA plan) always ask.
+Three gates continue on their own when nothing needs a decision: the bug triage, the requirements and the last wave of Phase 3. They print what they accepted for you, and `every gate` in free text brings the question back. Gates that write outside `.kairos/` (the documentation draft, the QA plan) always ask. With `autonomy` on (the default since v10) a few more gates can continue and low-risk rows are decided for you, see [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
 Each artifact is saved as soon as the agent finishes, before the gate: `.kairos/<feature_folder>/01-requirements.md` for this one.
 
@@ -203,11 +203,54 @@ Or just `/kairos:view` with no argument — since `.kairos/` accumulates one fol
 
 It reads that file's frontmatter and body, then publishes an Artifact with a status header, stat tiles for whatever tally fields are present (`risk_counts`, `issues_summary`, `findings_summary`), and any Risks/Issues/Findings table rendered as a real HTML table with a Disposition badge per row — condensed, not a copy-paste of the Markdown. One file per invocation; run it again for another phase.
 
-You can also point it at `_tracking.md`, the orchestrator's own tracking file for the run, by naming it explicitly, e.g. `/kairos:view _tracking.md`; it won't show up in the no-argument file list since that only lists numbered phase files. `_tracking.md` carries no frontmatter, so the rendered page skips the status badge and stat tiles and shows its status, issue alignment and log. A folder from before v8.5.0 has `_recap.md` instead, and `/kairos:view _recap.md` still works for it.
+You can also point it at `_tracking.md`, the orchestrator's own tracking file for the run, by naming it explicitly, e.g. `/kairos:view _tracking.md`; it won't show up in the no-argument file list since that only lists numbered phase files. `_tracking.md` carries no frontmatter, so the rendered page skips the status badge and stat tiles and shows its status, issue alignment and log.
 
 ::: warning Run it from the primary session, not a subagent
-`/kairos:view` publishes an Artifact, which needs the `Artifact` and `Skill` tools. Run it from the session's primary agent. If you `@`-mention `kairos:orchestrator-agent` (or any other core agent) mid-conversation, Claude Code dispatches it as a subagent restricted to that agent's own `tools:` frontmatter — none of the 17 core pipeline agents grant `Artifact` or `Skill`, so the command fails to publish. Same root cause as the `AskUserQuestion` loss described in Step 3 above; exit and relaunch from the primary session if you hit it.
+`/kairos:view` publishes an Artifact, which needs the `Artifact` and `Skill` tools. `orchestrator-agent` grants both, so the command works in a session started with `claude --agent kairos:orchestrator-agent`, and in a plain session. The other 16 core agents grant neither: if you `@`-mention one mid-conversation, Claude Code dispatches it as a subagent restricted to its own `tools:` frontmatter and the command fails to publish. Same root cause as the `AskUserQuestion` loss described in Step 3 above; exit and relaunch from the primary session if you hit it. The command also needs a Claude Code version that ships the Artifact tool, and Artifacts turned on in settings.
 :::
+
+## Secrets guard (plugin hook)
+
+A plugin install registers one hook, `hooks/hooks.json`, that runs `scripts/secrets-guard.mjs` before every Read, Grep, Bash and PowerShell call. It refuses a call that would read a credential file or print an environment value, so the value does not reach the model provider. It exists because a session once read a `.env` file into the conversation, and once a value is there the only fix is rotating it.
+
+**What it blocks.** `.env` and its variants, `appsettings.<Env>.json`, `Web.config`, `launchSettings.json`, `*.runsettings`, `*.pubxml`, `.npmrc`, `secrets.*` data files, `.netrc`, `.git-credentials`, `.pgpass`, `.envrc`, `local.settings.json`, `*.pem`, `*.pfx`, `id_rsa`, `.aws/credentials`, `settings.json`, `/proc/<pid>/environ`, `dotnet user-secrets list`, environment dumps, and reads of a variable whose name looks sensitive. The list is generated from the script and printed in [`skills/secrets-access/SKILL.md`](/skills/secrets-access/SKILL); that file is the one to read for the exact names.
+
+**What passes.**
+
+- `.example`, `.sample` and `.template` variants, the base `appsettings.json`, and `settings.json` under `.claude/` and `.vscode/`.
+- Glob, which returns names only.
+- Existence checks that print only present or absent, in the closed list of forms the skill gives (`test -f P`, `Test-Path P`, `[ -n "${NAME:+x}" ]`).
+- Grep with `output_mode: files_with_matches` or `count`, and a content Grep that carries the generated exclusion glob, a `glob` whose last path segment selects no blocked name (`*.md`, `src/**/*.ts`), or a `type` from `ts`, `js`, `md`, `cs`, `py`. Any other `type`, `all` included, is blocked, and an anchored exclusion such as `!/.env` excludes nothing. The pieces of a `glob` are read from the last to the first and the last piece that matches a name decides, as in ripgrep: `*.json` followed by the exclusion glob passes, the exclusion glob followed by `*` is blocked.
+
+A block shows the model a message that starts `KAIROS secrets guard blocked this Read call:` (the tool name changes), names the rule and the matched base name or variable name, and never repeats the command text.
+
+**It is a heuristic, and it fails open.** If `node` is missing, the script crashes before a rule matched, or the call takes longer than the 10-second timeout, the call goes through. That is a choice: blocking on every failure would stop every Read in every session when `node` is missing. The written rule in the skill, which every agent body links to, is the main control. The hook is extra protection on the call the model writes, and it does not hold against someone trying to get past it.
+
+**What it cannot catch.**
+
+- A name built in pieces, or a variable that holds the name.
+- `cp` to a neutral name, then a read of the copy.
+- `cd ~/.aws && cat credentials`: `credentials` is blocked only together with its `.aws` folder in the same piece of the command.
+- `git diff`, `git log -p` or `git show <rev>` on a tracked credential file when no blocked name is in the command. Use the diff exclusion pathspec the skill prints.
+- A recursive content search in Bash or PowerShell (`grep -r`, `rg`, `Select-String -Recurse`) over a directory.
+- MCP file tools: the hook watches Read, Grep, Bash and PowerShell only.
+- A hardcoded secret inside a normal source file that a reviewer reads.
+- The narrowing of the Grep rule: names-only modes and a narrowing glob (judged on its last path segment) or a safe `type` pass, because the names-only searches that review needs could not run otherwise.
+- A symlink read through Bash or PowerShell: the symlink and Windows alias resolution (8.3 short names, `::$DATA`, trailing dot) covers Read and the Grep path only.
+- Shell expansion and indirection that hides the name or the value, such as `ls | xargs cat`, a name held in a variable or `eval`.
+- A runner, keyword or assignment in front of the verb (`timeout 5 env`, `time env`, `FOO=1 env`, `if true; then env; fi`) and an ANSI-C spelling of a verb or a name (`$'e'nv`, `cat $'.env'`).
+- A wildcard that can only match an uncommon credential name (`.env.q*` for `.env.qa`, `cat .e*.qa`): wildcards are tested against a fixed list of common names, and a Grep glob also against its literal last segment.
+- A PowerShell command written with typographic (curly) quotes, and an encoded one (`-EncodedCommand`). The reading of `cmd`'s caret and of `cmd /cset` comes from its documentation and was not run.
+
+Eight false positives are known: a `git commit -m` whose message contains `process.env`, `os.environ`, `getenv(` or `GetEnvironmentVariable`; a commit message written as a heredoc that names a blocked file; a `gh issue comment` or `glab issue note` body that names a blocked file in quotes; and a glob that can match a blocked name (`cat *.json`, `git add *`) in any command except a listing or `echo` with no parenthesis grouping and no substitution; a variable with a sensitive-looking name used as the argument of a reader, a listing, a search, `cd`, `basename` or a commit message (`cat "$SECRET_DIR/x"`); `set` with an operand under `cmd` (`cmd /c set /a 1+2`); a case label that is exactly `env`, `printenv` or `set` alone on its line; and a command string that costs more than 600,000 characters to scan across its nested shells and readings.
+
+**The plugin must be enabled.** The plugin ships with `defaultEnabled: false`, so run `claude plugin enable kairos`. Once enabled, the hook applies to every Claude Code session in that project, KAIROS or not.
+
+**Hook facts are documented, not confirmed live.** Discovery of `hooks/hooks.json`, the matcher, the deny signal, the hook running inside subagents and `node` resolving under each shell all come from the Claude Code documentation, not from a run. The maintainer's live checks (the exact transcript wording of a block, a subagent read, Git Bash, PowerShell without Git Bash and POSIX, the PowerShell tool's real input fields) are still pending. The script scans every string value of a PowerShell call until the real field names are recorded.
+
+**A manual copy gets no hook.** Copying `agents/` and `skills/` into `.claude/` gives the agents the written rule and nothing else. The hook file is discovered only from a plugin, and its command uses `${CLAUDE_PLUGIN_ROOT}`; this page does not document a way to register it from a project, and none has been tested. If you copy by hand, treat the rule as the only control.
+
+**If a value was exposed, rotate it.** Nothing here removes a secret from the provider or from your history. Rotate the credential, and remove it from tracked files (and from git history if it was committed).
 
 ## Optional — Issue tracker integration
 
@@ -244,7 +287,7 @@ Requires the respective CLI authenticated: `jira init`, `glab auth login`, or a 
 | Problem | Fix |
 |---------|-----|
 | Agent not found | Check `.claude/agents/` exists and contains `.md` files with valid YAML frontmatter |
-| Wrong model used | Check the model lines the Start Gate printed and the file each came from (`.kairos-cfg/config`, an older `models` file or `~/.kairos-cfg/config`; they outrank frontmatter for agents the orchestrator dispatches), then the agent's `model:` frontmatter. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `settings.json` overrides both |
+| Wrong model used | Check the model lines the Start Gate printed and the file each came from (`.kairos-cfg/config` or `~/.kairos-cfg/config`; they outrank frontmatter for agents the orchestrator dispatches), then the agent's `model:` frontmatter. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `settings.json` overrides both. The orchestrator itself is the session's main agent: a `--model` flag on the command that started the session (also one added by a launcher, wrapper script or IDE integration) outranks its frontmatter `opus`, so it answers on whatever the flag names. Check with `/status`, or the orchestrator-session table of `_usage.md`, and start with `claude --agent kairos:orchestrator-agent` without `--model`, or pass `--model opus` |
 | Orchestrator not calling an agent you expected | It derives agents from facts, not from descriptions. Read the Start Gate's `✅`/`⏭️` lines for the rule that decided it, then use **Change the pipeline** (or `add <agent>` in free text) to force it. A saved `## KAIROS Pipeline` section in the issue wins over the derivation |
 | `.kairos/` not created | The orchestrator creates `.kairos/<feature_folder>/` at the start of a run with its `Write` and `Bash` tools. If nothing appears, the session probably did not start with the orchestrator as primary agent (see Step 3), or the run stopped at the Start Gate |
 | Gates keep degrading to a text menu / `AskUserQuestion` unavailable | The orchestrator is running as a subagent, not as the session's primary agent — it was invoked by name (`@orchestrator-agent` / `@kairos:orchestrator-agent`) inside an existing chat instead of at startup. Exit and relaunch with `claude --agent kairos:orchestrator-agent` (plugin) or `claude --agent orchestrator-agent` (manual copy) — see Step 3 |
@@ -303,7 +346,7 @@ then a three-option prompt: **Confirm Layered Mode**, **Single agent**, **Cancel
 3a  Lead (opus)    reads the design, writes the four contracts and the plan   → plan gate (you approve)
 3b  RED            tests agent      writes the failing tests, alone
     GREEN          backend / frontend / database agents, in parallel, only the layers in scope
-    VERIFY         lead             checks every layer against the contracts and runs the whole suite
+    VERIFY         lead             checks every layer against the contracts and runs the related tests
     FIX            only the layers VERIFY named, then VERIFY again
     REFACTOR       the implementation layers, in parallel, tests stay green
     CLOSE          lead             re-runs the suite, updates the ledger, writes 03-implementation.md
@@ -313,7 +356,7 @@ A review-loop or post-gate fix pass skips RED and REFACTOR: the lead scopes the 
 
 Four rules keep the parallel part safe:
 
-- **One runner of the suite.** The GREEN and REFACTOR layers write code to the contract and run static checks on their own files at most. Only the lead's VERIFY and CLOSE stages run tests, a build or a migration, so three agents in one worktree never trample each other's output; the whole suite runs once, at the close of the last planned wave, and every other run is the related tests. RED runs alone, so the tests agent may run its own new tests to confirm they fail.
+- **One runner of the suite.** The GREEN and REFACTOR layers write code to the contract and run static checks on their own files at most. Only the lead's VERIFY and CLOSE stages run tests, a build or a migration, so three agents in one worktree never trample each other's output; every run is the related tests (the widest, at the close of the last planned wave, covers the whole change), and the whole suite runs only when shared configuration, a helper, a fixture or a migration changed. RED runs alone, so the tests agent may run its own new tests to confirm they fail.
 - **One writer of shared state.** Only the lead writes the ledger and the contracts. Each layer agent writes its own report, `03-layer-<layer>.md`, and the lead writes `03-verify.md`; the Orchestrator keeps `run.md`.
 - **Handoff on disk.** Contracts, fix tasks and cross-domain requests travel as files in the feature folder, not pasted into prompts. A layer that needs a change in another layer's files says so in its report, and the lead routes it.
 - **At most two repeats per contract field.** A layer that misses the same field twice stops the run for your decision instead of being asked a third time.
@@ -326,7 +369,7 @@ Contract mismatches found while the lead writes the contracts appear as rows in 
 | --- | --- |
 | **Claude Code plugin** | Yes. The Orchestrator coordinates the stages above. |
 | OpenCode, Kimi Code, Cursor, VS Code, JetBrains, Codex | Not offered. The `team/` agents are not mirrored there, and the Orchestrator offers the mode only on Claude Code. Use the single implementer. |
-| **kairos-cli** (the v10 runner, a separate project) | Not part of this repository, and Layered Mode there is a separate decision. A runner schedules waves natively, so it needs no Agent Teams: the same stages (contracts first, RED before GREEN, parallel GREEN per layer, one verify) are what its dispatcher would run. |
+| **kairos-cli** (the runner, a separate project with its own version line) | Not part of this repository, and Layered Mode there is a separate decision. A runner schedules waves natively, so it needs no Agent Teams: the same stages (contracts first, RED before GREEN, parallel GREEN per layer, one verify) are what its dispatcher would run. |
 
 ---
 
@@ -355,10 +398,10 @@ You ──► Orchestrator
          ├─[one gate]─► review wave, in parallel
          │           ├── code-reviewer-agent      → 04-review.md
          │           ├── security-reviewer-agent  → 04b-security-review.md (when derived)
-         │           └── test-verifier-agent      → 05-test-verification.md (when tests were written)
+         │           └── test-verifier-agent      → 05-test-verification.md (when tests were written, or code in a project with a test suite)
          │           then one fix pass and a recheck, until nothing blocks
          ├─[gate]─► qa-plan-agent (optional)          → 05b-qa-plan.md
-         ├─[gate]─► release-planner-agent             → 06-deployment-plan.md
+         ├─[gate]─► release-planner-agent (optional)  → 06-deployment-plan.md
          └─[gate]─► documentation-agent (optional)    → 06b-documentation.md
 ```
 
@@ -372,7 +415,7 @@ KAIROS's shipped frontmatter splits agents into two tiers: `opus` for the 7 reas
 
 Claude Code picks a subagent's model in this order: the `model` parameter of the call that starts it, then the agent's frontmatter `model:`, then the `CLAUDE_CODE_SUBAGENT_MODEL` environment variable, then the main conversation's model (older Claude Code versions ranked the environment variable first). There are four ways to change the result:
 
-1. **`model.` lines in `.kairos-cfg/config` (recommended)** — a plain-text file, one `model.<agent>: <alias>` line per agent, written by `/kairos:setup` (Default, Economy or Custom strategy) or by hand. Put it in the project's `.kairos-cfg/` to share it with the team (it is committed) or in `~/.kairos-cfg/` to keep it to yourself; the project beats your home folder, and the older `models` files (`.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`) are still read (see [Customizing KAIROS](/customizing) for the full order). Before each dispatch the orchestrator reads the files and passes the alias as the call's `model` parameter, which outranks the agent's frontmatter. Nothing else changes: no forked agent files, no edits to re-apply after a plugin update, and deleting the file restores the shipped tiers. The Start Gate shows the lines in effect and where each came from. Never put an API key or token in these files: `.kairos-cfg/` is committed, and keys stay in your keychain.
+1. **`model.` lines in `.kairos-cfg/config` (recommended)** — a plain-text file, one `model.<agent>: <alias>` line per agent, written by `/kairos:setup` (Default, Economy or Custom strategy) or by hand. Put it in the project's `.kairos-cfg/` to share it with the team (it is committed) or in `~/.kairos-cfg/` to keep it to yourself; the project beats your home folder (see [Customizing KAIROS](/customizing) for the full order). Before each dispatch the orchestrator reads the files and passes the alias as the call's `model` parameter, which outranks the agent's frontmatter. Nothing else changes: no forked agent files, no edits to re-apply after a plugin update, and deleting the file restores the shipped tiers. The Start Gate shows the lines in effect and where each came from. Never put an API key or token in these files: `.kairos-cfg/` is committed, and keys stay in your keychain.
    ```
    # .kairos-cfg/config
    model.architect-agent: opus

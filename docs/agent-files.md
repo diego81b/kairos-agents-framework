@@ -61,9 +61,11 @@ No exceptions. A pull request that modifies an agent without a matching changelo
 >
 > The shared [Agent Contract](skills/agent-contract/SKILL.md) (the missing-input error format every phase agent uses), [Artifact Template](skills/artifact-template/SKILL.md) (the `## Summary` head block and the table columns the Risk Disposition Loop parses) and [Issue Tracker Comment](skills/issue-tracker-comment/SKILL.md) (the optional post-to-tracker step) are read by most agents.
 >
-> The shared [Test Scope](skills/test-scope/SKILL.md) skill — how much of the test suite to run at each stop, which stage owns the full run, and the `test-changed` setting — is read by both Implementers, Test Verifier and the Layered Mode lead. The shared [Issue Text](skills/issue-text/SKILL.md) skill — the layout of `_issues.md`, the text PM and Architect write when a run stops after analysis — is read by those two agents.
+> The shared [Test Scope](skills/test-scope/SKILL.md) skill — how much of the test suite to run at each stop, when the whole suite runs at all (only on a trigger), and the `test-changed` setting — is read by both Implementers, Test Verifier and the Layered Mode lead. The shared [Issue Text](skills/issue-text/SKILL.md) skill — the layout of `_issues.md`, the text PM and Architect write when a run stops after analysis — is read by those two agents.
 >
-> Five `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`) hold the parts of the orchestrator that fire in some runs only, each left in the agent as a stub that says when to read the skill. Only the orchestrator reads them.
+> Eleven `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`, `-repro-patch`, `-qa-delivery`) hold the parts of the orchestrator that fire in some runs only, each left in the agent as a stub that says when to read the skill. Only the orchestrator reads them.
+
+> The shared [Secrets Access](skills/secrets-access/SKILL.md) skill — never read, print or search a credential file or an environment value, which names are blocked, what the Claude Code plugin hook enforces and what it cannot catch — is linked from every agent below with one line in each body.
 
 ---
 
@@ -165,7 +167,7 @@ Manual and exploratory verification planning — what the automated suite cannot
 
 ## Release Planner
 
-Deployment planning — rollback procedures, monitoring, canary strategy.
+Optional, never derived. Deployment planning — the unit of release, rollback procedures, monitoring.
 
 <<< @/agents/release-planner-agent.md{md}
 
@@ -173,7 +175,7 @@ Deployment planning — rollback procedures, monitoring, canary strategy.
 
 ## Documentation Agent
 
-Optional Phase 6b, runs after Release Planner. Feature-facing documentation (README, API reference, CHANGELOG) in the target project — the second agent, after the Phase 3 implementer, permitted to write outside `.kairos/`, scoped strictly to documentation files. Also drafts the end-of-run project summary inside `.kairos/` (`step: summary`), and writes that summary and the QA plan file verbatim, only after the Orchestrator's own gate.
+Optional Phase 6b, runs after the review wave, and after Release Planner when it ran. Feature-facing documentation (README, API reference, CHANGELOG) in the target project — the second agent, after the Phase 3 implementer, permitted to write outside `.kairos/`, scoped strictly to documentation files. Also drafts the end-of-run project summary inside `.kairos/` (`step: summary`), and writes that summary and the QA plan file verbatim, only after the Orchestrator's own gate.
 
 <<< @/agents/documentation-agent.md{md}
 

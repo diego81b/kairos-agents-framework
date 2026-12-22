@@ -7,7 +7,7 @@
 
 KAIROS is a framework that wires specialized AI agents into a single, human-controlled pipeline. You describe what you want to build; KAIROS breaks it into phases — requirements, design, code, review, tests, deployment — and each phase ends in a written artifact you approve before the next one starts. The point is not to reach code faster; it is that nothing reaches code unreviewed.
 
-The human never loses control: every phase ends at a checkpoint where you approve, redirect, or skip before anything moves forward. Three of them (after the bug triage, the requirements and the finished implementation) continue on their own when the Orchestrator's checks find nothing for you to decide, and `every gate` asks at all of them (see [Gates that continue on their own](/workflow#gates-that-continue-on-their-own)).
+The human never loses control: every phase ends at a checkpoint where you approve, redirect, or skip before anything moves forward. Three of them (after the bug triage, the requirements and the finished implementation) continue on their own when the Orchestrator's checks find nothing for you to decide, and `every gate` asks at all of them (see [Gates that continue on their own](/workflow#gates-that-continue-on-their-own)). Since v10 the `autonomy` setting lets a few more gates continue and decides low-risk rows for you, always traced and revertable: [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
 ---
 
@@ -69,7 +69,7 @@ For complex multi-layer features, the Orchestrator offers **Layered Mode** when 
 
 | Agent | Role |
 | --- | --- |
-| **Implementer Lead** | Creates binding contracts, verifies every layer against them and runs the tests (the whole suite on the first pass) |
+| **Implementer Lead** | Creates binding contracts, verifies every layer against them and runs the tests (the related tests, never the whole suite unless shared configuration changed) |
 | **Teammate Tests** | Writes the minimum tests the contract needs (RED phase first) |
 | **Teammate Backend** | Implements APIs per contract |
 | **Teammate Frontend** | Implements UI per contract |
@@ -111,10 +111,10 @@ Not every task needs the full pipeline, and you don't pick agents from a menu. T
 |---|---|
 | **At the start** | `pm-agent`, `architect-agent`, whether code is written at all, `code-reviewer-agent` |
 | **Right before the plan** | which implementer: `implementer-tdd-agent`, the code-first `implementer-coder-agent`, or Layered Mode (offered, with a note that its cost is not measured) |
-| **At the implementation gate** | `test-verifier-agent` (the diff has a test file), `security-reviewer-agent` |
-| **At the review gate** | `qa-plan-agent`, `release-planner-agent`, `documentation-agent` |
+| **At the implementation gate** | `test-verifier-agent` (the diff has a test file, or code in a project with a test suite), `security-reviewer-agent` |
+| **At the review gate** | `qa-plan-agent`, `documentation-agent` (`release-planner-agent` is never derived: you add it) |
 
-Before the first agent runs, the **Start Gate** shows the derived pipeline, the rule behind each agent, the effort and the auto-fix budget, and asks one question: start, change the pipeline, request changes, or stop. Every later decision is printed at the gate before it, with the rule that fired. A free-text reply at any of those gates is a correction (`skip release-planner`, `add security-reviewer`, `effort medium`): it holds for the rest of the run and is logged in `_tracking.md`. In IDEs without the interactive prompt (Cursor, JetBrains/Copilot, Codex CLI, OpenCode) the same gate is printed as a typed menu.
+Before the first agent runs, the **Start Gate** shows the derived pipeline, the rule behind each agent, the effort and the auto-fix budget, and asks one question: start, change the pipeline, request changes, or stop. Every later decision is printed at the gate before it, with the rule that fired. A free-text reply at any of those gates is a correction (`add release-planner`, `add security-reviewer`, `effort medium`): it holds for the rest of the run and is logged in `_tracking.md`. In IDEs without the interactive prompt (Cursor, JetBrains/Copilot, Codex CLI, OpenCode) the same gate is printed as a typed menu.
 
 If the issue already contains a `## KAIROS Pipeline` section, the Orchestrator reads it first and starts without asking: you already decided, so it only prints what is about to run. An override block (`Size:`, `Effort:`, `Epic:`, `Analysis:`, `Areas:`, `Auto-fix:`, `Skip:`, `Add:`) is applied on top of the derivation, and an older checklist still wins over it. The one question a run still asks before any code is read is which **areas** it covers (analysis, development, review, delivery; the default is all, one click), because what a run is for is your intent, not a fact in the code.
 
@@ -178,15 +178,24 @@ skills/                          ← Shared checklists/formats reused across age
 ├── issue-text/SKILL.md
 ├── issue-tracker-comment/SKILL.md
 ├── migration-safety/SKILL.md
+├── orchestrator-autonomy/SKILL.md
 ├── orchestrator-closeout/SKILL.md
 ├── orchestrator-layered/SKILL.md
+├── orchestrator-profiles/SKILL.md
+├── orchestrator-qa-delivery/SKILL.md
+├── orchestrator-readiness/SKILL.md
+├── orchestrator-repro-patch/SKILL.md
 ├── orchestrator-resume/SKILL.md
+├── orchestrator-review/SKILL.md
 ├── orchestrator-run-choices/SKILL.md
 ├── orchestrator-writeback/SKILL.md
+├── secrets-access/SKILL.md
 ├── test-scope/SKILL.md
 └── threat-model/SKILL.md
 
-commands/                        ← Claude Code slash commands (/kairos:setup, /kairos:view, /kairos:usage)
+commands/                        ← Claude Code slash commands (/kairos:setup, /kairos:view, /kairos:usage, /kairos:dashboard)
+hooks/hooks.json                 ← Claude Code plugin hook: the secrets read block (see Setup > Claude Code)
+scripts/                         ← usage.mjs (/kairos:usage), dashboard.mjs (/kairos:dashboard) and secrets-guard.mjs (the hook script)
 ```
 
 Each agent file is self-contained — YAML frontmatter for tool and model configuration, markdown body for the agent prompt. How you get these three directories into your tool depends on the tool: Claude Code installs all three together via `claude plugin install` (recommended) or a manual copy; other tools copy `agents/` (and `skills/`/`commands/` where supported) into their own subagent directory. See [Setup](./setup/) for the exact steps per tool.

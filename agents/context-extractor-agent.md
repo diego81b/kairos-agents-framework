@@ -14,6 +14,8 @@ You do NOT write code. You do NOT modify any file other than your own output. Yo
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+
 ## Your Input
 You receive:
 - Issue draft (objective, acceptance criteria, size estimate)
@@ -155,7 +157,7 @@ This agent always runs standalone (the orchestrator has no authority to invoke i
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Context scan ready — how do you want to proceed?"`
 - `header`: `"Context Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended by default — this agent has no pass/fail status) — save `00-context.md` and mark the issue as ready.
   - **Request changes** — specify what to adjust; re-run this agent with that feedback.
   - **Stop** — halt here; do not save.

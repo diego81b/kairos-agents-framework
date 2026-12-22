@@ -82,6 +82,8 @@ Cited by every "update the Status of every existing row" block:
 
 > Never rewrite an existing row's `Category` cell — it is set once by whoever created the row and is what downstream conditional checks key on. Only `Status`, `Updated by`, and `Note` change here.
 
+The `Note` is one line ending in a `file:line` or a test name, as [`artifact-template`](../artifact-template/SKILL.md) §5 says; shorten an earlier longer one when the row closes.
+
 ## 7. Adding a New Conditional Check
 
 The pattern generalizes; `ACCESSIBILITY` in `code-reviewer-agent`, `PRIVACY`/`COMPLIANCE` in `security-reviewer-agent`, and `VERIFICATION` in `qa-plan-agent`'s Cross-Environment Verification section are the current tenants, and `I18N` or a specific `COMPLIANCE` regime would be the next with no new machinery. A new conditional check needs four things, and nothing else:

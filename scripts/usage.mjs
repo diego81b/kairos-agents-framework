@@ -12,9 +12,12 @@
 //                                          prompt carries the name the folder had when the agent was called.
 //   node usage.mjs --session <id>          one session
 //   node usage.mjs --feature <folder> --write <file>
-//                                          write the report to <file> (rewritten whole each time)
+//                                          write the report to <file> (rewritten whole each time); the path must
+//                                          sit under the project's .kairos/, anything else is refused
 //   node usage.mjs --since <iso-date-time> only agent calls that started at or after it (one run of an issue)
-//   node usage.mjs --json                  machine-readable output
+//   node usage.mjs --json                  machine-readable output (one row per agent call, never grouped)
+//
+// Layered Mode agents (implementer-lead-agent and the teammate-* ones) are one grouped row in the table.
 //
 // Layout read: ~/.claude/projects/<project>/<sessionId>.jsonl            (the primary session)
 //              ~/.claude/projects/<project>/<sessionId>/subagents/agent-<id>.jsonl + .meta.json
@@ -44,19 +47,28 @@ const since = sinceRaw ? Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(sinceRaw) ? since
 const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
 const projectsDir = path.join(configDir, 'projects')
 // Claude Code names a project directory after its path with every non-alphanumeric character as '-'.
-const wanted = process.cwd().replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
+const projectKey = (dir) => dir.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
 
 const safeReaddir = (dir) => {
   try { return fs.readdirSync(dir, { withFileTypes: true }) } catch { return [] }
 }
 
+// The orchestrator can be started from the project root or from a folder below it (a feature folder, a
+// sub-package), and the transcripts live under the folder the session was started in. So look at the working
+// directory and every ancestor. With --feature the agent calls are filtered by the folder name anyway, so every
+// match is read; without it, only the nearest one is, so "latest session" stays the latest of this project.
 // Windows drive letters differ in case between sessions ('C--varie-kairos' and 'c--varie-kairos').
-const projectDirs = safeReaddir(projectsDir)
-  .filter((e) => e.isDirectory() && e.name.toLowerCase() === wanted)
-  .map((e) => path.join(projectsDir, e.name))
+const known = safeReaddir(projectsDir).filter((e) => e.isDirectory())
+let projectDirs = []
+for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+  const key = projectKey(dir)
+  const hit = known.filter((e) => e.name.toLowerCase() === key).map((e) => path.join(projectsDir, e.name))
+  projectDirs = projectDirs.concat(hit)
+  if ((hit.length > 0 && !feature) || path.dirname(dir) === dir) break
+}
 
 if (projectDirs.length === 0) {
-  console.log(`No Claude Code transcripts found for ${process.cwd()} under ${projectsDir}.`)
+  console.log(`No Claude Code transcripts found for ${process.cwd()} or a folder above it under ${projectsDir}.`)
   process.exit(0)
 }
 
@@ -136,16 +148,12 @@ function readTranscript(file) {
 }
 
 // What the model should have been: the model settings first, in the order the orchestrator reads them
-// (project .kairos-cfg/config, project .kairos-cfg/models, .kairos/.models, ~/.kairos-cfg/config, then
-// ~/.kairos-cfg/models), then the agent's own `model:` frontmatter. The first source naming an agent wins;
-// an alias outside the four is ignored. `config` holds `model.<agent>: <alias>`; a `models` file holds
-// `<agent>: <alias>`.
+// (project .kairos-cfg/config, then ~/.kairos-cfg/config), then the agent's own `model:` frontmatter.
+// The first source naming an agent wins; an alias outside the four is ignored. `config` holds
+// `model.<agent>: <alias>`.
 const MODEL_FILES = [
   { file: path.join(process.cwd(), '.kairos-cfg', 'config'), source: '.kairos-cfg/config', keyed: true },
-  { file: path.join(process.cwd(), '.kairos-cfg', 'models'), source: '.kairos-cfg/models' },
-  { file: path.join(process.cwd(), '.kairos', '.models'), source: '.kairos/.models' },
-  { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config', keyed: true },
-  { file: path.join(os.homedir(), '.kairos-cfg', 'models'), source: '~/.kairos-cfg/models' }
+  { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config', keyed: true }
 ]
 const ALIASES = new Set(['opus', 'sonnet', 'haiku', 'fable'])
 function readModelsFiles() {
@@ -164,14 +172,16 @@ function readModelsFiles() {
   return map
 }
 const overrides = readModelsFiles()
+const AGENT_PREFIX = /^kairos(-v10)?:(team:)?/
 const agentsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'agents')
 function expectedAlias(agentType, frontmatterOnly = false) {
-  const name = agentType.replace(/^kairos:(team:)?/, '')
+  const team = /^kairos(-v10)?:team:/.test(agentType)
+  const name = agentType.replace(AGENT_PREFIX, '')
   // The orchestrator never reads the models files (they set the model of agents it dispatches), so its
   // expected model is its own frontmatter only.
   if (!frontmatterOnly && overrides.has(name)) return overrides.get(name)
   try {
-    const front = fs.readFileSync(path.join(agentsDir, `${name}.md`), 'utf8').split('---')[1] || ''
+    const front = fs.readFileSync(path.join(agentsDir, team ? 'team' : '', `${name}.md`), 'utf8').split('---')[1] || ''
     const m = /^model:\s*(\S+)/m.exec(front)
     if (m) return { alias: m[1].toLowerCase(), source: 'frontmatter' }
   } catch { /* agent file not next to the script */ }
@@ -196,7 +206,7 @@ for (const s of chosen) {
     let meta = {}
     try { meta = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8')) } catch { /* meta is optional */ }
     const agentType = meta.agentType || meta.agent_type || 'unknown'
-    if (!agentType.startsWith('kairos:')) continue
+    if (!/^kairos(-v10)?:/.test(agentType)) continue
     const t = readTranscript(file)
     if (!t || !t.turns) continue
     const fm = /feature[ _]folder:\s*`?([^\s`]+)/i.exec(t.firstUser)
@@ -231,10 +241,45 @@ function summarize(t, agentType, frontmatterOnly = false) {
 
 rows.sort((a, b) => (a.start || 0) - (b.start || 0))
 
+const isLayered = (r) => /^kairos(-v10)?:team:/.test(r.agent)
+function groupLayered(list) {
+  const members = list.filter(isLayered)
+  if (members.length === 0) return list
+  const counts = new Map()
+  for (const m of members) {
+    const name = m.agent.replace(AGENT_PREFIX, '')
+    counts.set(name, (counts.get(name) || 0) + 1)
+  }
+  const models = [...new Set(members.flatMap((m) => m.model.split(' + ')))]
+  const flags = [...new Set(members.filter((m) => m.verdict && m.verdict !== 'ok')
+    .map((m) => `${m.agent.replace(AGENT_PREFIX, '')} ${m.verdict}`))]
+  const sumOf = (k) => members.reduce((a, m) => a + m[k], 0)
+  const timed = members.filter((m) => m.seconds !== null)
+  const grouped = {
+    session: members[0].session,
+    agent: 'kairos:Layered Mode',
+    description: `${members.length} call${members.length === 1 ? '' : 's'}: ${[...counts].map(([k, c]) => `${k} x${c}`).join(', ')}`,
+    feature: members[0].feature,
+    model: models.join(' + '),
+    verdict: flags.length ? flags.join('; ') : members.some((m) => m.verdict === 'ok') ? 'ok' : '',
+    turns: sumOf('turns'),
+    peak: Math.max(...members.map((m) => m.peak)),
+    input: sumOf('input'), output: sumOf('output'), cacheWrite: sumOf('cacheWrite'), cacheRead: sumOf('cacheRead'),
+    start: Math.min(...members.map((m) => m.start ?? Infinity)),
+    seconds: timed.length ? timed.reduce((a, m) => a + m.seconds, 0) : null,
+  }
+  if (!Number.isFinite(grouped.start)) grouped.start = null
+  const rest = list.filter((r) => !isLayered(r))
+  rest.push(grouped)
+  return rest.sort((a, b) => (a.start || 0) - (b.start || 0))
+}
+const callCount = rows.length
+
 if (asJson) {
   console.log(JSON.stringify(rows.concat(primary), null, 2))
   process.exit(0)
 }
+const tableRows = groupLayered(rows)
 const n = (x) => x.toLocaleString('en-US')
 const dur = (s) => (s === null ? '-' : s >= 60 ? `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s` : `${s}s`)
 const out = []
@@ -252,15 +297,15 @@ const kt = (x) => `${Math.round(x / 1000)}K`
 out.push('| # | Agent | Model | Check | Turns | Peak ctx | Input | Output | Cache write | Cache read | Time |')
 out.push('|---|-------|-------|-------|-------|----------|-------|--------|-------------|------------|------|')
 const sum = { turns: 0, input: 0, output: 0, cacheWrite: 0, cacheRead: 0 }
-rows.forEach((r, i) => {
+tableRows.forEach((r, i) => {
   for (const k of Object.keys(sum)) sum[k] += r[k]
   const check = r.verdict === 'ok' ? 'ok' : r.verdict ? `⚠ ${r.verdict}` : '-'
-  const label = `${r.agent.replace(/^kairos:/, '')}${r.description ? ` (${r.description.replace(/\|/g, '/')})` : ''}`
+  const label = `${r.agent.replace(/^kairos(-v10)?:/, '')}${r.description ? ` (${r.description.replace(/\|/g, '/')})` : ''}`
   out.push(`| ${i + 1} | ${label} | ${r.model} | ${check} | ${r.turns} | ${kt(r.peak)} | ${n(r.input)} | ${n(r.output)} | ${n(r.cacheWrite)} | ${n(r.cacheRead)} | ${dur(r.seconds)} |`)
 })
 out.push(`| | **Total** | | | ${sum.turns} | | ${n(sum.input)} | ${n(sum.output)} | ${n(sum.cacheWrite)} | ${n(sum.cacheRead)} | |`)
 out.push('')
-out.push('One row per agent call. Tokens are counted once per response and kept apart because they are billed differently: cache reads are the cheapest, cache writes and output the dearest. Peak ctx is the largest prompt one request of that agent carried: every turn rereads its whole context, so tokens grow with turns times context, and a peak far above the others marks a call worth splitting or compacting.')
+out.push('One row per agent call, except Layered Mode: the lead and the layer agents are one row, with its members and call count in the Agent cell, tokens and time summed, Peak ctx the largest of its calls. Tokens are counted once per response and kept apart because they are billed differently: cache reads are the cheapest, cache writes and output the dearest. Peak ctx is the largest prompt one request of that agent carried: every turn rereads its whole context, so tokens grow with turns times context, and a peak far above the others marks a call worth splitting or compacting.')
 if (feature && primary.length) {
   out.push('')
   out.push('Orchestrator, primary session (a session total, not part of the table above or its total):')
@@ -275,7 +320,24 @@ if (feature && primary.length) {
   out.push('A transcript holds one session whatever was said in it: this row also covers any other feature run in the same session and any conversation after the run, so read it as an upper bound for this feature.')
 }
 
+// A relative --write names a path under the project's .kairos/, so resolve it from the nearest folder at or above
+// the working directory that holds a .kairos/ (the orchestrator may run from inside the feature folder).
+const projectRoot = (() => {
+  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.kairos'))) return dir
+    if (path.dirname(dir) === dir) return process.cwd()
+  }
+})()
+
 if (writeTo) {
+  const target = path.resolve(projectRoot, writeTo)
+  // The report belongs in .kairos/. A path that lands anywhere else (a bare `_usage.md`, a mistyped folder) is refused,
+  // so a wrong command never leaves a file in the project root.
+  const kairosDir = path.join(projectRoot, '.kairos') + path.sep
+  if (!target.startsWith(kairosDir)) {
+    console.log(`Refused to write ${target}: --write must name a path under ${kairosDir}`)
+    process.exit(1)
+  }
   const header = [
     `# Usage — ${feature || 'latest session'}`,
     '',
@@ -283,11 +345,11 @@ if (writeTo) {
     '',
   ]
   try {
-    fs.mkdirSync(path.dirname(writeTo), { recursive: true })
-    fs.writeFileSync(writeTo, header.concat(out).join('\n') + '\n', 'utf8')
-    console.log(`Usage written to ${writeTo} (${rows.length} agent call${rows.length === 1 ? '' : 's'}).`)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.writeFileSync(target, header.concat(out).join('\n') + '\n', 'utf8')
+    console.log(`Usage written to ${target} (${callCount} agent call${callCount === 1 ? '' : 's'}).`)
   } catch (err) {
-    console.log(`Could not write ${writeTo}: ${err.message}`)
+    console.log(`Could not write ${target}: ${err.message}`)
   }
 } else {
   console.log(out.join('\n'))

@@ -33,7 +33,7 @@ repo):
 | 4.5 | `security-reviewer-agent.md` *(optional)* | `04b-security-review.md` |
 | 5 | `test-verifier-agent.md` | `05-test-verification.md` |
 | 5b | `qa-plan-agent.md` *(optional)* | `05b-qa-plan.md` |
-| 6 | `release-planner-agent.md` | `06-deployment-plan.md` |
+| 6 | `release-planner-agent.md` *(optional, never derived: runs only when added)* | `06-deployment-plan.md` |
 | 6b | `documentation-agent.md` *(optional)* | `06b-documentation.md` |
 
 Pre-A, Pre-B, and Phase 6b are all orchestrator-callable but optional. Four further agents
@@ -85,12 +85,13 @@ any change to `docs/`, `agents/`, or `skills/` (agent files are embedded in the 
 - `skills/` — shared reference skills published with the plugin: `agent-contract`,
   `analysis-discipline`, `artifact-bookkeeping`, `artifact-template`, `code-simplification`,
   `coding-discipline`, `constraint-taxonomy`, `contract-checklist`, `issue-tracker-comment`,
-  `migration-safety`, `threat-model`.
+  `migration-safety`, `secrets-access`, `threat-model`.
 - `.claude-plugin/` — Claude Code plugin metadata (`plugin.json`, `marketplace.json`).
 - `commands/` — Claude Code plugin slash commands: `/kairos:setup` (guided model
   configuration) and `/kairos:view` (render one `.kairos/` phase artifact as a synthetic
   HTML page via the Artifact tool). Plugin root is the repo root, so these are
   auto-discovered.
+- `hooks/` — `hooks.json`, the Claude Code plugin hook that runs `scripts/secrets-guard.mjs` (the secrets read block). Claude Code only, no counterpart for other tools.
 - `.claude/CLAUDE.md`, `.github/copilot-instructions.md` — copies of the commit/versioning
   conventions; keep them consistent with this file when the conventions change.
 - `internal/` — internal reference docs (cost analysis, routing logic, PROOF methodology).

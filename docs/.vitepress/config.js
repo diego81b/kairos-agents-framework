@@ -39,6 +39,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Overview', link: '/overview' },
+      { text: "What's new", link: '/whats-new' },
       {
         text: 'Agents',
         items: [
@@ -70,6 +71,7 @@ export default defineConfig({
       {
         text: 'Getting Started',
         items: [
+          { text: "What's new in v10", link: '/whats-new' },
           { text: 'What is KAIROS?', link: '/overview' },
           { text: 'Use Cases', link: '/use-cases' }
         ]
@@ -166,6 +168,7 @@ export default defineConfig({
           { text: 'Artifact Template', link: '/skills/artifact-template/SKILL' },
           { text: 'Coding Discipline', link: '/skills/coding-discipline/SKILL' },
           { text: 'Test Scope', link: '/skills/test-scope/SKILL' },
+          { text: 'Secrets Access', link: '/skills/secrets-access/SKILL' },
           { text: 'Issue Text', link: '/skills/issue-text/SKILL' },
           { text: 'Issue Tracker Comment', link: '/skills/issue-tracker-comment/SKILL' },
           {
@@ -176,7 +179,13 @@ export default defineConfig({
               { text: 'Run Choices', link: '/skills/orchestrator-run-choices/SKILL' },
               { text: 'Write-back', link: '/skills/orchestrator-writeback/SKILL' },
               { text: 'Layered Mode', link: '/skills/orchestrator-layered/SKILL' },
-              { text: 'Close-out', link: '/skills/orchestrator-closeout/SKILL' }
+              { text: 'Close-out', link: '/skills/orchestrator-closeout/SKILL' },
+              { text: 'Autonomy', link: '/skills/orchestrator-autonomy/SKILL' },
+              { text: 'Readiness', link: '/skills/orchestrator-readiness/SKILL' },
+              { text: 'Review', link: '/skills/orchestrator-review/SKILL' },
+              { text: 'Profiles', link: '/skills/orchestrator-profiles/SKILL' },
+              { text: 'Repro Patch', link: '/skills/orchestrator-repro-patch/SKILL' },
+              { text: 'QA Delivery', link: '/skills/orchestrator-qa-delivery/SKILL' }
             ]
           }
         ]
@@ -187,7 +196,9 @@ export default defineConfig({
         items: [
           { text: '/kairos:setup', link: '/commands/setup' },
           { text: '/kairos:view', link: '/commands/view' },
-          { text: '/kairos:usage', link: '/commands/usage' }
+          { text: '/kairos:usage', link: '/commands/usage' },
+          { text: '/kairos:dashboard', link: '/commands/dashboard' },
+          { text: 'Dashboard guide', link: '/dashboard' }
         ]
       },
       {

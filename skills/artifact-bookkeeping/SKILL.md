@@ -29,11 +29,11 @@ Each phase's `status` (or equivalent verdict field) is a fixed threshold rule ov
 | `security-reviewer-agent` | `VULNERABILITIES_FOUND` iff `byImpact.critical + byImpact.high > 0` OR any Contract Enforcement gap; else `SECURE` |
 | `test-verifier-agent` | `NEEDS_FIXES` iff `byImpact.critical + byImpact.high > 0` OR `coverage_summary.status != PASS` OR `gapIds` (§3) non-empty; else `READY`. The `gapIds` term only applies when the Success Criteria list was available (see the agent's own Input Validation) — otherwise it's vacuously empty, same as today |
 | `qa-plan-agent` | `NEEDS_ATTENTION` iff `byImpact.critical + byImpact.high > 0`; else `READY`. An acceptance criterion marked **not verifiable as written** is written as a `high` row in the same `## Risks` table, so this one count covers it rather than a separate term. The status never triggers a loop — no implementer re-runs from Phase 5b |
-| `release-planner-agent` | `blocked` iff any `constraints.md` row still `🔴 open` at the final pass, OR `byImpact.critical > 0`, OR any unresolved `## Scope Gaps` row; else `ready` |
+| `release-planner-agent` | `blocked` iff any `constraints.md` row still `🔴 open` at the final pass (a `VERIFICATION` row deferred to a planned manual case is `⚠ deferred`, not open), OR `byImpact.critical > 0`, OR any unresolved `## Scope Gaps` row; else `ready` |
 | `documentation-agent` | `needs_input` iff any Documentation Gap above `low` impact; else `ready` |
 | `architect-agent` | `promptable` is `yes`/`no` per its own Promptable Signal rule (a judgment call, not a count) — `status` itself stays `ready` regardless |
 | `pm-agent`, `impact-assessment-agent` | no pass/fail state — `status` (or equivalent) is always `ready`; only the recount tallies apply |
-| `bug-triage-agent` | no pass/fail state — `status` is always `ready`. `reproduced`, `root_cause_found`, and `severity` are observations, not a verdict on the artifact; `root_cause_found` is never `yes` when `reproduced` is not `yes`. No Disposition tables, so no recount applies |
+| `bug-triage-agent` | no pass/fail state — `status` is always `ready`. `reproduced`, `root_cause_found`, and `severity` are observations, not a verdict on the artifact; `root_cause_found` is never `yes` when `reproduced` is not `yes`; `repro_patch` records whether the triage left changed test files in the working tree (`pending`), wrote nothing and left the test in the handoff (`proposed`), and the Keep or Discard answer (`kept`, `discarded`). No Disposition tables, so no recount applies |
 | `dependency-audit-agent` | no pass/fail state — `status` is always `ready`. `vulnerabilities` is a by-severity tally of Vulnerabilities rows following §1; `backlog_count` is the row count of the Backlog table. No Disposition column anywhere in this artifact, so the Risk Disposition Loop never runs against it |
 | `implementer-tdd-agent`, `implementer-coder-agent`, `implementer-lead-agent` (Phase 3a plan) | no status derivation here — `status` is always `pending_approval` on a plan artifact, and only ever on a plan artifact. The plan's `risk_counts` still follows the recount above |
 
@@ -42,7 +42,7 @@ Each phase's `status` (or equivalent verdict field) is a fixed threshold rule ov
 Given the numbered `AC-1, AC-2, ...` list from `01-requirements.md`'s Success Criteria and the Acceptance Criteria Mapping table's rows:
 
 - `mapped` — count of AC numbers with at least one non-empty entry in the Tests column.
-- `gapIds` — AC numbers with an empty Tests column (a `—` in the Tests column, with the gap explained in the Gap column instead). A Tests cell reading `manual — <Cn> → 5b` is **not** empty: that criterion is routed to manual verification by a declared `VERIFICATION` constraint row and is not a gap. It counts as `mapped` for this purpose and never reaches `convergence_signal.ac_gaps`, because a loop cannot close it — see `test-verifier-agent`'s three-state rule.
+- `gapIds` — AC numbers with an empty Tests column (a `—` in the Tests column, with the gap explained in the Gap column instead). A Tests cell reading `unchanged — <file:line>` is not empty either: the change cannot break that criterion, and it counts as `mapped`. A Tests cell reading `manual — <Cn> → 5b` is **not** empty: that criterion is routed to manual verification by a declared `VERIFICATION` constraint row and is not a gap. It counts as `mapped` for this purpose and never reaches `convergence_signal.ac_gaps`, because a loop cannot close it — see `test-verifier-agent`'s three-state rule.
 
 Same recount discipline as §1, applied to a different table. `gapIds` feeds directly into §2's `test-verifier-agent` status rule above — a non-empty `gapIds` blocks `READY` the same way a critical/high issue does.
 
@@ -53,6 +53,7 @@ The orchestrator's Artifact Contract Check (`orchestrator-agent.md` HITL step 0)
 | Phase | Required fields (beyond `phase`) |
 |-------|-----------------------------------|
 | `pm-agent` | `status`, `risk_counts` |
+| `pm-interview` (`00d-interview.md`, `pm-agent` with `step: interview`) | `status` (`questions` or `contract`), `round`, `questions` |
 | `architect-agent` | `status`, `promptable`, `risk_counts`, `domains`, `test_first`, `contract_change`, `behaviour_delta`, `threat_rows` |
 | `impact-assessment-agent` | `risk_counts`, `size`, `effort`, `domains`, `test_suite`, `contract_change`, `change_kind` |
 | `context-extractor-agent` | `status` |
@@ -81,7 +82,7 @@ This is documentation, not enforcement: it lists the values each agent writes, e
 | `context-extractor`, `dependency-audit`, `retrospective`, `pm-agent` | `ready` | none |
 | `improvement-advisory` | `ready`, `insufficient_data` | none |
 | `impact-assessment` | none written | `effort`, `size`, `open_dispositions` |
-| `bug-triage` | `ready` | `reproduced`: `yes`, `no`, `cannot-reproduce-here`; `root_cause_found`: `yes`, `no`; `recommended_entry`: `quick-fix`, `full-pipeline`, `not-a-defect` |
+| `bug-triage` | `ready` | `reproduced`: `yes`, `no`, `cannot-reproduce-here`; `root_cause_found`: `yes`, `no`; `recommended_entry`: `quick-fix`, `full-pipeline`, `not-a-defect`; optional `repro_patch` (absent means `none`): `none`, `proposed`, `pending`, `kept`, `discarded` |
 | `architect` | `ready` | `promptable`: `yes`, `no` |
 | `implementer-plan` | `pending_approval` | none |
 | `implementer` | `complete`, `partial`, `too_big`, `blocked` | none |

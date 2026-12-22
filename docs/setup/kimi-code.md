@@ -40,10 +40,10 @@ The mapping below is what actually produced the files in `.kimi-code/agents/` �
 |---|---|---|
 | `name:` | `name:` | Direct copy — supported natively (it would default to the kebab-case filename anyway). |
 | `description:` | `description:` | Direct copy — Kimi Code's main agent reads it for auto-delegation, same as Claude Code. |
-| `tools: CSV` | `tools:` CSV | Direct copy — Kimi Code accepts the comma-separated form, and every tool KAIROS lists (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `AskUserQuestion`, `Agent`) exists under the same name. `orchestrator-agent.md` is the one file that lists `Agent` — it needs it to invoke `@kairos:*` subagents itself; every other agent stays a leaf and never lists it. |
+| `tools: CSV` | `tools:` CSV | Direct copy — Kimi Code accepts the comma-separated form, and every tool KAIROS lists (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`, `AskUserQuestion`, `Agent`) exists under the same name. `orchestrator-agent.md` is the one file that lists `Agent` — it needs it to invoke `@kairos:*` subagents itself; every other agent stays a leaf and never lists it. The Claude Code file also lists `Skill` and `Artifact` for `/kairos:view`; they are Claude Code only and stay out of the mirror's `tools:`. |
 | `model: opus` | `model_preference: primary` | **Symbolic** — resolves to your session's main model (`default_model` in `config.toml`, e.g. a Kimi K-series model). Used for the 7 reasoning-heavy agents: `orchestrator`, `architect`, `bug-triage`, `context-extractor`, `impact-assessment`, `security-reviewer`, `improvement-advisor`. |
 | `model: sonnet` | `model_preference: secondary` | **Symbolic** — resolves to `[secondary_model] model` in `config.toml` (typically a cheaper Kimi model). Used for the 10 execution agents: `pm`, `implementer-tdd`, `implementer-coder`, `code-reviewer`, `test-verifier`, `qa-plan`, `release-planner`, `documentation`, `retrospective`, `dependency-audit`. |
-| `mcp__<server>__*` (in `tools:`) | `mcp__<server>__*` | Direct copy — Kimi Code uses the same `mcp__<server>__<tool>` naming as Claude Code, and matches a bare `mcp__<server>__*` as a glob for the whole server. Note a *bare* `mcp__<server>` (no trailing `__*`) matches nothing in Kimi Code — always keep the wildcard suffix. Currently only `test-verifier-agent` declares MCP tools (`chrome-devtools`, `playwright` — see [Skills & MCP Enhancements](../skills-mcp.md)); the server still needs to be configured on the Kimi Code side (see its [MCP docs](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html)) for the grant to do anything. |
+| `mcp__<server>__*` (in `tools:`) | `mcp__<server>__*` | Direct copy — Kimi Code uses the same `mcp__<server>__<tool>` naming as Claude Code, and matches a bare `mcp__<server>__*` as a glob for the whole server. Note a *bare* `mcp__<server>` (no trailing `__*`) matches nothing in Kimi Code — always keep the wildcard suffix. Currently `test-verifier-agent` and `orchestrator-agent` declare MCP tools (the orchestrator's single read tool `mcp__claude_ai_Outline_Dilaxia__fetch`, not the whole connector, is copied unchanged; `chrome-devtools`, `playwright`, each also under its Claude Code plugin name `mcp__plugin_<plugin>_<server>__*`, copied unchanged — see [Skills & MCP Enhancements](../skills-mcp.md)); the server still needs to be configured on the Kimi Code side (see its [MCP docs](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html)) for the grant to do anything. |
 
 One fully worked example — `pm-agent.md`:
 
@@ -72,7 +72,7 @@ Note what's **not** in the converted file: any Claude/Anthropic model id. Unlike
 
 ## Step 3 — Configure Kimi models (optional)
 
-The Claude Code pack's model lines (`model.<agent>` in `.kairos-cfg/config`, and the older `models` files) have no effect here: the orchestrator ignores it and says so at the Start Gate. The `model_preference` mapping below is the model setting on Kimi Code.
+The Claude Code pack's model lines (`model.<agent>` in `.kairos-cfg/config`) have no effect here: the orchestrator ignores it and says so at the Start Gate. The `model_preference` mapping below is the model setting on Kimi Code.
 
 `model_preference` only differentiates agents when Kimi Code's secondary-model experiment is enabled and a secondary model is configured. In `~/.kimi-code/config.toml`:
 
@@ -140,7 +140,7 @@ Three gates continue on their own when no check finds anything to decide (the bu
 
 ## Step 7 — Copy the shared skills
 
-Agent bodies link to shared skill files relative to their own location. The orchestrator reads five `orchestrator-*` skills in many runs, every phase agent opens with [`agent-contract`](../skills/agent-contract/SKILL.md) and writes through [`artifact-template`](../skills/artifact-template/SKILL.md), and `architect-agent` works through [`contract-checklist`](../skills/contract-checklist/SKILL.md) before defining API contracts. Without the folder the orchestrator and the phase agents fail, so this step is required. That path is resolved from wherever the agent file actually lives, not from this repo's root — so from `.kimi-code/agents/architect-agent.md`, `../skills/contract-checklist/SKILL.md` resolves to `.kimi-code/skills/contract-checklist/SKILL.md`, not the top-level `skills/`. Kimi Code discovers skills from `.kimi-code/skills/` (project) or `~/.kimi-code/skills/` (user) — copy the whole shared skills folder there:
+Agent bodies link to shared skill files relative to their own location. The orchestrator reads ten `orchestrator-*` skills in many runs, every phase agent opens with [`agent-contract`](../skills/agent-contract/SKILL.md) and writes through [`artifact-template`](../skills/artifact-template/SKILL.md), and `architect-agent` works through [`contract-checklist`](../skills/contract-checklist/SKILL.md) before defining API contracts. Without the folder the orchestrator and the phase agents fail, so this step is required. That path is resolved from wherever the agent file actually lives, not from this repo's root — so from `.kimi-code/agents/architect-agent.md`, `../skills/contract-checklist/SKILL.md` resolves to `.kimi-code/skills/contract-checklist/SKILL.md`, not the top-level `skills/`. Kimi Code discovers skills from `.kimi-code/skills/` (project) or `~/.kimi-code/skills/` (user) — copy the whole shared skills folder there:
 
 ```bash
 mkdir -p .kimi-code/skills
@@ -157,11 +157,17 @@ Kimi Code's `Agent` tool dispatches subagents and `AgentSwarm` runs them in para
 
 Every agent that can write has its own "Write to Project" step that saves its output to `.kairos/<feature_folder>/0X-*.md`; the pack's `tools:` lists include `Write` everywhere the canonical files do. The two read-only agents (`impact-assessment-agent`, `security-reviewer-agent`) have no `Write`, so the orchestrator writes their artifacts, and it alone writes `ledger/run.md` and `_tracking.md`.
 
-Three project settings work here like on every host: `manual-qa`, `qa-dir` and `test-changed` (see [Customizing KAIROS](/customizing)). The `model.` lines do not: use Step 3.
+Six project settings work here like on every host: `autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup` and `project-summary` (see [Customizing KAIROS](/customizing)). The `model.` lines do not: use Step 3.
 
 ## Note on `${VAR}` placeholders in agent bodies
 
 Kimi Code renders agent bodies as templates, substituting `${var}` placeholders from live context — but **unknown variables are left verbatim**. The `${BITBUCKET_USER}:${BITBUCKET_TOKEN}` curl examples in every agent's "Issue Tracker Comment" section are therefore safe: they pass through unchanged, exactly as in the canonical files.
+
+## Secrets: the written rule only, no hook
+
+The Claude Code plugin ships a hook that refuses reads of credential files. Kimi Code does not run it: `hooks/hooks.json` and `scripts/secrets-guard.mjs` are not copied by the steps above, and nothing in this pack loads them. What reaches Kimi Code is the rule in [`skills/secrets-access/SKILL.md`](/skills/secrets-access/SKILL), which every agent body links to and Step 7 copies. It is an instruction the model follows, with no enforcement behind it.
+
+Whether Kimi Code can deny reads by path in its own settings has not been checked for this pack (unverified). If you want a hard stop, add deny rules for your credential files there. The only real fix for a secret that was exposed is to rotate it and remove it from tracked files.
 
 ## Feature comparison vs Claude Code
 
@@ -176,6 +182,7 @@ Kimi Code renders agent bodies as templates, substituting `${var}` placeholders 
 | HITL built-in gate | ✅ Orchestrator-enforced, `AskUserQuestion` | ✅ **Native `AskUserQuestion`** — same primary branch as Claude Code |
 | Parallel subagents | ✅ | ✅ `Agent` / `AgentSwarm`, foreground or background |
 | Layered Mode (`agents/team/`) | ✅ Offered by the orchestrator, no flag needed | ❌ Not shipped (not mirrored and not run here yet), see Step 8 |
+| Secrets read block | Plugin hook (when the plugin is enabled) plus the written rule | Written rule only, no hook |
 | `.kairos/` persistence | ✅ Automatic | ✅ Automatic, same agent-level instructions |
 | Cost | Claude subscription | Kimi membership / API quota |
 

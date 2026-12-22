@@ -1,13 +1,42 @@
-# Customizing KAIROS
+# Configuring KAIROS
 
-KAIROS has four places where you can change how it behaves, from the narrowest to the widest. This page lists every setting, which place holds it and which one wins. Anything not on this page is not a setting: it is the text of an agent file.
+You can change three things without editing an agent: which models the agents use, how often KAIROS asks you a question, and what it knows about your project (where QA plans go, how to run related tests). All three live in one small text file, `.kairos-cfg/config`. This page lists every setting, which place holds it and which one wins. Anything not on this page is not a setting: it is the text of an agent file.
+
+## Start here
+
+Most people need one of these.
+
+| I want | Do this |
+|--------|---------|
+| lower token cost | run `/kairos:setup` and choose **Economy** |
+| fewer questions during a run | nothing: `autonomy` is `balanced` by default. To see what it would do first, set `autonomy: shadow`. See [Fewer questions](#fewer-questions-the-autonomy-dial) |
+| every question, as before v10 | `autonomy: ask` in the project config, or say `ask all` in the launch prompt |
+| the same agents skipped or added on most runs | write a profile: `/kairos:setup`, then **Pipeline profile**. See [Profiles](#profiles-a-standing-pipeline-shape) |
+| to stop answering the two questions at the end of every run | `cleanup: keep` and `project-summary: no` (or `yes`), in your home config or the project's |
+| KAIROS to stop asking where QA plans go | add `qa-dir: docs/qa-plans/` to the project config |
+| faster test runs | add `test-changed: npm test -- --findRelatedTests {files}` (your runner's command) |
+
+A complete project file, every line optional:
+
+```
+# .kairos-cfg/config
+model.architect-agent: opus
+model.pm-agent: haiku
+autonomy: balanced
+manual-qa: yes
+qa-dir: docs/qa-plans/
+test-changed: npm test -- --findRelatedTests {files}
+```
 
 ## Which one do I use?
+
+KAIROS has five places where you can change how it behaves, from the narrowest to the widest.
 
 | I want to | Use | Who sees it |
 |-----------|-----|-------------|
 | change the pipeline for one issue (size, effort, areas, agents to add or skip, auto-fix) | the `## KAIROS Pipeline` block in the issue, see [Pipeline Templates](/setup/templates) | everyone who opens the issue |
-| set the models, the QA plan folder, the manual QA answer or the related-tests command for the whole team | `.kairos-cfg/config` in the project, committed | the team |
+| change how much KAIROS asks for one run | a phrase in the launch prompt (`ask all`, `trust`), see [Fewer questions](#fewer-questions-the-autonomy-dial) | this run |
+| set the models, the dial, the QA plan folder, the manual QA answer or the related-tests command for the whole team | `.kairos-cfg/config` in the project, committed | the team |
 | use my own models in every project | `model.` lines in `~/.kairos-cfg/config` | only me |
 | answer a question once and keep the answer on this machine | nothing to do: KAIROS asks when it needs the answer and stores it in `.kairos/` | only this machine |
 | spend fewer tokens per run | Claude Code's auto-compact window, see [Keeping token use down](#keeping-token-use-down) | whoever sets it, in their own Claude Code settings |
@@ -19,33 +48,28 @@ KAIROS has four places where you can change how it behaves, from the narrowest t
 
 `.kairos-cfg/` is where you configure. It holds one file, `config`, with one `key: value` line per setting, and it is meant to be committed. KAIROS never writes it, `/kairos:setup` is the only thing that does, and the Gitignore check leaves it alone because the check only looks for `.kairos/`.
 
-There is a `.kairos-cfg/` in the project and one in your home directory (`~` on macOS and Linux, `%USERPROFILE%` on Windows). The home one holds only the `model.` lines: where a QA plan is saved and whether a person verifies by hand are facts about one project, so a personal default for them would be wrong in the next repository.
+There is a `.kairos-cfg/` in the project and one in your home directory (`~` on macOS and Linux, `%USERPROFILE%` on Windows). The home one holds only the `model.` lines and the two close-out lines (`cleanup`, `project-summary`): where a QA plan is saved, whether a person verifies by hand and how much a run asks are facts about one project, so a personal default for them would be wrong in the next repository, while the close-out answers describe you and apply everywhere.
 
-**Never put a secret in either folder.** A project `.kairos-cfg/` ends up in git and a home one is a plain file. No setting needs a credential: API keys and tokens stay in your operating system's keychain or in your tool's own login. KAIROS reads only `config` and the older files named below, and ignores everything else in the folder and any key it does not know.
+**Never put a secret in either folder.** A project `.kairos-cfg/` ends up in git and a home one is a plain file. No setting needs a credential: API keys and tokens stay in your operating system's keychain or in your tool's own login. KAIROS reads only `config` and ignores everything else in the folder and any key it does not know.
 
 ## Settings
 
 `.kairos-cfg/config` is a plain text file: one `key: value` per line, blank lines and lines starting with `#` ignored.
 
-```
-# .kairos-cfg/config
-model.pm-agent: haiku
-model.architect-agent: opus
-manual-qa: yes
-qa-dir: docs/qa-plans/
-test-changed: npm test -- --findRelatedTests {files}
-```
-
 | Key | Project | Home | What it holds |
 |-----|---------|------|---------------|
 | `model.<agent>` | yes | yes | the model for one agent, aliases `opus`, `sonnet`, `haiku`, `fable` |
+| `autonomy` | yes | no | `ask`, `shadow`, `balanced` or `trust`: how many questions a run asks. Default `balanced` |
+| `cleanup` | yes | yes | at the end of a run: `keep` leaves the phase files, `delete` removes them without asking but only when no retrospective is still due, no question is open and every area ran (otherwise it keeps and says why), `ask` (default) asks |
+| `project-summary` | yes | yes | at the end of a run: `yes` skips the question and goes straight to the draft, which you still approve, `no` skips it, `ask` (default) asks |
+| `profile.default`, `profile.<name>.skip`, `.add`, `.areas`, `.effort`, `.auto-fix` | yes | no | a standing pipeline shape for the project. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | yes | no | `yes` or `no`: does a person verify features by hand in this project |
 | `qa-dir` | yes | no | where QA plans are written in the repository, relative to the project root, never absolute and never containing `..` |
-| `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite. See [Test scope](/workflow#test-scope) |
+| `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite (the only setting that does, besides a trigger described in Test scope). See [Test scope](/workflow#test-scope) |
 
 A new setting is one more line in this file and one more row in this table, never a new file.
 
-A line with a value KAIROS cannot use (an unknown alias, `maybe` in `manual-qa`, an absolute path) is reported once in one line and ignored, so the next place in the order below applies.
+A line with a value KAIROS cannot use (an unknown alias, `maybe` in `manual-qa`, an absolute path) is reported once in one line and ignored, so the next place in the order below applies. An unknown `autonomy` value reads as `balanced` and the Start Gate names it.
 
 ### Which place wins
 
@@ -53,24 +77,88 @@ For each key the first match wins. For `model.<agent>` the lookup runs per agent
 
 | Key | Order |
 |-----|-------|
-| `model.<agent>` | `.kairos-cfg/config` in the project, then `.kairos-cfg/models`, then `.kairos/.models`, then `~/.kairos-cfg/config`, then `~/.kairos-cfg/models`, then the agent's own `model:` |
-| `manual-qa` | `.kairos-cfg/config`, then `.kairos-cfg/manual-qa`, then `.kairos/.manual-qa`, then the question |
-| `qa-dir` | `.kairos-cfg/config`, then `.kairos-cfg/qa-dir`, then `.kairos/.qa-dir`, then the question |
+| `model.<agent>` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the agent's own `model:` |
+| `autonomy` | a phrase in the launch prompt, then `.kairos-cfg/config` in the project (never the home folder), then `balanced` |
+| `cleanup`, `project-summary` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the question |
+| `profile.*` | per line: the issue's `## KAIROS Pipeline` section, then what you typed to start the run, then the profile, then the rules. See [Profiles](#profiles-a-standing-pipeline-shape) |
+| `manual-qa` | `.kairos-cfg/config`, then `.kairos/.manual-qa`, then the question |
+| `qa-dir` | `.kairos-cfg/config`, then `.kairos/.qa-dir`, then the question |
 | `test-changed` | `.kairos-cfg/config`, then the runner's own related-tests option (Jest, Vitest, pytest, Go), then the test files the change touches. It is never asked |
 
 The project beats your home folder, so a team that commits `model.` lines overrides your personal preference for the agents they name. Commit them only when the team means it, and leave them out when cost is each person's own choice.
 
-The Start Gate prints the model lines in effect with the place each came from (`pm-agent haiku (project)`, `code-reviewer-agent opus (user)`), so you never have to work it out.
+The Start Gate prints what is in effect with the place each came from: the model lines (`pm-agent haiku (project)`, `code-reviewer-agent opus (user)`) and the dial (`Autonomy: balanced (default)`), so you never have to work it out.
 
-### Files from before v9.7.0
+### Setting things up with `/kairos:setup`
 
-Until 9.7.0 each setting had a file of its own (`.kairos-cfg/models`, `.kairos-cfg/manual-qa`, `.kairos-cfg/qa-dir` and, before 9.3.0, `.kairos/.models`, `.kairos/.manual-qa`, `.kairos/.qa-dir`). They keep working, the same way the v8.4.0 ledger move did: the old path is read and nothing has to be migrated. The orchestrator never moves or rewrites a file of yours. `config` wins over every older file, so a stale one cannot override what the team committed. A `models` file keeps its own format, `<agent>: <alias>` without the `model.` prefix. Answers KAIROS asks for itself (`manual-qa`, `qa-dir`) are still stored in `.kairos/`, which is local to the machine; to share one with the team, add it to `.kairos-cfg/config` and the question stops being asked.
+`/kairos:setup` is the one thing that writes the folder, and it has two guided paths. **Models** asks whether they are for the project or for you, offers **Default**, **Economy**, **Custom** and **Advanced**, replaces only the `model.` lines of the right `config` (every other line stays) and prints what it wrote. **Pipeline profile and close-out answers** writes the `profile.` lines of the project file and the `cleanup` and `project-summary` lines at the scope you choose, and nothing else. It never writes `autonomy`. The other keys are plain lines you add by hand; the file is meant to be edited.
 
-`/kairos:setup` is the one thing that writes the folder. It asks whether the models are for the project or for you, replaces only the `model.` lines of the right `config` (every other line stays), and removes the older model files at that scope so their lines cannot come back.
+### Files from older versions
+
+Until 9.10 the model lines could also live in per-setting files (`.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa`, `.kairos-cfg/qa-dir`). Version 10 no longer reads them: move the lines into `config`. Answers KAIROS asks for itself (`manual-qa`, `qa-dir`) are still stored in `.kairos/`, which is local to the machine; to share one with the team, add it to `.kairos-cfg/config` and the question stops being asked.
+
+## Fewer questions: the autonomy dial
+
+A run asks you at gates and about risk rows. In real runs most of those answers were the option KAIROS had already marked `(Recommended)`. `autonomy` lets KAIROS take that option for you when the stakes are low, and tell you it did.
+
+It never invents a decision. It only executes the recommended option the agent would have shown you, and only while it stays under a limit that grows with the size and the surprises of the issue.
+
+| Value | What a run does |
+|-------|-----------------|
+| `ask` | every question, as before v10 |
+| `shadow` | asks exactly as `ask` (it decides nothing, so a run on `shadow` is no less chatty than `ask`), and writes in the log what `balanced` would have decided for you. Use it for a week to see what you would save, then switch to `balanced` |
+| `balanced` | the default. Decides low-risk rows and continues clean gates on its own (architecture, release plan, implementation plan and review gate of a `simple_fix` or `medium` change, a documentation draft with nothing to write), always traced |
+| `trust` | as `balanced`, with a higher limit |
+
+**What it never decides for you**, whatever the value: security findings of medium impact or more, rows where an agent doubts the premise, anything that changes scope or a product decision, a contract mismatch between layers, anything written outside `.kairos/` or posted to the tracker (documentation, QA delivery, the size label), irreversible steps (the cleanup, a risky migration or rollback), failures, and every `critical` row. Rows of medium impact or more that touch auth or the database stay with you at the architecture and plan gates. The Start Gate always asks, and so does the implementation plan of a `significant_rework` run or one with a skipped test, an open `MUST` constraint it does not name, or a file off the impact assessment's surface.
+
+**How it decides how much to ask.** KAIROS gives the issue a score from facts it already measured (size, domains touched, contract change, unknowns, risk rows) and adds to it each time the run surprises it: a finished review that adds a medium risk, a changed acceptance criterion, a file outside the plan, an answer you gave against the recommendation. Decisions it takes without you add to a second counter, and your next real answer resets that one. While the two stay under the limit it decides, past it it asks. So a small fix flows through, and a large issue asks almost everything, which is the point. A row that only repeats something the ledger already binds (the same risk raised again by the next agent, with a constraint already in force) is accepted without a question, because accepting it changes nothing. The limits are first estimates. In three real v10 runs on one auth-heavy project, run on `shadow` so nothing was decided, 76 of the 77 questions were answered with the recommended option, and the largest issue started with almost no room, so the limit for `balanced` is 30 and for `trust` 42. Read the `Autonomy` line of your own runs before you move them again.
+
+**You can always see and undo it.**
+- The tracking file shows an `Autonomy` line (value, score, room left, drift) and an `Auto-decisions` section with each row, the option taken and the rule.
+- The next gate that asks prints what was decided for you since the last one.
+- `revert R3` (or `annulla R3`) at any gate reopens that row and asks it normally. A second revert, or a second answer against a recommendation, puts the rest of the run back to `ask`.
+- If a run drifts from what you approved (a file outside the plan, a dropped criterion, a contract change nobody announced), KAIROS stops deciding and asks what to do with the extra work first.
+
+**Changing it for one run.** Say it in the launch prompt or at any gate: `ask all` (or `chiedi tutto`) for every question, `trust` (or `fidati`) for the higher limit. The phrase must stand alone (a whole line, or a clause between commas or semicolons): the word `trust` inside a sentence sets nothing. In the config file the line is exactly `autonomy: <value>`. The Start Gate's **Change the pipeline** accepts the same words and `balanced` and `shadow`. Nothing you say changes the saved file.
+
+## Profiles: a standing pipeline shape
+
+A profile is the set of agents a project always skips or adds, written once. It sits in the project's `config` (never the home file) and is a set of overrides of the lowest rank: KAIROS still derives the pipeline from the facts of each run, and anything you wrote for this issue or typed for this run wins.
+
+```
+profile.default: backend
+profile.backend.skip: qa-plan, documentation
+profile.backend.add: security-reviewer
+profile.backend.areas: analysis, development, review
+profile.backend.effort: medium
+profile.backend.auto-fix: 1
+```
+
+Every line is optional. Agent names take the `-agent` suffix or not; `areas` takes the words of an issue's `Areas:` line; `effort` is `simple_fix`, `medium` or `significant_rework`; `auto-fix` is 0 to 5. Which profile a run takes: `profile <name>` or `no profile` in the prompt that starts it, else `profile.default`, else the only one defined, else one question at the start when two or more exist and none is the default.
+
+- **A skip is never silent.** A profile may skip an agent whose rule fires; the gate says so and names the rule (`security-reviewer-agent skipped by profile backend, the rule would run it: auth in domains`).
+- **An add never widens the areas.** `add` runs inside the areas the run covers, so `analizziamo` on a profile that adds the security reviewer runs no reviewer.
+- **`effort` replaces the measured effort** unless the issue has its own `Effort:` or `Size:` line, and the Start Gate prints the measured value next to it. Leave it out when you want each run measured.
+- **A saved pipeline in the issue wins.** A checklist, the manual pipeline and a resumed run ignore the profile, with one printed line.
+- **No profile line sets `autonomy`.** The dial and its floor are separate and stay so.
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|--------------|---------------------|
+| A profile does nothing | Profile lines are read from the project file only. Then check the Start Gate's `Profile:` line: a saved pipeline in the issue, a resumed run and a prompt saying `no profile` all turn it off, and two profiles with no `profile.default` ask at the start |
+| A `model.` line has no effect | The lines work on Claude Code only; the Start Gate says so on other hosts. Check the alias (`opus`, `sonnet`, `haiku`, `fable`): a bad one is reported once and ignored. The project file beats your home file for the agents it names |
+| It asks everything and the tracking file says `Autonomy: shadow` | `shadow` only records what it would do. Set `autonomy: balanced` in `.kairos-cfg/config` |
+| `autonomy: balanced`, and it still asks everything | The issue is large or surprised the run, so the limit was reached. Read the `Autonomy` line in `_tracking.md`: `room` is what is left. Rows on the never-decided list stay with you at any value |
+| KAIROS decided a row you wanted to see | Say `revert R3` at the next gate. If you want none of it, set `autonomy: ask` |
+| The same question comes back every issue (`manual-qa`, `qa-dir`) | The answer is stored in `.kairos/` on this machine only. Add it to the project `config` and it stops being asked, for the whole team |
+| `autonomy` in my home file does nothing | Home files read only `model.`, `cleanup` and `project-summary`. Put `autonomy` in the project file |
+| A settings file from before v10 stopped working | Version 10 reads only `config`. Move the lines into it |
 
 ## Which hosts read what
 
-The `model.` lines work on Claude Code only, because it depends on the Agent call taking a model parameter. OpenCode and Kimi Code ignore it and the Start Gate says so; their own model settings are on their [setup pages](/setup/). `manual-qa` and `qa-dir` are read by the orchestrator on every host. `test-changed` is read by the agents that run tests (both implementers, Test Verifier and the Layered Mode lead), not by the orchestrator, and also on every host.
+The `model.` lines work on Claude Code only, because it depends on the Agent call taking a model parameter. OpenCode and Kimi Code ignore it and the Start Gate says so; their own model settings are on their [setup pages](/setup/). `autonomy`, `manual-qa`, `qa-dir` and the `profile.` lines are read by the orchestrator on every host, and `autonomy` and the profiles need the `skills/` folder next to the agents, like the other orchestrator skills. `test-changed` is read by the agents that run tests (both implementers, Test Verifier and the Layered Mode lead), not by the orchestrator, and also on every host.
 
 ## Keeping token use down
 
@@ -91,6 +179,10 @@ Replaying those 19 sessions with an earlier window gives the figures below. They
 The last column assumes the implementers compact too: the docs say the percentage override applies to subagents and do not say the same of the window. If only the orchestrator compacts, 250K saves about 13% of the sample.
 
 Two things are not verified, which is why the first run matters. The docs say the system prompt survives a compaction and do not name an agent started with `--agent`, so check that the orchestrator still holds its gates after one. And an implementer that compacts in the middle of a wave can lose a detail it needed. The run's state is on disk, and the orchestrator re-reads `ledger/run.md` after a compaction, but a summary can still drop something. Try one issue at 250K, then read `/kairos:usage --feature <folder>`: the Peak ctx column should stop near the window, the tokens of the run should drop, and the number of fix passes should not rise. If it rises, raise the window.
+
+## Seeing all your runs: the dashboard
+
+`/kairos:dashboard [root ...] [--since <date>] [--project <name>]` renders the `.kairos/` folders it finds under the roots (default: the current folder) as one HTML page: status per issue, tokens, elapsed time, gates asked against gates continued automatically, and a weekly trend. It reads files and writes nothing inside `.kairos/`, and it has no setting: the options are the command's arguments. `.kairos/` is local, so the view covers this machine only. See [Dashboard](/dashboard).
 
 ## Changing an agent
 

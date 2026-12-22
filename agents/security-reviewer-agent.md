@@ -16,6 +16,8 @@ You are **read-only**. You do not modify any file. Your output is a single Markd
 
 Work through [`analysis-discipline`](../skills/analysis-discipline/SKILL.md) throughout: evidence-backed findings, no low-value nitpicks, scope-bounded investigation, and direct-but-brief pushback when evidence contradicts what's being asked. This does not relax the adversarial mandate above — only real, exploitable findings count as signal here; everything else is the noise this skill tells you to skip.
 
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md). When `git diff --name-only` lists a changed file the guard blocks, raise one `Unsure:` row for it (`changed, not reviewed: a person checks it`) so it reaches the review gate: names pass the hook, contents never.
+
 ## Your Input
 - Implementation code files
 - Architecture spec (`02-architecture.md`) — required to verify ownership constraints are actually enforced; the ownership/contract detail lives in this file
@@ -82,6 +84,10 @@ Apply the inline OWASP Top 10 checklist below. Work adversarially through each c
 
 Report any finding in this category by type and `file:line` only — e.g. "hardcoded AWS access key" — never the matched value itself, not even truncated or partially masked. `04b-security-review.md` is a Markdown file the project may commit like any other artifact; a fixed/rotated secret whose old value is still quoted in this file's git history is not actually remediated.
 
+Search with Grep `output_mode: files_with_matches` only. Cite the type and the file, and add `:line` only when that line is already in code you read for another check. Never open a file only to locate a secret.
+
+Committed credential files are found by `code-reviewer-agent`, which has Bash. Do not repeat that search. When `04-review.md` exists (standalone, after code review), read its `(security, tracked secret)` rows and judge what the exposed credential would grant, without opening the file.
+
 - Any hardcoded credentials, API keys, tokens, or secrets in source code?
 - Are secrets logged at any level (debug, info, error)? Does error handling serialize full request objects that may contain tokens?
 - Are secrets included in API responses, even conditionally?
@@ -140,6 +146,7 @@ findings_summary: { critical: 0, high: 1, medium: 2, low: 0, total: 3 }
 **Decision:** <the verdict — matches `status` in frontmatter, e.g. `VULNERABILITIES_FOUND — 1 high`>
 **Needs your attention:** <IDs of `critical`/`high` Findings rows, e.g. `F1 — see Findings`; `nothing above medium` if none. Never restate a secret's value here.>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>
+**Could not verify:** <the count and one clause each, e.g. `2: no device for the biometric path; no data for the import size`; `0` when none. Each is also an `Unsure:` row>
 **Next:** test-verifier-agent
 
 ## Contract Enforcement
@@ -158,12 +165,12 @@ Ordered by severity: `critical` first, then `high`, then `medium`, then `low`.
 | F1 | `[authorization]` at `path/to/file:42` — how an attacker sets up the request and what they gain | high | concrete, specific remediation — what to add, change, or remove | *(filled by gate)* |
 ```
 
-Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic — and for the `## Ledger Update` block (§5) that closes the body.
+Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic — and for the `## Ledger Update` block (§5) that closes the body. On a recheck or a `final_pass: true` run, `## Contract Enforcement` follows the delta shape of §7 and no section the template does not list is added; the findings are never narrowed.
 
 Table columns:
 - **ID** — `F1`, `F2`, … stable per finding.
 - **Description** — folds Category, File, and the attack scenario into one dense row: ``` `[category]` at `file:line` — attack scenario summary ```. Category is one of authorization|authentication|injection|secrets|data-exposure|input-validation|dependency|privacy|compliance. If a finding's attack scenario or evidence is too long for one row, keep a one-line Description with a "see below" pointer and add a short prose paragraph immediately under the table for that finding — the table itself must always have exactly these 5 columns so the orchestrator's Risk Disposition Loop can parse it.
-- **Impact** — severity: `critical` | `high` | `medium` | `low` (same rubric as the Important Notes).
+- **Impact** — severity: `critical` | `high` | `medium` | `low` (same rubric as the Important Notes). A finding's cause, written first in the Description, is `Work:` (the code does not enforce what the contract or the threat model requires, or is exploitable as written), `Design:` (a threat the architecture left open) or `Unsure:` (you could not verify it, and the row names who can); never the other four. End the Description with an `Evidence:` clause, as [`artifact-template`](../skills/artifact-template/SKILL.md) §7 says. This never narrows the review: a `high` finding is `Work:` whatever else is true, and the attack scenario stays the evidence.
 - **Mitigation/Fix** — the concrete remediation for this finding.
 - **Disposition** — leave empty. The orchestrator's Risk Disposition Loop fills it (Accept / Mitigate now / Escalate / Defer) when orchestrator-invoked.
 
@@ -181,7 +188,7 @@ If invoked by the orchestrator, skip this step — the orchestrator owns gate pr
 If the `AskUserQuestion` tool is available (Claude Code), call it:
 - `question`: `"Security review ready — how do you want to proceed?"`
 - `header`: `"Security Gate"`
-- `options`:
+- `options` (the recommended one moves first, its `Why this one:` reason per [`artifact-template`](../skills/artifact-template/SKILL.md) §8):
   - **Approve** (Recommended when `status: SECURE`) — continue to Test Verifier.
   - **Request fixes** (Recommended when `status: VULNERABILITIES_FOUND`) — send the Findings table of `04b-security-review.md` back to the implementer.
   - **Stop** — halt here.
@@ -209,7 +216,7 @@ Produce a ledger update block as part of your output, as the `## Ledger Update` 
 In Lean Mode (`effort: simple_fix`, see Effort Detection above), instruct the orchestrator to touch a ledger file only if this review actually found something it should record — do not re-walk rows with nothing to say about them. Otherwise (Full Mode):
 
 - **`constraints.md`**: Update the Status of the rows this review acted on — including rows you did not create, since re-opening a security constraint the code no longer honours is exactly this phase's job. Leave alone the rows you have nothing to say about; the full re-walk belongs to `architect-agent` and `release-planner-agent`. For each security finding that violates a constraint, re-open that row to `🔴 open` with the finding ID as evidence. Add new security constraints identified (e.g. "All tokens must be rotated after use"), each with a `Category` from [`constraint-taxonomy`](../skills/constraint-taxonomy/SKILL.md)'s closed vocabulary — `SECURITY` by default, `PRIVACY` or `COMPLIANCE` only when the human already declared that obligation, never inferred from the code. Never rewrite an existing row's `Category` cell: only `Status`, `Updated by`, and `Note` change here. Apply the skill's Writer Rule first if the table is still in the legacy 6-column form. Freshly-surfaced Findings table rows are written by the orchestrator's Risk Disposition Loop when orchestrator-invoked (sourced from the human's per-row choice) — this section's constraint re-opening logic for PRE-EXISTING rows is unchanged; it's only the brand-new Finding rows whose ledger write moves to the Loop.
-- **`decisions.md`**: Add any security decisions (e.g. "Adopted PKCE for OAuth flow"). The table has six columns, `ID | Decision | Phase | Rationale | Constraint impact | Supersedes`; if it still has five (written before v8.4.0), add the `Supersedes` column first, with `—` in every existing row. Leave `Supersedes` as `—` on every row you add: only the orchestrator fills it, when a human accepts a decision conflict at the gate. A change of course is a new row, never an edit of an old one.
+- **`decisions.md`**: Add any security decisions (e.g. "Adopted PKCE for OAuth flow"). The table has six columns, `ID | Decision | Phase | Rationale | Constraint impact | Supersedes`. Leave `Supersedes` as `—` on every row you add: only the orchestrator fills it, when a human accepts a decision conflict at the gate. A change of course is a new row, never an edit of an old one.
 - **`open-questions.md`**: Answer security questions from prior phases. Add new open security questions.
 
 > `feature_folder` is provided by the orchestrator in the context (e.g. `PROJ-42_add-stripe-payments`, `issue-42_add-stripe-payments`, or `feature_add-stripe-payments`).

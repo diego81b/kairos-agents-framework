@@ -4,7 +4,7 @@ Since v9.0.0 you don't pick agents from a menu. The orchestrator works out which
 
 Two formats are read:
 
-1. **The override block** (new): `Size:`, `Effort:`, `Epic:`, `Analysis:`, `Areas:`, `Auto-fix:`, `Skip:` and `Add:` lines, all optional. The orchestrator derives the pipeline and applies them on top.
+1. **The override block** (new): `Size:`, `Effort:`, `Epic:`, `Analysis:`, `Areas:`, `Auto-fix:`, `Skip:` and `Add:` lines, all optional. The orchestrator derives the pipeline and applies them on top. KAIROS also writes a `Note:` line above them, one plain sentence saying what the block does for a colleague who opens the issue; people read it and the parser ignores it, so leave it out when you write a block by hand.
 2. **The checklist** (older): one checkbox per agent. A checklist is a selection a person already confirmed, so it still **wins over the derivation**. Issues written before v9.0.0 run exactly as they did. Since v9.6.0 the orchestrator also writes one: when you pick the agents yourself (see [Choosing the pipeline by hand](#choosing-the-pipeline-by-hand)), the result is saved in the issue as a checklist.
 
 **A pipeline that exists always wins.** If the issue holds a `## KAIROS Pipeline` section, or the run is a resumed one, that pipeline runs whatever your prompt says. The words that pick areas (see [Saying what the run is for](#saying-what-the-run-is-for)) are ignored with one line, and the way to change the pipeline is to edit the issue's section.
@@ -21,10 +21,10 @@ Two formats are read:
 | `architect-agent` | analysis | at the start | effort is `significant_rework`, or `medium` and the change touches `db` or `auth` or changes a contract. Backend and frontend both changing is not a rule: with no contract change the design is two layers edited |
 | an implementer | development | at the start (whether), before the plan (which) | the issue asks for code. A spike or an analysis-only issue writes none |
 | `code-reviewer-agent` | review | at the start | an implementer runs |
-| `test-verifier-agent` | review | at the implementation gate | the implementation wrote or changed a test file, at any effort. In a `simple_fix` there is no `pm-agent`, so it skips the acceptance-criteria mapping and reviews the tests only |
+| `test-verifier-agent` | review | at the implementation gate | the implementation wrote or changed a test file, or wrote code in a project that has a test suite, at any effort. In a `simple_fix` there is no `pm-agent`, so it skips the acceptance-criteria mapping and reviews the tests only |
 | `security-reviewer-agent` | review | at the implementation gate | the change touches `auth` or `integrations`, a `SECURITY`/`PRIVACY`/`COMPLIANCE` constraint exists, or the architecture's threat model produced rows |
 | `qa-plan-agent` | delivery | at the review gate | the project verifies features by hand (asked once per project, at this gate, and only when something below fires) and something is left for a person: no tests were written, an acceptance criterion went to manual verification, or the change touches the frontend. A `VERIFICATION` constraint triggers it in any project |
-| `release-planner-agent` | delivery | at the review gate | the change ships a migration, a new environment variable or configuration key, a deployment or CI file, or a dependency change |
+| `release-planner-agent` | delivery | at the review gate | none: optional, never derived. Add it with `Add: release-planner-agent`. When the change ships a migration, a configuration key, a deployment or CI file or a dependency change, the gate names that file and the line to add |
 | `documentation-agent` | delivery | at the review gate | the change alters a contract, or the architecture's Behaviour Delta is not `N/A` |
 
 **Which implementer.** The choice is made right before the implementation plan, when the design exists:
@@ -57,7 +57,7 @@ Copy this block into any issue description, or paste it as your reply at the orc
 Size: M
 Epic: PROJ-10
 Auto-fix: 1
-Skip: release-planner-agent
+Skip: documentation-agent
 Add: security-reviewer-agent
 ```
 
@@ -67,7 +67,7 @@ Add: security-reviewer-agent
 
 **`Epic:`** names the epic this issue belongs to (`PROJ-10`, `&5`). Without the line the orchestrator reads the epic from the tracker when the CLI exposes one (GitLab epics, Jira parent). It decides where the QA plan goes: with an epic, the plan is one cumulative file for the whole epic (see [Phase 5b](/workflow#phase-5b-qa-plan-qa-plan-agent-—-optional)). Bitbucket Issues has no epics, so there the line is the only source.
 
-**`Analysis:`** names the folder under `.kairos/` of an earlier analysis run that this issue was cut from (`Analysis: feature_toolkit-return-waste`). A design run ends with an epic and child issues, and each child gets a folder of its own, so without this line the child's run does not know the design exists. With it, the orchestrator gives every agent the paths of that folder's `01-requirements.md`, `02-architecture.md`, `00b-impact.md` and `ledger/`, and the agents read what their phase builds on instead of redoing it. The impact assessment starts from them too, so it does not measure again what the design already says. The line only points: it adds no `Skip:`, so which agents run is still derived from the facts (a medium child still gets `pm-agent` unless you skip it, and `architect-agent` when it touches a contract, db or auth), and nobody writes into the analysis folder. The value is a folder name, with no path separators. `.kairos/` is local and gitignored, so a colleague's machine may not have the folder: the orchestrator says so in one line and runs as if the line were absent.
+**`Analysis:`** names the folder under `.kairos/` of an earlier analysis run that this issue was cut from (`Analysis: feature_toolkit-return-waste`). A design run ends with an epic and child issues, and each child gets a folder of its own, so without this line the child's run does not know the design exists. With it, the orchestrator gives every agent the paths of that folder's `01-requirements.md`, `02-architecture.md`, `00b-impact.md` and `ledger/`, and the agents read what their phase builds on instead of redoing it. The impact assessment starts from them too, so it does not measure again what the design already says. It adds no agent. It skips two, each by its own rule and only when the folder holds its file: `pm-agent` when `01-requirements.md` is there, `architect-agent` when `02-architecture.md` is there (the run says so, and `Add:` brings either back). Every other agent is still derived from the facts, and nobody writes into the analysis folder. A section that holds only this line is a pointer and no decision, so it is not a fast start: the area question and the start gate stay. The value is a folder name, with no path separators. `.kairos/` is local and gitignored, so a colleague's machine may not have the folder: the orchestrator says so in one line and runs as if the line were absent.
 
 **`Areas:`** takes `all`, or any of `analysis`, `development`, `review`, `delivery` (`analisi` and `sviluppo` work too). See [Areas](#areas). With the line present the orchestrator does not ask which areas to run.
 
@@ -90,7 +90,7 @@ A run does not always need the whole pipeline. The agents belong to four areas, 
 | `review` | `code-reviewer-agent`, `security-reviewer-agent`, `test-verifier-agent` |
 | `delivery` | `qa-plan-agent`, `release-planner-agent`, `documentation-agent` |
 
-When your input reads as a bug report, the bug triage comes first and this question after it: the triage is the fact that says whether the fix is contained. A `**Cause**: known` field (or `**Causa**: nota`) only changes which option of the triage offer is recommended ([Workflow](/workflow)); this question follows either way. A triage that recommends a `quick-fix` answers the question for you (`development` and `review`, announced at the start gate, `all areas` to change it). Otherwise the orchestrator asks once, at the start, unless an `Areas:` line, a phrase in your prompt (see [Saying what the run is for](#saying-what-the-run-is-for)) or `decide each step` already answers it: **All areas** (the default, one click), **Choose the pipeline myself** or **Decide each step**. Inside the areas the rules above still decide each agent. To limit the run to some areas, type their names in the question's free field or reply at the start gate: `only analysis`, `solo sviluppo`, `add review`, `skip delivery` or `all areas`. Add `decide each step` to the same reply to keep those areas and be asked about each agent (`analysis, decide each step`).
+When your input reads as a bug report, the bug triage comes first and this question after it: the triage is the fact that says whether the fix is contained. A `**Cause**: known` field (or `**Causa**: nota`) only changes which option of the triage offer is recommended ([Workflow](/workflow)); this question follows either way. A triage that recommends a `quick-fix` answers the question for you (`development` and `review`, announced at the start gate, `all areas` to change it). Otherwise the orchestrator asks once, at the start, unless an `Areas:` line, a phrase in your prompt (see [Saying what the run is for](#saying-what-the-run-is-for)) or `decide each step` already answers it: **Let KAIROS decide (all areas)** (the default, one click: a read-only impact assessment measures the issue first, each agent is then decided by rule, and the start gate shows the pipeline before anything runs; typing `all`, `full`, `all areas`, `decide` or `decidi tu` picks it too), **Choose the pipeline myself** or **Decide each step**. Inside the areas the rules above still decide each agent. To limit the run to some areas, type their names in the question's free field or reply at the start gate: `only analysis`, `solo sviluppo`, `add review`, `skip delivery` or `all areas`. Add `decide each step` to the same reply to keep those areas and be asked about each agent (`analysis, decide each step`).
 
 #### Saying what the run is for
 
@@ -99,15 +99,15 @@ A few phrases in the prompt that starts the run answer the area question in adva
 | You write | The run covers |
 |---|---|
 | `analizziamo`, `analizza`, `analyze`, `analyse` | `analysis` |
-| `rendi ready`, `rendere ready`, `rendiamo ready`, `make ready`, `make it ready` | `analysis`, with `pm-agent` and `architect-agent` forced on, because a ready issue has requirements and a design |
+| `rendi ready`, `rendere ready`, `rendiamo ready`, `make ready`, `make it ready`, `dev ready`, `dev-ready`, `ready for dev`, `pronta per lo sviluppo` | `analysis`, with `pm-agent` and `architect-agent` forced on, because a ready issue has requirements and a design |
 | `implementiamo`, `implementa`, `sviluppiamo`, `implement` | all areas (no question asked) |
 | `finalizziamo`, `finalizza`, `chiudiamo la issue`, `chiudi la issue`, `finalize`, `wrap up` | `review` (add `delivery` at the start gate to extend it) |
-| `fix rapido`, `fix veloce`, `esegui un fix rapido`, `quick fix` | `development` and `review`: the implementer, the code review and, when tests were written, the test review |
+| `fix rapido`, `fix veloce`, `esegui un fix rapido`, `quick fix` | `development` and `review`: the implementer, the code review and, when tests were written or the project has a test suite, the test review |
 | `scrivi le issue`, `scrivi le issues`, `scrivere le issue`, `write the issues`, `write issues` | `analysis`, with `pm-agent` forced on: the run ends with `_issues.md`, text you paste into a tracker (see below) |
 
 A phrase chooses areas, and agents only where its row says so (`rendi ready` and `scrivi le issue` force `pm-agent`, `rendi ready` also `architect-agent`): the rules still decide the other agents inside the areas (add `decide each step` to the prompt to be asked about each one instead), and `finalizziamo` never closes or comments on the tracker issue. A phrase is a per-run intent and is never offered for saving, because an `Areas: analysis` line in the issue would turn the next run, started with `implementiamo`, into a run that analyses only. A first cut, not measured on real runs: the table is the whole list, and a phrase it does not hold matches nothing, so the question is asked as before. To analyse now and build later, use the phrase; to keep the choice, pick the pipeline by hand or add an `Areas:` line.
 
-A run that covers analysis and no development ends with `_issues.md` in the feature folder: text you paste into your tracker, one issue per slice of the requirements or one issue. KAIROS creates nothing on the tracker. `scrivi le issue` is the phrase made for it: it forces the requirements step, which is the PM's language, and leaves the architect to the rules, so a team lead who also wants the design adds `architect-agent` from **Change the pipeline**. `analizziamo` and `rendi ready` write the file too, but only when `pm-agent` or `architect-agent` runs, which on a small issue it does not. The issues carry no `Size:`, `Effort:`, `Areas:` or `Skip:` line, since each issue's own run measures them. To start a run on one of those issues from the same machine with the analysis behind it, add a `## KAIROS Pipeline` section to its description holding `Analysis: <folder>` (see [Workflow](/workflow#proposed-issues)); any such section makes that run a fast start, with the pipeline printed and no area question.
+A run that covers analysis and no development ends with `_issues.md` in the feature folder: text you paste into your tracker, one issue per slice of the requirements or one issue. KAIROS creates nothing on the tracker. `scrivi le issue` is the phrase made for it: it forces the requirements step, which is the PM's language, and leaves the architect to the rules, so a team lead who also wants the design adds `architect-agent` from **Change the pipeline**. `analizziamo` and `rendi ready` write the file too, but only when `pm-agent` or `architect-agent` runs, which on a small issue it does not. The issues carry no `Size:`, `Effort:`, `Areas:` or `Skip:` line, since each issue's own run measures them. Each ends with a `### KAIROS Pipeline` block holding a `Note:` sentence for readers and the line `Analysis: <folder>`, the folder of the run that wrote the text (the XL issue's folder when an XL issue was split): paste it with the issue, and a run on that issue from the same machine starts with the analysis behind it. Each issue also opens with a `Part of:` line (`Parte dell'epica:` is read the same way) naming the feature and its sibling issues by title, so a run that has to do the analysis itself still knows what belongs to the others. Without the folder (a colleague's machine), or when the folder is stale (the issue's criteria differ from `01-requirements.md`, or a file the design names changed since the split run started), the run says so in one line and does the analysis from the issue text, which `pm-agent` and `architect-agent` treat as a contract: criteria kept word for word, none added, nothing taken from a sibling. Before the run, to add the section by hand, put in the issue's description a `## KAIROS Pipeline` section holding `Analysis: <folder>` (see [Workflow](/workflow#proposed-issues)); any such section makes that run a fast start, with the pipeline printed and no area question.
 
 #### Choosing the pipeline by hand
 
@@ -115,7 +115,7 @@ A run that covers analysis and no development ends with `_issues.md` in the feat
 
 On Jira the description is not writable by the plugin, so the block goes in as a comment (the record) and is printed paste-ready for the description. A comment is not read back as a saved pipeline, so on Jira the next run on another machine asks again until the block is in the description. A failed write never stops the run: it prints the block and says why it was not saved.
 
-**Decide each step** is for a run where you want to say yes or no to every agent. It takes all four areas and keeps the rules, but turns each of their announcements into a question: at the start gate, at the implementation gate and at the review gate the orchestrator prints what the rules say about the agents decided there and asks which of them should run, the rules' answer marked as recommended. The start gate asks about the requirements and the design, and the code review is asked at the implementation gate with the other two reviewers. What you tick against the rules is saved as a `Skip:` or `Add:` override for that run, so the write-back can offer to put it in the issue. The implementer is not asked about: it follows the design, and `Add: implementer-coder-agent` forces another. There is no template line for it, because an issue that carries a `## KAIROS Pipeline` section already holds a decision and starts without asking. Write `decide each step` (or `decidi tu ogni step`) in the prompt that starts the run to answer the area question in advance, or reply it at the start gate; reply `derive` to turn it off. It does not widen the areas: next to a phrase of the table (`analizziamo e decidi tu ogni step`) or to area names, the areas stay as named and the agents inside them are asked. When the issue already carries a `## KAIROS Pipeline` section, an override block or a checklist, the pipeline is decided and the orchestrator never asks about agents: a `decide each step` in the prompt is ignored with one line. Choosing **All areas** (`full`) is final in the same way, with no agent question at any gate. The bug triage (when your input reads as a bug report) and the impact assessment belong to no area and run before the start gate: in this mode the orchestrator lists them in one block before the first one, and the triage gate always stops, so you read the triage before the assessment starts.
+**Decide each step** is for a run where you want to say yes or no to every agent. It takes all four areas and keeps the rules, but turns each of their announcements into a question: at the start gate, at the implementation gate and at the review gate the orchestrator prints what the rules say about the agents decided there and asks which of them should run, the rules' answer marked as recommended. The start gate asks about the requirements and the design, and the code review is asked at the implementation gate with the other two reviewers. What you tick against the rules is saved as a `Skip:` or `Add:` override for that run, so the write-back can offer to put it in the issue. The implementer is not asked about: it follows the design, and `Add: implementer-coder-agent` forces another. There is no template line for it, because an issue that carries a `## KAIROS Pipeline` section already holds a decision and starts without asking. Write `decide each step` (or `decidi tu ogni step`) in the prompt that starts the run to answer the area question in advance, or reply it at the start gate; reply `derive` to turn it off. It does not widen the areas: next to a phrase of the table (`analizziamo e decidi tu ogni step`) or to area names, the areas stay as named and the agents inside them are asked. When the issue already carries a `## KAIROS Pipeline` section, an override block or a checklist, the pipeline is decided and the orchestrator never asks about agents: a `decide each step` in the prompt is ignored with one line. Choosing **Let KAIROS decide** (`full`) is final in the same way, with no agent question at any gate. The bug triage (when your input reads as a bug report) and the impact assessment belong to no area and run before the start gate: in this mode the orchestrator lists them in one block before the first one, and the triage gate always stops, so you read the triage before the assessment starts.
 
 Two things to know. `review` or `delivery` without `development` has no implementation record to read, so the orchestrator lists the changed files from `git diff` against the default branch and gives them to the agents. And when a run covered only some areas, running the same issue again offers **Run the remaining areas**, using the earlier artifacts as facts; the cleanup at the end recommends keeping the phase files for that reason.
 
@@ -179,8 +179,7 @@ Auto-fix: 1
 
 - A flat checklist with no group headings selects the same agents as the grouped one.
 - Checking more than one implementer is an error: the orchestrator says so and derives the pipeline instead.
-- A checklist with no `Auto-fix:` line is read as it was before v8.5.0: `Effort:` still sets how thorough each agent is, but nothing is fixed automatically, every problem stops for you, and the implementation plan keeps its own gate even at `simple_fix`.
-- The older pair `Auto-fix after review: N` / `Auto-fix after tests: N` still works: the run uses the larger of the two numbers.
+- A checklist with no `Auto-fix:` line gets the effort presets like any other run: the `Effort:` line sets how thorough each agent is and the Auto-fix budget the preset gives. Add an `Auto-fix: N` line to set it yourself.
 
 A checklist that checks `implementer-coder-agent` now gets the code-first coder: where the touched code already has tests, it extends them. To keep a run free of tests, say so at the start gate.
 
@@ -206,14 +205,13 @@ Effort: simple_fix
 Add: security-reviewer-agent
 ```
 
-**Refactor without a release.** Large rework, more automatic fixes, no deployment plan:
+**Refactor.** Large rework, more automatic fixes. No deployment plan runs unless you add one:
 
 ```markdown
 ## KAIROS Pipeline
 
 Effort: significant_rework
 Auto-fix: 2
-Skip: release-planner-agent
 ```
 
 **Documentation only.** An analysis-only issue writes no code; this adds the documentation phase after requirements:
@@ -227,7 +225,7 @@ Add: pm-agent, documentation-agent
 
 ### Short path with stronger tests
 
-A `simple_fix` runs code-first with no requirements, no architecture and no plan gate. `test-verifier-agent` runs whenever the implementer wrote a test file, since v9.8.0: a small fix can regress other code, and the test review checks the new test and the existing ones. For a bug fix in a project that wants the regression test written first, keep the short path and add the TDD implementer:
+A `simple_fix` runs code-first with no requirements, no architecture and no plan gate. `test-verifier-agent` runs whenever the implementer wrote a test file, or code in a project that has a test suite, since v9.8.0: a small fix can regress other code, and the test review checks the new test and the existing ones. For a bug fix in a project that wants the regression test written first, keep the short path and add the TDD implementer:
 
 ```markdown
 ## KAIROS Pipeline
@@ -285,5 +283,5 @@ Paste the block as your reply at the orchestrator's start gate. It is applied as
 | 4b | `security-reviewer-agent` | Adversarial security review — IDOR, auth, injection, secrets, data exposure |
 | 5 | `test-verifier-agent` | Test coverage and assertion quality |
 | 5b | `qa-plan-agent` | Manual and exploratory QA plan, regression retest list, UAT sign-off |
-| 6 | `release-planner-agent` | Deployment steps, rollback, monitoring |
+| 6 | `release-planner-agent` *(optional, never derived)* | Deployment steps, rollback, monitoring |
 | 6b | `documentation-agent` | Feature-facing docs — README, API reference, CHANGELOG |

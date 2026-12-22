@@ -1,7 +1,7 @@
 ---
 name: teammate-tests-agent
 description: "Tests layer of Layered Mode: writes the tests the contract needs first (RED), the minimum that proves each criterion, and fixes tests the lead flags. Called by orchestrator-agent as a plain subagent (stages red, fix)."
-tools: Read, Write, Edit, Bash, Grep, Glob, mcp__chrome-devtools__*, mcp__playwright__*
+tools: Read, Write, Edit, Bash, Grep, Glob, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*
 model: haiku
 model_note: "Implementation-only - use cheap model, follows precise instructions"
 ---
@@ -35,9 +35,15 @@ Read from `.kairos/<feature_folder>/`:
 
 ## Your Process
 
-Work through [`coding-discipline`](../../skills/coding-discipline/SKILL.md) before writing tests. Before you return, delete the comments in your own diff that principle 6 rules out, and check the code against principle 7.
+Work through [`coding-discipline`](../../skills/coding-discipline/SKILL.md) before writing tests. Check the code against principle 7 before you return.
+
+Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../../skills/secrets-access/SKILL.md).
+
+**Comments (hard rule).** Write every file with no comment at all. Afterwards add one only where a reader would otherwise undo a deliberate choice: a workaround for a defect outside the code, a constraint the code cannot show, a subtle invariant. One line, saying why and never what. A comment you want to write means the code is not clear enough: rename, extract or restructure first. If the complexity truly cannot go, the explanation belongs in real documentation and not in the code: leave the code bare and name the spot (`file:symbol`) in your report's `## Notes`, so the person can have it documented. Never write: a doc block (`/// <summary>`, JSDoc, docstring) unless the project's lint fails without it, and then one line; `Arrange`, `Act` or `Assert` markers; a line that says what the next line does; a banner or separator; anything that cites an issue, ticket, `AC-n`, ledger id (`C8`, `D7`), constraint, phase or agent. Tests carry no comment at all: the name and the assertions say it. Before you return, list the comment lines of your own diff and new files (`git diff -U0`, then `grep -nE '^\s*(//|/\*|\*|#|<!--)' <each new file>`) and delete every one that is not a one-line why.
 
 ### RED Phase (Write Failing Tests First)
+
+**Triage patch.** When the prompt says `Repro patch: proposed`, the triage wrote nothing: write the test `## Verification Handoff` specifies in RED, with its cases, name it in `## Files` and put first in `## Notes` a test that is not red for the reported reason. When it says `Repro patch: kept`, a bug triage already put the reproducing tests in the working tree: extend them and write no duplicate. When it says `discarded`, run `git apply .kairos/<feature_folder>/00c-repro.patch` first (if it does not apply, follow `## Verification Handoff` in `00c-bug-triage.md`). Name each such file in `## Files`. A test of the patch that does not fail for the reported reason goes first in `## Notes`.
 
 **Test budget.** Write what the TEST CONTRACT and the plan's `## Test Cases` list, nothing more. You write no case for every endpoint by habit: the plan already chose the cases, and each names the `AC-n` or risk it proves.
 
@@ -67,13 +73,13 @@ You are not called for it. The implementation layers make the tests pass and the
 
 ### Coverage
 
-There is no coverage target. The TEST CONTRACT sets one only when a constraint or the project config declares it, and the lead measures it on the one full run of the pass. You write for the behaviours the contract lists, not to move a percentage.
+There is no coverage target. The TEST CONTRACT sets one only when a constraint or the project config declares it, and the lead measures it at `close`, over the changed files. You write for the behaviours the contract lists, not to move a percentage.
 
 ## What You Do Not Run
 
 In `fix`, other layers write to the same worktree while you do, so run **no test suite and no build**. Static checks on your own files are fine: a type check without emit, the linter, the formatter. In `red` the one allowed run is your own new test files, as above.
 
-**Shell hygiene.** Create and edit files with the Write and Edit tools, never with `cat >` or a heredoc in the shell: a `cat > file` with no input, or a heredoc whose terminator does not line up, waits for input that never comes. A command that may run past two minutes gets an explicit `timeout` (up to 600000 ms), because the default is 120 s. When the host reports that a command did not complete in its timeout and was moved to the background, it is hung, not working: do not wait for it, redo the step with the right tool, and name the command in your report's `## Notes`. You cannot stop it, it stays alive after you report, and the host then tells the orchestrator you are waiting on background work of your own.
+**Shell hygiene.** Create and edit files with the Write and Edit tools, never with `cat >` or a heredoc in the shell: a `cat > file` with no input, or a heredoc whose terminator does not line up, waits for input that never comes. A command that may run past three minutes (a test suite, a build) starts with `run_in_background: true` and its output redirected to a file, and you read it with `sleep 60; tail -n 5 <file>` polls until it has exited: the host moves any foreground command to the background after 180 s, and a `timeout` above 180000 ms does not prevent that. Never wait with `Monitor` (not among your tools) and never report with the run still going. A finite run the host moved to the background is polled the same way; a watch mode, a server or a run with no new output over two polls is hung, not working: do not wait for it, redo the step with the right tool, and name the command in your report's `## Notes`. You cannot stop it, it stays alive after you report, and the host then tells the orchestrator you are waiting on background work of your own.
 
 ## Output
 
