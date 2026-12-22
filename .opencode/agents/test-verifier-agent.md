@@ -240,7 +240,7 @@ issues_summary: { critical: 0, high: 1, medium: 1, low: 1, total: 3 }
 convergence_signal: { issues_critical_high: 1, ac_gaps: 1, iteration: 1 }
 ---
 
-# Test Verification — <feature title>
+# Test Verification — <feature_folder>
 
 ## Summary
 **What:** <what test suite was run and what it covers, one line>

@@ -139,7 +139,7 @@ status: VULNERABILITIES_FOUND   # or SECURE
 findings_summary: { critical: 0, high: 1, medium: 2, low: 0, total: 3 }
 ---
 
-# Security Review — <feature title>
+# Security Review — <feature_folder>
 
 ## Summary
 **What:** <what was reviewed and against which attack surface, one line>

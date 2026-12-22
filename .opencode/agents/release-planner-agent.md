@@ -110,7 +110,7 @@ status: ready   # or blocked
 risk_counts: { critical: 0, high: 1, medium: 1, low: 0 }
 ---
 
-# Deployment Plan — <feature title>
+# Deployment Plan — <feature_folder>
 
 ## Summary
 **What:** <what is being deployed, one line>

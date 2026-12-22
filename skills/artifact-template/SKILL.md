@@ -12,7 +12,7 @@ It governs four things only — the head block, the column sets of Disposition t
 
 ## 1. The Summary block
 
-Every artifact body opens with `## Summary` as its first section — after the `# <Title>` heading where the phase uses one, immediately after the frontmatter where it doesn't — and nothing else comes before the phase's own sections. Five bold labels, in this order, one line each, always all five present (a reviewer adds a sixth after `Open`, section 7):
+Every artifact body opens with `# <Phase> — <feature_folder>`, the folder name copied as it is: it carries the issue key and the slug, so a reader who has the file open knows which issue it belongs to without looking at its path. `## Summary` follows as the first section, and nothing else comes before the phase's own sections. Five bold labels, in this order, one line each, always all five present (a reviewer adds a sixth after `Open`, section 7):
 
 ```markdown
 ## Summary
@@ -33,6 +33,8 @@ Rules:
 - **`Next` is the only place the successor is named.** Name the agent that runs after this one; when the phase is terminal (`release-planner`, `documentation`), write `end of pipeline`; when the phase's own `status` blocks advancement, write `stop — <one-clause reason>`. No frontmatter field duplicates it — the orchestrator derives the next phase from which artifacts exist, not from a field the artifact declares about itself.
 - Write the block **last**, after the body is complete and the tallies are final — it describes what the artifact actually says, not what you set out to write.
 - **A cumulative artifact gets a cumulative Summary.** `03-implementation.md` is rewritten by every wave, loop iteration and re-run, and each rewrite carries the rest of the file forward — so the Summary must too. It describes the feature's state across every pass, with the current pass named at the end of `What`, never only the pass that happens to write it last: the orchestrator prints it verbatim at the gate, and a per-pass Summary on a cumulative file tells the human only what the last wave did.
+
+The heading rule also covers the files that carry no Summary (the three ledger files, `03-contracts.md`, `03-layer-<layer>.md`, `03-verify.md`). It does not cover text that leaves the run (`_qa-file.md`, `_qa-comment.md`, `_issues.md`, `_findings.md`, `_project-summary.md`), whose headings are written for their own reader, the project-wide files (`_lessons.md`, `_tech-debt.md`, `_qa-regression.md`, `_improvement-advisory.md`, ADRs), which belong to no one issue, or `run.md`.
 
 ## 2. Disposition table columns
 

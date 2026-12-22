@@ -282,7 +282,7 @@ The orchestrator's Risk Disposition Loop resolves every row at the plan gate, wi
 
 Every `constraints.md` row the loop writes carries a `Category` from [`constraint-taxonomy`](../../skills/constraint-taxonomy/SKILL.md)'s closed vocabulary; that is the orchestrator's job here, not yours.
 
-Before proceeding to Step 2c, write the four finalized contracts verbatim to `.kairos/<feature_folder>/03-contracts.md`, regardless of whether Step 2b found any mismatches. The layer agents read this file and never your prompt, and a later `verify`, `scope` or `close` reads it back instead of re-deriving the contracts. End the file with an empty `## File Ownership Overrides` section (`path → owning layer`): `verify` fills it when a shared file has no single owner, and every layer reads it before it edits anything. The plan's `## Files by Layer` table is where each layer finds its owned paths.
+Before proceeding to Step 2c, write the four finalized contracts verbatim to `.kairos/<feature_folder>/03-contracts.md`, regardless of whether Step 2b found any mismatches. The layer agents read this file and never your prompt, and a later `verify`, `scope` or `close` reads it back instead of re-deriving the contracts. Open the file with `# Contracts — <feature_folder>`. End the file with an empty `## File Ownership Overrides` section (`path → owning layer`): `verify` fills it when a shared file has no single owner, and every layer reads it before it edits anything. The plan's `## Files by Layer` table is where each layer finds its owned paths.
 
 
 ### Step 2c — Write the Plan, then Stop (step 3a)
@@ -300,6 +300,8 @@ layers_in_scope: [tests, backend, database]
 risk_counts: { critical: 0, high: 1, medium: 1, low: 0 }
 total_waves: 1
 ---
+
+# Implementation Plan — <feature_folder>
 
 ## Summary
 **What:** <what this plan builds, one line>
@@ -423,6 +425,8 @@ layers_to_fix: [backend]
 tests: { total: 14, passed: 12, failed: 2, coverage: 81, scope: full }   # verify and close only; omit on scope; coverage only when scope is full
 ---
 
+# Verification — <feature_folder>
+
 ## Mismatches
 
 | ID | Layer | Contract field | Expected | Found | Repeat |
@@ -503,7 +507,7 @@ changes_this_iteration:            # fix passes only — omit this field entirel
     resolved_by: "backend, src/routes/payments.js"
 ---
 
-# Phase 3 — Layered Implementation
+# Layered Implementation — <feature_folder>
 
 ## Summary
 **What:** <the feature's state across every pass, then this pass, one line — e.g. `Payments module: wave 1 of 2 done; this pass: schema and API layer`, or just what the layers built when there is a single pass>

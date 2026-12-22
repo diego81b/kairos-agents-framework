@@ -350,7 +350,7 @@ In **Full Mode**, write or update the ledger files under `.kairos/<feature_folde
 **`constraints.md`** — Add a new row for each constraint this phase elicited, and update the Status of any existing row your analysis acted on — one it answered, re-scoped, or contradicted. The full re-walk of every row belongs to `architect-agent` (first accounting pass) and `release-planner-agent` (final accounting); here, leave an untouched row exactly as you found it:
 
 ```markdown
-# Constraints
+# Constraints — <feature_folder>
 
 | ID | Constraint | Category | Source | Status | Updated by | Note |
 |----|-----------|----------|--------|--------|------------|------|
@@ -373,7 +373,7 @@ Freshly-surfaced Risks table rows are a separate case: when orchestrator-invoked
 **`open-questions.md`** — Add any unresolved questions from your analysis:
 
 ```markdown
-# Open Questions
+# Open Questions — <feature_folder>
 
 | ID | Question | Raised by | Status | Answered by | Answer |
 |----|---------|-----------|--------|-------------|--------|

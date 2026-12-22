@@ -175,6 +175,8 @@ contract_change: yes
 change_kind: code
 ---
 
+# Impact Assessment — <feature_folder>
+
 ## Summary
 **What:** <what this issue touches, one line>
 **Decision:** <the size and effort classification — matches `size` and `effort` in frontmatter; on a re-run, add what moved from the previous report (`M, was S: D2 adds three production files`) or `unchanged`>

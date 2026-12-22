@@ -146,6 +146,8 @@ step: green            # green | fix | refactor
 status: complete       # complete | partial | blocked
 ---
 
+# Frontend Layer — <feature_folder>
+
 ## Files
 
 | Path | Change | Step |

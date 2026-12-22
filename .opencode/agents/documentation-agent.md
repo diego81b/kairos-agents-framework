@@ -91,7 +91,7 @@ findings_summary: { critical: 0, high: 0, medium: 1, low: 0, total: 1 }
 files_to_write: 3   # rows of ## Docs Touched the write step would write; 0 when there are none
 ---
 
-# Documentation — <feature title>
+# Documentation — <feature_folder>
 
 ## Summary
 **What:** <which user-facing surfaces were documented, one line>

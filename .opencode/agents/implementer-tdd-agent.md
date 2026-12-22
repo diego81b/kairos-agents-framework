@@ -136,6 +136,8 @@ risk_counts: { critical: 0, high: 1, medium: 1, low: 0 }
 total_waves: 2
 ---
 
+# Implementation Plan — <feature_folder>
+
 ## Summary
 **What:** <what this plan builds, one line>
 **Decision:** <the implementation approach chosen, one clause — including the wave split when `total_waves` > 1>
@@ -316,6 +318,8 @@ coverage_summary: { line: 85, branch: 82, function: 88 }
 tdd_verification: { tests_generated: 12, red_phase_verified: true, green_phase_verified: true, refactor_completed: true }
 iteration_mode: { active: false, iteration: null }
 ---
+
+# Implementation — <feature_folder>
 
 ## Summary
 **What:** <the feature's state across every pass, then this pass, one line — e.g. `Auth module: waves 1-2 of 3 done; this pass: token refresh endpoints`, or just what was built when there is a single pass>

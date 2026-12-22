@@ -63,7 +63,7 @@ phase: context-extractor
 status: ready
 ---
 
-# Context — <feature title>
+# Context — <feature_folder>
 
 ## Summary
 **What:** <what was scanned and what the issue touches, one line>
@@ -135,7 +135,7 @@ Create `.kairos/<feature_folder>/ledger/constraints.md` with constraints extract
 
 Use the format:
 ```markdown
-# Constraints
+# Constraints — <feature_folder>
 
 | ID | Constraint | Category | Source | Status | Updated by | Note |
 |----|-----------|----------|--------|--------|------------|------|

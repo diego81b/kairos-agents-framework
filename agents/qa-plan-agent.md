@@ -249,7 +249,7 @@ delivery: comment   # comment, file or none, see step 7
 risk_counts: { critical: 0, high: 1, medium: 2, low: 0, total: 3 }
 ---
 
-# QA Plan — <feature title>
+# QA Plan — <feature_folder>
 
 ## Summary
 **What:** <what a human must verify by hand and why automation cannot, one line>

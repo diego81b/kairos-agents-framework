@@ -85,7 +85,7 @@ lessons_count: N
 log_entry_appended: true
 ---
 
-# Retrospective — <feature title>
+# Retrospective — <feature_folder>
 
 ## Summary
 **What:** <which feature run this retrospective covers, one line>

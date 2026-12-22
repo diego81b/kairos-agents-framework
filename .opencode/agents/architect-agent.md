@@ -203,7 +203,7 @@ behaviour_delta: no
 threat_rows: 0
 ---
 
-# Architecture — <feature title>
+# Architecture — <feature_folder>
 
 ## Summary
 **What:** <what this design covers, one line; when step 7 wrote `_issues.md`, add its path and the number of issues>
@@ -348,7 +348,7 @@ Then add any new architectural constraints (e.g. "Redis required in infrastructu
 **`decisions.md`** — Seed this file with your phase's decisions. Add a row for each significant choice. The table has six columns, `ID | Decision | Phase | Rationale | Constraint impact | Supersedes`. Leave `Supersedes` as `—` on every row you add: only the orchestrator fills it, when a human accepts a decision conflict at the gate. A decision that widens or narrows what the issue asked (more flows than it named, a criterion dropped or deferred, part of the work moved to another issue) opens its Decision cell with `Scope:`, e.g. `Scope: extends the lock to the 8 flows already shipped, issue named 6`. The orchestrator lists exactly those rows as the run's scope changes in `_tracking.md`, so a scope change without the prefix is invisible there, and a prefix on a decision that changes no scope is noise. A change of course is a new row, never an edit of an old one.
 
 ```markdown
-# Decisions
+# Decisions — <feature_folder>
 
 | ID | Decision | Phase | Rationale | Constraint impact | Supersedes |
 |----|---------|-------|-----------|-------------------|------------|

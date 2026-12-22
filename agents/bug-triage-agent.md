@@ -140,7 +140,7 @@ recommended_entry: quick-fix | full-pipeline | not-a-defect
 repro_patch: none | proposed | pending | kept | discarded
 ---
 
-# Bug Triage — <short symptom title>
+# Bug Triage — <feature_folder>
 
 ## Summary
 **What:** <the observed wrong behaviour vs what was expected, one line>

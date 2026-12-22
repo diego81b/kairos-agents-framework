@@ -168,7 +168,7 @@ issues_summary: { critical: 0, high: 2, medium: 1, low: 3, total: 6 }
 convergence_signal: { issues_critical_high: 2, iteration: 1 }
 ---
 
-# Code Review — <feature title>
+# Code Review — <feature_folder>
 
 ## Summary
 **What:** <what was reviewed, one line>

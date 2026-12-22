@@ -142,6 +142,8 @@ risk_counts: { critical: 0, high: 1, medium: 1, low: 0 }
 total_waves: 1
 ---
 
+# Implementation Plan — <feature_folder>
+
 ## Summary
 **What:** <what this plan builds, one line>
 **Decision:** <the implementation approach chosen, one clause — including the wave split when `total_waves` > 1>
@@ -281,6 +283,8 @@ next_wave: null
 iteration_mode: { active: false, iteration: null }
 tests_written: yes   # or no — whether this implementation wrote or changed any test file, per the Test Decision
 ---
+
+# Implementation — <feature_folder>
 
 ## Summary
 **What:** <the feature's state across every pass, then this pass, one line — e.g. `Auth module: waves 1-2 of 3 done; this pass: token refresh endpoints`, or just what was built when there is a single pass>
