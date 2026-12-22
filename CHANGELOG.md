@@ -30,6 +30,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Fixed
 
+- **`agents/orchestrator-agent.md`**, **`agents/pm-agent.md`**, **`agents/impact-assessment-agent.md`**, **`skills/orchestrator-closeout/SKILL.md`** — the recommended option is listed first also when several risks are asked at once. The order of one question could be reused for the next, so only the mark moved and the recommended choice showed second.
 - **`scripts/dashboard.mjs`** — an issue no longer offers a timeline that the page does not contain (`timeline left out (--no-timeline)`), and a date-only log line no longer moves an issue's last day backwards.
 - **`commands/setup.md`**, **`commands/usage.md`**, **`commands/dashboard.md`**, **`commands/view.md`** — the commands no longer pre-approve shell commands, file writes or skill calls, the broad permissions listed on the plugin screen. They work as before, but Claude Code may now ask you to confirm the script run, the configuration write or the skill call.
 
