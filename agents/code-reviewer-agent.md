@@ -202,7 +202,7 @@ Ordered by severity: critical first, then high, then medium, then low.
 - **ID** — stable per-issue handle (`I1`, `I2`, …) so the disposition loop and implementer can reference rows.
 - **Description** — what's wrong. Fold the file:line and category into it (e.g. `` `src/x.js:42` (security) — description text ``) so no location or category information is lost.
 - **Impact** — the severity scale (critical / high / medium / low). Same values as before; only the column name changed to match the universal shape.
-- **Mitigation/Fix** — a concrete fix suggestion for the issue. You already reason about what's wrong, so propose the remedy.
+- **Mitigation/Fix** — a concrete fix suggestion for the issue. You already reason about what's wrong, so propose the remedy. When it closes only part of the problem, what stays open is a row of its own (own ID, impact and cause), never a sentence in prose: only a row is asked and decided. A residual already dispositioned or in the ledger is not raised again.
 - **Disposition** — leave empty (`*(filled by gate)*`). The orchestrator's Risk Disposition Loop fills it from the human's per-row choice.
 
 Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic. In Review Wave Mode, close the body with the `## Ledger Update` block from §5 of the same skill.

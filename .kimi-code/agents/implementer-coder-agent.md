@@ -101,6 +101,8 @@ Produce a plan with (trim per Lean Mode above when applicable):
 - The Test Decision below
 - Risks or ambiguities that need clarification
 
+**Test count, at the gate and after it.** The plan's `## Summary` `What:` line ends with its `Tests:` count, so the gate shows it before any code exists. Under `## Test Decision` the plan writes `Drop first: <the tests you would cut if the person wants fewer, each with the mistake that would then go uncaught>`, or `Drop first: none` (no such line in a `3ab` run, which has no plan gate); never the only cover of an `AC-n`, nor a test a `constraints.md` row requires. A `decisions.md` row opening with `Tests not written:` names tests the person cut: do not write them. In 3b the approved list is what you write: a test beyond it needs a `constraints.md` row, a gate answer, a fix to a review row, or a mistake no listed test catches, and the Pass Log entry names it with that reason. The `## Summary` of the last planned wave says `Tests: planned N, written M` (new test methods).
+
 #### Test Decision
 
 Establish three facts first, each with its evidence:
@@ -145,7 +147,7 @@ total_waves: 1
 # Implementation Plan — <feature_folder>
 
 ## Summary
-**What:** <what this plan builds, one line>
+**What:** <what this plan builds, one line>; Tests: <N new methods, M new cases, K extended>
 **Decision:** <the implementation approach chosen, one clause — including the wave split when `total_waves` > 1>
 **Needs your attention:** <IDs of `critical`/`high` Risks rows, e.g. `R1 — see Risks`; `nothing above medium` if none>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>
@@ -187,6 +189,8 @@ Brief description of the implementation strategy.
 
 - `refund returns the charged amount`: red when the amount sent to Stripe is not the stored one
 - `refund of an unknown charge is rejected`: red when the missing-charge guard is dropped
+
+Drop first: <tests to cut if the person wants fewer, each with the mistake that would then go uncaught, or `none`>
 
 ## Estimated Complexity
 
@@ -287,7 +291,7 @@ tests_written: yes   # or no — whether this implementation wrote or changed an
 # Implementation — <feature_folder>
 
 ## Summary
-**What:** <the feature's state across every pass, then this pass, one line — e.g. `Auth module: waves 1-2 of 3 done; this pass: token refresh endpoints`, or just what was built when there is a single pass>
+**What:** <the feature's state across every pass, then this pass, one line — e.g. `Auth module: waves 1-2 of 3 done; this pass: token refresh endpoints`, or just what was built when there is a single pass; on the last planned wave add `Tests: planned N, written M`>
 **Decision:** <what was implemented and how, one clause>
 **Needs your attention:** <anything the reviewer must look at first across the whole feature, not only this pass — a test the Test Decision skipped and why, an untested path, a deviation from the plan; `none` if nothing>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>

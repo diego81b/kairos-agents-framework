@@ -58,7 +58,7 @@ When the orchestrator's invocation prompt states `review_wave: true`, you are ru
 Before proceeding, read all three ledger files:
 
 - `.kairos/<feature_folder>/ledger/constraints.md` — check for testing/coverage constraints (e.g. "> 80% line coverage required"); verify they are met. Also read every row whose `Category` is `VERIFICATION`: each names the `AC-n` it covers, and that is the only thing that puts a criterion in state 2 of the Acceptance Criteria Mapping below.
-- `.kairos/<feature_folder>/ledger/decisions.md` — note any decisions that affect test strategy
+- `.kairos/<feature_folder>/ledger/decisions.md` — note any decisions that affect test strategy; a row opening with `Tests not written:` names tests the person cut at the plan gate, and their absence is not an issue
 - `.kairos/<feature_folder>/ledger/open-questions.md` — answer any test-related questions from prior phases
 
 If the ledger does not exist, proceed without it.

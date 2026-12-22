@@ -123,8 +123,16 @@ function readTranscript(file) {
       // A response is written once per content block, each line repeating its usage: count it once.
       const key = m.id || o.uuid || `${file}:${byResponse.size}`
       const u = m.usage
-      const prev = byResponse.get(key) || { input: 0, output: 0, cacheWrite: 0, cacheRead: 0, model: null }
+      const prev = byResponse.get(key) || { input: 0, output: 0, cacheWrite: 0, cacheRead: 0, model: null, request: 0, advisor: [] }
+      // With an advisor call one response holds several requests: `iterations` lists them, and the top-level
+      // usage is the sum of the agent's own ('message'), so it is not the size of any one prompt.
+      const iterations = Array.isArray(u.iterations) ? u.iterations : []
+      const own = iterations.filter((i) => i?.type === 'message')
+      // The advisor's tokens are in no top-level field: they are read from its own iterations.
+      const advisor = iterations.filter((i) => i?.type === 'advisor_message')
       byResponse.set(key, {
+        request: Math.max(prev.request, ...own.map(promptSize)),
+        advisor: advisor.length >= prev.advisor.length ? advisor : prev.advisor,
         input: Math.max(prev.input, u.input_tokens || 0),
         output: Math.max(prev.output, u.output_tokens || 0),
         cacheWrite: Math.max(prev.cacheWrite, u.cache_creation_input_tokens || 0),
@@ -134,17 +142,36 @@ function readTranscript(file) {
     }
   }
   const total = { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 }
+  const advisor = []
   let peak = 0
   for (const r of byResponse.values()) {
-    // The prompt of one request is all its input tokens, cache reads and writes included.
-    peak = Math.max(peak, r.input + r.cacheWrite + r.cacheRead)
+    peak = Math.max(peak, r.request || r.input + r.cacheWrite + r.cacheRead)
+    for (const a of r.advisor) {
+      advisor.push({ model: a.model || 'unknown', calls: 1, input: a.input_tokens || 0, output: a.output_tokens || 0, cacheWrite: a.cache_creation_input_tokens || 0, cacheRead: a.cache_read_input_tokens || 0 })
+    }
     total.input += r.input
     total.output += r.output
     total.cacheWrite += r.cacheWrite
     total.cacheRead += r.cacheRead
     if (r.model && r.model !== '<synthetic>') models.set(r.model, (models.get(r.model) || 0) + 1)
   }
-  return { total, models, turns: byResponse.size, first, last, firstUser, agentSetting, peak }
+  return { total, models, turns: byResponse.size, first, last, firstUser, agentSetting, peak, advisor: byModel(advisor) }
+}
+
+// The prompt of one request is all its input tokens, cache reads and writes included.
+function promptSize(u) {
+  return (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0)
+}
+
+// Advisor usage summed per advisor model.
+function byModel(entries) {
+  const map = new Map()
+  for (const e of entries) {
+    const sum = map.get(e.model) || { model: e.model, calls: 0, input: 0, output: 0, cacheWrite: 0, cacheRead: 0 }
+    for (const k of ['calls', 'input', 'output', 'cacheWrite', 'cacheRead']) sum[k] += e[k]
+    map.set(e.model, sum)
+  }
+  return [...map.values()]
 }
 
 // What the model should have been: the model settings first, in the order the orchestrator reads them
@@ -234,7 +261,7 @@ function summarize(t, agentType, frontmatterOnly = false) {
     verdict = ranked.every(([m]) => family(m) === exp.alias) ? 'ok' : `expected ${exp.alias} (${exp.source})`
   }
   return {
-    model, verdict, turns: t.turns, peak: t.peak, ...t.total,
+    model, verdict, turns: t.turns, peak: t.peak, ...t.total, advisor: t.advisor,
     start: t.first, seconds: t.first !== null && t.last !== null ? Math.round((t.last - t.first) / 1000) : null,
   }
 }
@@ -264,6 +291,7 @@ function groupLayered(list) {
     verdict: flags.length ? flags.join('; ') : members.some((m) => m.verdict === 'ok') ? 'ok' : '',
     turns: sumOf('turns'),
     peak: Math.max(...members.map((m) => m.peak)),
+    advisor: byModel(members.flatMap((m) => m.advisor)),
     input: sumOf('input'), output: sumOf('output'), cacheWrite: sumOf('cacheWrite'), cacheRead: sumOf('cacheRead'),
     start: Math.min(...members.map((m) => m.start ?? Infinity)),
     seconds: timed.length ? timed.reduce((a, m) => a + m.seconds, 0) : null,
@@ -318,6 +346,19 @@ if (feature && primary.length) {
   }
   out.push('')
   out.push('A transcript holds one session whatever was said in it: this row also covers any other feature run in the same session and any conversation after the run, so read it as an upper bound for this feature.')
+}
+
+// Printed only when an advisor was called, so a report without one reads as before.
+const isPrimary = (r) => r.agent === 'primary session'
+const advisorRows = [['agent calls', rows.filter((r) => !isPrimary(r))], ['orchestrator session', rows.concat(primary).filter(isPrimary)]]
+  .flatMap(([where, list]) => byModel(list.flatMap((r) => r.advisor)).map((a) => ({ where, ...a })))
+if (advisorRows.length) {
+  out.push('')
+  out.push('Advisor calls (a second model reading the whole context; its tokens are in no figure above):')
+  out.push('')
+  out.push('| Where | Advisor model | Calls | Input | Output | Cache write | Cache read |')
+  out.push('|-------|---------------|-------|-------|--------|-------------|------------|')
+  for (const a of advisorRows) out.push(`| ${a.where} | ${a.model} | ${a.calls} | ${n(a.input)} | ${n(a.output)} | ${n(a.cacheWrite)} | ${n(a.cacheRead)} |`)
 }
 
 // A relative --write names a path under the project's .kairos/, so resolve it from the nearest folder at or above

@@ -111,6 +111,8 @@ Produce a plan with (trim per Lean Mode above when applicable):
 - External dependencies to install
 - Risks or ambiguities that need clarification
 
+**Test count, at the gate and after it.** The plan's `## Summary` `What:` line ends with its `Tests:` count, so the gate shows it before any code exists. Under `## Test Cases` the plan writes `Drop first: <the tests you would cut if the person wants fewer, each with the mistake that would then go uncaught>`, or `Drop first: none`; never the only cover of an `AC-n`, nor a test a `constraints.md` row requires. A `decisions.md` row opening with `Tests not written:` names tests the person cut: do not write them. In 3b the approved list is what you write: a test beyond it needs a `constraints.md` row, a gate answer, a fix to a review row, or a mistake no listed test catches, and the Pass Log entry names it with that reason. The `## Summary` of the last planned wave says `Tests: planned N, written M` (new test methods).
+
 **DO NOT write any file until the plan is explicitly approved.**
 
 #### Wave Splitting (mandatory when plan is large)
@@ -139,7 +141,7 @@ total_waves: 2
 # Implementation Plan — <feature_folder>
 
 ## Summary
-**What:** <what this plan builds, one line>
+**What:** <what this plan builds, one line>; Tests: <N new methods, M new cases, K extended>
 **Decision:** <the implementation approach chosen, one clause — including the wave split when `total_waves` > 1>
 **Needs your attention:** <IDs of `critical`/`high` Risks rows, e.g. `R1 — see Risks`; `nothing above medium` if none>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>
@@ -171,6 +173,9 @@ Brief description of the implementation strategy.
 | createCharge succeeds with valid card | happy_path | locks in the successful charge response shape returned to the caller |
 | createCharge fails with expired card | error | locks in that an expired card is rejected before Stripe is called, not after |
 | createCharge rejects amount=0 | boundary | locks in the zero-amount guard so a future refactor can't silently drop it |
+
+Tests: 3 new methods, 0 new cases, 0 extended, for 2 AC-n
+Drop first: <tests to cut if the person wants fewer, each with the mistake that would then go uncaught, or `none`>
 
 `Intent` is a one-line statement of the specific behavior this test locks in — PROOF principle 4's "ogni test con intent dichiarato." It must name the mistake in the lines this change writes that turns the test red, not restate the test's own name. `test-verifier-agent` cross-checks this against the actual assertion.
 
@@ -322,7 +327,7 @@ iteration_mode: { active: false, iteration: null }
 # Implementation — <feature_folder>
 
 ## Summary
-**What:** <the feature's state across every pass, then this pass, one line — e.g. `Auth module: waves 1-2 of 3 done; this pass: token refresh endpoints`, or just what was built when there is a single pass>
+**What:** <the feature's state across every pass, then this pass, one line — e.g. `Auth module: waves 1-2 of 3 done; this pass: token refresh endpoints`, or just what was built when there is a single pass; on the last planned wave add `Tests: planned N, written M`>
 **Decision:** <TDD verdict in one clause, e.g. `RED and GREEN both verified, REFACTOR complete`>
 **Needs your attention:** <anything the reviewer must look at first across the whole feature, not only this pass — a skipped test, an `unknown` verification, a deviation from the plan; `none` if nothing>
 **Open:** <ledger IDs of the questions this phase leaves open, e.g. `Q3, Q7 — see ledger/open-questions.md`; `none` when it leaves none>

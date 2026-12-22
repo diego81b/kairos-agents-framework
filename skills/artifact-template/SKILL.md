@@ -155,6 +155,8 @@ Read by `code-reviewer-agent`, `test-verifier-agent` and `security-reviewer-agen
 
 `Extra:`, `Issue:` and `Design:` rows are decisions for a person, so their `Mitigation/Fix` holds the alternatives (§6): for `Extra:`, keep it (add the criterion) or take it out of the diff; for `Issue:`, add the criterion and fix it, accept it as it is, or move it to a later slice; for `Design:`, change the design, accept, or later slice. A `Work:` row's Fix is one concrete action. `security-reviewer-agent` writes `Work:`, `Design:` (a threat the architecture left open) and `Unsure:` only, and is never narrowed by this section: a `high` security row is a `Work:` row whatever else is true.
 
+**A hole left open is a row.** When a row's `Mitigation/Fix` closes only part of what the row describes, the part left open is a row of its own, with its own impact and cause, worded so it reads alone (§6). The paragraph under a table explains a row and never holds an open defect: *the fix closes the leak only, an edited project number still redirects the comment* is a second row. A residual a person already dispositioned, or a ledger row already records, is not raised again.
+
 **Evidence before the label.** A cause is a claim, so test it with a check that costs seconds and can prove it wrong. `Unsure:` is never where you stop because a check is tedious: run it, or name the datum that would settle it and who holds it.
 
 | Claim | The check that can refute it | If it fails |
