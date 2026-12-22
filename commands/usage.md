@@ -1,6 +1,5 @@
 ---
 description: Show which model each KAIROS agent really used and how many tokens it spent, measured from the session transcripts
-allowed-tools: Bash
 ---
 
 # KAIROS Usage — model and tokens per agent

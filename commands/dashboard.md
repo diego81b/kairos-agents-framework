@@ -1,6 +1,6 @@
 ---
 description: Read-only dashboard over the .kairos folders of one or more projects, rendered as one HTML page
-allowed-tools: Bash, Read, Skill, Artifact, AskUserQuestion
+allowed-tools: Read, Artifact, AskUserQuestion
 ---
 
 # KAIROS Dashboard — status, tokens, time and gates across issues

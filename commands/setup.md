@@ -1,6 +1,6 @@
 ---
 description: Guided KAIROS setup — per-tier models, or a pipeline profile and the close-out answers, written to .kairos-cfg/config (this project or your home folder)
-allowed-tools: AskUserQuestion, Read, Write, Edit, Glob, Grep, Bash
+allowed-tools: AskUserQuestion, Read, Glob, Grep
 ---
 
 # KAIROS Setup — guided configuration

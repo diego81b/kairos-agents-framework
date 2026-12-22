@@ -1,6 +1,6 @@
 ---
 description: Render one KAIROS phase artifact as a synthetic, human-readable HTML page
-allowed-tools: Read, Glob, Artifact, Skill, AskUserQuestion
+allowed-tools: Read, Glob, Artifact, AskUserQuestion
 ---
 
 # KAIROS View — synthetic HTML for one phase artifact
