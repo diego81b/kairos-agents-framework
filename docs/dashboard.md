@@ -1,6 +1,6 @@
 # Dashboard
 
-`/kairos:dashboard` reads the `.kairos/` folders of one or more projects on your machine and renders one self-contained HTML page: where every issue stands, what it cost in tokens, how long it took, and how often KAIROS asked you something. It is read-only. Nothing is written inside any `.kairos/` folder, no model is involved and no number is retyped: `scripts/dashboard.mjs` counts what is on disk.
+`/kairos:dashboard` reads the `.kairos/` folders of one or more projects on your machine and renders one self-contained HTML page: where every issue stands, what it cost in tokens and how often KAIROS asked you something. It is read-only. Nothing is written inside any `.kairos/` folder, no model is involved and no number is retyped: `scripts/dashboard.mjs` counts what is on disk.
 
 Claude Code only, because it is a plugin command. The script itself is plain Node 18 or later with no dependencies, so `node scripts/dashboard.mjs` runs anywhere you have the repository.
 
@@ -26,11 +26,21 @@ The search finds `<project>/.kairos/<feature_folder>/ledger/run.md`. It skips `n
 
 ## What it shows
 
-**Per issue (a snapshot).** The feature folder, run status, the last phase reached, whether a gate is waiting for you (`gate_pending` in `ledger/run.md` is not `-`), effort and size, the run number and how many earlier runs were archived, areas, tokens as a total per issue (per model only in the aggregate table and in `--json`), open questions and open constraints, the acceptance criteria by state (`covered`, `manual`, `gap`, `changed`, `dropped`, `later`, `pending`), review loop iterations and fix passes.
+The page opens in a dark theme whatever the system or the viewer is set to. `Light theme`, top right, switches it until the next reload.
 
-**Aggregates.** Issues by status, tokens by agent, by model and by size. The size table is there to calibrate sizes: for each of `XS` to `XL`, how many issues, mean tokens, mean elapsed days and mean gates asked.
+**Four figures on top.** Issues found (and in how many projects), runs waiting for you, tokens, and how many times KAIROS stopped to ask you something.
 
-**Log and trend.** From the `## Log` of each `_tracking.md`: elapsed time per phase, gates asked against gates that `continued automatically`, the off-recommendation rate, loop iterations, fix passes, Escalates and events logged `after run`. A weekly trend (tokens, issues closed, mean elapsed days, asked against automatic gates) and a timeline per issue.
+**Waiting for you.** Listed only when a gate is open (`gate_pending` in `ledger/run.md` is not `-`).
+
+**Issues.** One row each: the issue number and title read from the folder name, status, size, tokens, open points (questions plus constraints still open) and the date of the last logged event. The size column shows the effort level when the run recorded no size. The newest 25 rows are shown, `Show all` opens the rest, and filters and sorting work on all of them. A click on a row opens its details: the folder name, last phase, areas, runs, acceptance criteria by state (`covered`, `manual`, `gap`, `changed`, `dropped`, `later`, `pending`), open points, tokens with cache read, review rounds, how often it asked you, first and last day, and the log when the page was built with timelines.
+
+**Tokens** by agent and by model.
+
+**Typical cost by size.** For each of `XS` to `XL`: how many issues, the median tokens and the lowest and highest. Use the median to judge an estimate; the ranges overlap widely, so one issue says little.
+
+**Weekly trend.** Issues active and closed, tokens, gates asked and gates that continued on their own.
+
+**How the runs went.** Five counts read from the logs, each with one line saying what it means: review results after a fix, fix rounds, escalations, events logged after a run closed, and answers that differed from the recommended option. Missing token data, unreadable log lines and legacy folders are listed under it, only when there are any.
 
 ## Data sources
 
@@ -44,10 +54,10 @@ The search finds `<project>/.kairos/<feature_folder>/ledger/run.md`. It skips `n
 
 ## How the numbers are read
 
-- **Elapsed includes human wait.** The time between two log lines is the time the run waited for you as much as the time agents worked. It is labeled `elapsed`, never `work time`. A date-only timestamp (`2026-10-10`) counts in whole days, and any total that includes one is marked with `~`. A timestamp of `unknown` is ignored for times.
+- **No durations.** The page shows days, never how long something took. Log stamps are often a date with no time and always include the wait for a person, so a duration computed from them was wrong, sometimes below zero. A timestamp of `unknown` is ignored for dates.
 - **Gates.** A line counts as `continued automatically` when it says so; as asked when its phase or verdict names a gate or its choice is an answer (`Approve`, `Request changes`, `Stop`, `Start`). Log lines are free text written by a model, so these are counts by pattern, good for a trend and not for an audit.
 - **Off-recommendation rate.** Lines with `off-recommendation:` set to anything but `none`, over the lines that carry the key at all.
-- **Tokens.** Taken from `_usage.md` as written by `scripts/usage.mjs`. The four buckets stay apart; cache reads are shown separately because they dwarf the rest and cost far less. The orchestrator's own session row is an upper bound and stays out of the totals. A folder with no `_usage.md` shows `n/a`, never zero.
+- **Tokens.** Taken from `_usage.md` as written by `scripts/usage.mjs`. The figure shown is input, output and cache write together; cache reads are shown beside it because they dwarf the rest and cost far less. `--json` keeps the four buckets apart. The orchestrator's own session row is an upper bound and stays out of the totals. A folder with no `_usage.md` shows `n/a`, never zero.
 - **A line the parser cannot read** (no date and not `unknown`) is skipped and counted as `unreadable lines`. It never stops the run.
 - **Legacy folders.** A folder with no `ledger/run.md`, or with `_recap.md` or `ledger/audit-log.md`, comes from KAIROS before 8.5. It is listed as `legacy` and not parsed.
 

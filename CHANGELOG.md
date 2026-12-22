@@ -12,6 +12,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Changed
 
+- **`scripts/dashboard.mjs`**, **`docs/dashboard.md`**, **`docs/customizing.md`** — redesigned dashboard page. One row per issue with number, title, status, size, tokens, open points and last day; a click opens the details. The newest 25 issues show first. The page opens in a dark theme, with a button for the light one. Cost by size shows the median and the range, and every count under "How the runs went" says what it means. The page is also much smaller.
 - **`agents/orchestrator-agent.md`**, **`skills/orchestrator-layered/SKILL.md`** — Layered Mode is no longer offered. It runs only when you ask for it: `layered mode` in the launch prompt or at a gate, `Add: implementer-lead-agent` on the issue, or the manual pipeline; the cost note and confirmation stay. On the runs measured it was slower than one implementer for about the same tokens. To make room, the orchestrator's layer agent list and retry clamp paragraph are shorter.
 - **`docs/setup/claude-code.md`**, **`docs/overview.md`**, **`docs/workflow.md`**, **`docs/agents.md`**, **`docs/faq.md`**, **`docs/whats-new.md`**, **`docs/agent-files-team.md`**, **`docs/setup/*.md`**, **`README.md`** — say Layered Mode is opt-in, how to ask for it and what was measured.
 - **`agents/impact-assessment-agent.md`** — no longer mentions the Layered Mode offer.
@@ -23,8 +24,13 @@ All notable changes to KAIROS Framework are documented in this file.
 - **`skills/orchestrator-review/SKILL.md`**, **`skills/orchestrator-layered/SKILL.md`** — a fix pass may correct the changelog without it counting as a file outside the plan; a Layered Mode fix pass that concerns only the changelog calls no layer.
 - **`docs/workflow.md`**, **`docs/customizing.md`**, **`docs/skills-mcp.md`**, **`docs/agents.md`**, **`docs/whats-new.md`**, **`docs/faq.md`**, **`docs/setup/*.md`** — describe the rule and the new setting.
 
+### Removed
+
+- **`scripts/dashboard.mjs`** — the "Issues by status" and "Elapsed per phase" tables, every elapsed-days figure and the separate effort column, from the page and, for the durations, from `--json` too. A duration read from the log was unreliable and could be negative.
+
 ### Fixed
 
+- **`scripts/dashboard.mjs`** — an issue no longer offers a timeline that the page does not contain (`timeline left out (--no-timeline)`), and a date-only log line no longer moves an issue's last day backwards.
 - **`commands/setup.md`**, **`commands/usage.md`**, **`commands/dashboard.md`**, **`commands/view.md`** — the commands no longer pre-approve shell commands, file writes or skill calls, the broad permissions listed on the plugin screen. They work as before, but Claude Code may now ask you to confirm the script run, the configuration write or the skill call.
 
 ---

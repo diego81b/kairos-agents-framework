@@ -186,7 +186,7 @@ Two things are not verified, which is why the first run matters. The docs say th
 
 ## Seeing all your runs: the dashboard
 
-`/kairos:dashboard [root ...] [--since <date>] [--project <name>]` renders the `.kairos/` folders it finds under the roots (default: the current folder) as one HTML page: status per issue, tokens, elapsed time, gates asked against gates continued automatically, and a weekly trend. It reads files and writes nothing inside `.kairos/`, and it has no setting: the options are the command's arguments. `.kairos/` is local, so the view covers this machine only. See [Dashboard](/dashboard).
+`/kairos:dashboard [root ...] [--since <date>] [--project <name>]` renders the `.kairos/` folders it finds under the roots (default: the current folder) as one HTML page: status per issue, tokens, open points, gates asked against gates continued automatically, and a weekly trend. It reads files and writes nothing inside `.kairos/`, and it has no setting: the options are the command's arguments. `.kairos/` is local, so the view covers this machine only. See [Dashboard](/dashboard).
 
 ## Changing an agent
 
