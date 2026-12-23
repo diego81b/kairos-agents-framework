@@ -1,7 +1,7 @@
 ---
 name: orchestrator-agent
 description: "Master coordinator for KAIROS Framework. Routes feature requests to specialist subagents and orchestrates the workflow."
-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, Agent, Skill, Artifact, mcp__claude_ai_Outline_Dilaxia__fetch
+tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, Agent, Skill, Artifact, ToolSearch
 model: opus
 ---
 

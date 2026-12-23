@@ -33,7 +33,9 @@ Each `agents/*.md` is Markdown with YAML frontmatter (`name`, `description`, `to
 
 **Kimi Code mirror (`.kimi-code/agents/`).** Same discipline. Frontmatter is near-identical: `name:`, `description:`, `tools:` copy unchanged; only `model: opus` → `model_preference: primary` and `model: sonnet` or `haiku` → `model_preference: secondary` (symbolic, never concrete Claude ids). Mapping in `docs/setup/kimi-code.md`.
 
-Rules for both: any edit to an `agents/*.md` body or frontmatter is mirrored in the same change, except Claude Code only fields (`effort:`, `Skill` and `Artifact` in the orchestrator's `tools:`), which stay out of the mirrors; adding or removing a core agent adds or removes both counterparts; also update `docs/agent-files.md` (and `docs/agent-files-team.md` for team files), which embed the raw agent Markdown. `agents/team/` is deliberately not mirrored (nobody has run Layered Mode on OpenCode or Kimi); do not add it without a run showing the dispatch pattern works there.
+Rules for both: any edit to an `agents/*.md` body or frontmatter is mirrored in the same change, except Claude Code only fields (`effort:`, `ToolSearch` in any `tools:`, `Skill` and `Artifact` in the orchestrator's), which stay out of the mirrors; adding or removing a core agent adds or removes both counterparts; also update `docs/agent-files.md` (and `docs/agent-files-team.md` for team files), which embed the raw agent Markdown. `agents/team/` is deliberately not mirrored (nobody has run Layered Mode on OpenCode or Kimi); do not add it without a run showing the dispatch pattern works there.
+
+An agent whose `tools:` names MCP tools (the orchestrator through `Artifact`) also lists `ToolSearch`: without it Claude Code loads every one of those schemas into each turn (measured: about 18K tokens per turn on `test-verifier-agent`). `tools:` never names a connector tied to one company.
 
 ## Pipeline
 

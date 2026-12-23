@@ -381,7 +381,7 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 **Skills** — invoke via `Skill` tool when available:
 - `verify` — run the app and observe real behavior before signing off
 
-**MCP Tools** — use these tools directly when the MCP is connected:
+**MCP Tools** — use these tools directly when the MCP is connected (one listed as deferred counts: load it first):
 - `take_screenshot` (via Chrome DevTools MCP) — visual verification post-implementation
 - `get_console_message` / `list_console_messages` (via Chrome DevTools MCP) — catch JS runtime errors
 - `list_network_requests` (via Chrome DevTools MCP) — verify API calls match expectations

@@ -1,7 +1,7 @@
 ---
 name: teammate-frontend-agent
 description: "Frontend layer of Layered Mode: implements UI components and client code per contract. Called by orchestrator-agent as a plain subagent (stages green, fix, refactor)."
-tools: Read, Write, Edit, Bash, Grep, Glob, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*
+tools: Read, Write, Edit, Bash, Grep, Glob, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*, ToolSearch
 model: sonnet
 effort: medium
 model_note: "Implementation-only - use cheap model, follows precise instructions"
@@ -200,7 +200,7 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 **Skills** — invoke via `Skill` tool when available:
 - `verify` / `run` — verify component behavior in a real browser
 
-**MCP Tools** — use these tools directly when the MCP is connected:
+**MCP Tools** — use these tools directly when the MCP is connected (one listed as deferred counts: load it first):
 - `take_screenshot` (via Chrome DevTools MCP) — visual verification of UI
 - `get_console_message` (via Chrome DevTools MCP) — catch runtime errors
 - `list_network_requests` (via Chrome DevTools MCP) — verify API integration

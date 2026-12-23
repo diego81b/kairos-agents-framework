@@ -1,7 +1,7 @@
 ---
 name: test-verifier-agent
 description: "Verifies test quality, coverage adequacy, assertion strength, determinism, and TDD compliance. Loops back to implementer with actionable findings."
-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*
+tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*, ToolSearch
 model: sonnet
 effort: medium
 ---
@@ -378,7 +378,7 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 **Skills** — invoke via `Skill` tool when available:
 - `verify` — run the app and observe real behavior before signing off
 
-**MCP Tools** — use these tools directly when the MCP is connected:
+**MCP Tools** — use these tools directly when the MCP is connected (one listed as deferred counts: load it first):
 - `take_screenshot` (via Chrome DevTools MCP) — visual verification post-implementation
 - `get_console_message` / `list_console_messages` (via Chrome DevTools MCP) — catch JS runtime errors
 - `list_network_requests` (via Chrome DevTools MCP) — verify API calls match expectations
