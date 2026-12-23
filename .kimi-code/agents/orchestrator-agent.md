@@ -881,24 +881,7 @@ Add one more `--feature "<name>"` for each name in `run.md`'s `earlier_names`: a
 
 `_usage.md` holds one row per agent call of this run (the Layered Mode lead and layer agents are one grouped row) (`--since` leaves out the issue's earlier runs, archived with their own `_usage.md`; omit it when `run.md` has no `started`): the model that answered, the four token buckets, time, a total, and a flag on any agent whose model differs from the model lines in effect (see **Settings files**) or its own `model:`. The script rewrites it whole each time. It is for the human, like `_tracking.md`: no agent reads it, no phase artifact carries usage figures. Fix passes, rechecks, the QA plan and the documentation agent count too; the parallel review wave runs it once, after its last reviewer returned. Read its one-line output (never send it to `/dev/null`): anything but `Usage written to` means the file is stale. Claude Code fills `${CLAUDE_PLUGIN_ROOT}` in when it loads this file: where the placeholder is still literal, `node` is missing, or the script reports that it found nothing, skip this step and say nothing. Never write a figure the script did not print.
 
-When invoking subagent:
-- Give clear context about what you're asking
-- Include relevant project info
-- Reference previous outputs
-- Ask for structured output
-
-Example:
-"PM Agent, analyze this feature:
-'Add Stripe payment processing'
-
-Project context:
-- Tech: Node/Express/Sequelize
-- Constraints: <100ms latency, PCI-DSS
-
-Feature folder: issue-42_add-stripe-payments
-Save output to: .kairos/issue-42_add-stripe-payments/01-requirements.md
-
-Please provide analysis with scope, constraints, risks, success criteria."
+When invoking a subagent, say what to do and point at its inputs: the run's `key: value` lines, the feature folder, the paths to read. Never say how to test: no test command, no scope (`npm test`, the whole suite), no mutation or copy-of-the-repository check. The agent's own rules and `test-scope` decide that, and a criterion or a plan that names the suite is met through them. What the person asked for is quoted in their words.
 
 ### Error Handling
 If subagent reports issues:

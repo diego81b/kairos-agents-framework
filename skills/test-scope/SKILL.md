@@ -18,7 +18,7 @@ A whole suite mostly re-tests code this change did not touch, and the answer it 
 
 ## 2. Who runs what
 
-Every agent runs the files or the related rung. Nobody owns a full run.
+Every agent runs the files or the related rung. Nobody owns a full run unless a trigger below buys one.
 
 | Agent | Runs |
 |-------|------|
@@ -32,7 +32,9 @@ Every agent runs the files or the related rung. Nobody owns a full run.
 **The full suite runs only when** any of these holds:
 - the change touches a file no test imports directly: a manifest or lockfile, a build or test configuration (`tsconfig`, `jest.config.*`, `vitest.config.*`, `pytest.ini`, `conftest.py`, `go.mod`), a shared test helper, fixture or setup file, a migration or a schema file;
 - `test-changed` is `off` (section 4);
-- the person's prompt or a constraint row asks for the full suite by name.
+- the person, an acceptance criterion or a constraint row asks for the full suite by name.
+
+**A trigger buys one full run, not one per stage.** The last planned wave of the first pass runs it (a one-wave or coder pass included; in Layered Mode, the lead's `close` of that wave). Earlier waves, fix passes, loop iterations and rechecks stay on files or related while the same trigger still holds, and a verifier that has that run reuses it. Two cases buy one more: a later pass that itself changes a trigger file, and a `final_pass: true` run after the code changed, when a criterion or a constraint row names the suite. `test-changed: off` is the exception: every stop runs the full suite. When code changed after the last full run, the verifier's row for a criterion that names the suite says so.
 
 When you cannot tell which rung applies, take the narrower one you can justify by name (a changed file and the test that imports it), write in the report what it may miss, and never widen to the full suite to hide the doubt. What the full suite adds, a regression in code the change never touched, is the project's CI to catch: KAIROS reports the related tests as the last run, and says so.
 
@@ -104,6 +106,6 @@ Before a run that needs something outside the code (a database, a service, a con
 
 ## 9. A run that may take longer than three minutes
 
-The host moves a foreground command to the background once it has run 180 seconds, and a `timeout` above 180000 ms does not stop that: the call returns `moved to the background` while the run goes on, and `Monitor`, the tool the host suggests for waiting, is not among your tools. So a test, build or restore that can pass three minutes starts with `run_in_background: true` and its output redirected to a file, and you read it with short foreground polls, `sleep 60; tail -n 5 <file>`, each well under 180 seconds, until the process has exited and the file holds the result line. Never use `Monitor`, never poll in a loop that can itself pass 180 seconds, and never report with the run still going.
+The host moves a foreground command to the background once it has run 180 seconds, and a `timeout` above 180000 ms does not stop that: the call returns `moved to the background` while the run goes on, and `Monitor`, the tool the host suggests for waiting, is not among your tools. So a test, build or restore that can pass three minutes starts with `run_in_background: true` and its output redirected to a file, and you read it with short foreground polls, `sleep 60; tail -n 5 <file>`, until the process has exited and the file holds the result line. Never sleep longer than that: a three-minute sleep sits on long after the run has ended. Never use `Monitor`, never poll in a loop that can itself pass 180 seconds, and never report with the run still going.
 
 A command the host moved to the background on its own is the same case when it is a finite run (a test suite, a build): poll its output file the same way. It is hung, not working, when it is a watch mode or a server, or when two polls a minute apart show no new output: stop waiting, redo the step with the right tool and name the command in the report. A run that is still going when you must report is also named there.
