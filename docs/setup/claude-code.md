@@ -210,6 +210,10 @@ You can also point it at `_tracking.md`, the orchestrator's own tracking file fo
 `/kairos:view` publishes an Artifact, which needs the `Artifact` and `Skill` tools. `orchestrator-agent` grants both, so the command works in a session started with `claude --agent kairos:orchestrator-agent`, and in a plain session. The other 16 core agents grant neither: if you `@`-mention one mid-conversation, Claude Code dispatches it as a subagent restricted to its own `tools:` frontmatter and the command fails to publish. Same root cause as the `AskUserQuestion` loss described in Step 3 above; exit and relaunch from the primary session if you hit it. The command also needs a Claude Code version that ships the Artifact tool, and Artifacts turned on in settings.
 :::
 
+## Optional: project documentation
+
+The analysis agents read the repository's `docs/`. They can also read an Outline server, when your project's `CLAUDE.md` says the documentation is there. Setup is under [Project documentation](/skills-mcp#project-documentation-outline).
+
 ## Secrets guard (plugin hook)
 
 A plugin install registers one hook, `hooks/hooks.json`, that runs `scripts/secrets-guard.mjs` before every Read, Grep, Bash and PowerShell call. It refuses a call that would read a credential file or print an environment value, so the value does not reach the model provider. It exists because a session once read a `.env` file into the conversation, and once a value is there the only fix is rotating it.

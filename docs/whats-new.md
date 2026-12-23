@@ -23,6 +23,14 @@ Because most answers are "take the recommended one", the recommendation has to c
 
 Agents doing the same kind of work now share a model and an effort, and you change them with one line per group (`model.reviewers: opus`, `effort.reviewers: high`). `pm-agent` moved to Opus, the three delivery agents to Haiku at `high`, and every agent but the orchestrator ships its effort, so what the agents spend no longer depends on the effort of your session. See [Models and effort](/customizing#models-and-effort).
 
+## Less loaded on every turn (10.2)
+
+Agents that use MCP tools now load a tool's description only when they use it. With browser servers connected, the first call of `test-verifier-agent` went from 48K to 30K tokens, and the orchestrator no longer carries every artifact tool on each turn. [Keeping token use down](/customizing#keeping-token-use-down) lists what else a session carries, and what you can do about it.
+
+## The project documentation is read (10.2)
+
+`impact-assessment-agent`, `bug-triage-agent` and `context-extractor-agent` read the repository's `docs/` before they describe or judge a behaviour, and an Outline server when your project's `CLAUDE.md` says the documentation is there. See [Project documentation](/skills-mcp#project-documentation-outline).
+
 ## One configuration file
 
 Everything you can set lives in `.kairos-cfg/config`: the models, the dial, the manual QA answer, the QA plan folder, the related-tests command and two close-out answers (`cleanup` and `project-summary`, so the two questions at the end of a run can be answered once for good). One `key: value` per line, committed with the project, written by `/kairos:setup` for the model lines. [Configuring KAIROS](/customizing) now opens with the five things most people want to change, lists every key with the place that wins, and ends with a troubleshooting table.

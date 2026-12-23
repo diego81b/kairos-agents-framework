@@ -89,7 +89,10 @@ export default defineConfig({
           { text: 'OpenCode', link: '/setup/opencode' },
           { text: 'Kimi Code', link: '/setup/kimi-code' },
           { text: 'Pipeline Templates', link: '/setup/templates' },
-          { text: 'Customizing KAIROS', link: '/customizing' }
+          { text: 'Customizing KAIROS', link: '/customizing' },
+          { text: 'Models and effort', link: '/customizing#models-and-effort' },
+          { text: 'Project documentation (Outline)', link: '/skills-mcp#project-documentation-outline' },
+          { text: 'Keeping token use down', link: '/customizing#keeping-token-use-down' }
         ]
       },
       {

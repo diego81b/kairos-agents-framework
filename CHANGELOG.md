@@ -21,6 +21,7 @@ All notable changes to KAIROS Framework are documented in this file.
 - **`scripts/usage.mjs`** — reads the group lines when it checks which model an agent should have run on.
 - **`.opencode/agents/`**, **`.kimi-code/agents/`** — same model changes; `effort:` stays out of both mirrors.
 - **`docs/setup/*.md`**, **`docs/workflow.md`**, **`docs/whats-new.md`** — describe the groups and the new defaults.
+- **`docs/.vitepress/config.js`**, **`docs/customizing.md`** — the Setup menu links the guides on models and effort, project documentation and token use; the token section lists what a session carries before any work and what lowers it.
 - **`agents/orchestrator-agent.md`**, **`agents/test-verifier-agent.md`**, **`agents/team/teammate-tests-agent.md`**, **`agents/team/teammate-frontend-agent.md`** — list `ToolSearch`, so MCP tool schemas load when used and not on every turn. Measured with browser servers connected: the first call of `test-verifier-agent` went from 48K to 30K tokens; for the orchestrator a saving of about 20K per turn is an estimate. `docs/skills-mcp.md` says to keep `ToolSearch` beside any MCP grant.
 
 ### Removed

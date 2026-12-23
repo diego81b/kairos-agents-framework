@@ -214,6 +214,20 @@ Two things are not verified, which is why the first run matters. The docs say th
 
 **Do not go as low as 250K for an orchestrated run.** One real XL run compacted at about 217K, which fits a window near 250K. The orchestrator's first request already carried 174K (agent file, project instructions, skill, agent and tool listings), the first request after each compaction was again between 190K and 224K, and it compacted 31 times. A window helps only when it sits well above what the session carries before any work: `/context` in a fresh session shows that figure. The same load is the other lever: a shorter project `CLAUDE.md` and fewer plugins and MCP servers lower it for every turn.
 
+### What a session carries before any work
+
+`/context` in a fresh session shows it. These are the large items, measured on real runs:
+
+| Item | Size | What lowers it |
+|------|------|----------------|
+| The orchestrator's own instructions | about 70K tokens | Nothing on your side |
+| Your project's `CLAUDE.md` files | 4K to 36K tokens in the measured projects, loaded by the orchestrator and by every agent | Move history and reference text into files that are read only when needed |
+| Skill listing | about 10K tokens in the orchestrator session | Disable plugins the project does not use |
+| MCP server instructions | 4K to 5K tokens, in every agent | Disconnect the servers the project does not use |
+| MCP tool descriptions | loaded on demand since 10.2 | Nothing to do |
+
+A shorter `CLAUDE.md` is usually the largest saving you control. A terser writing style saves little: replies and reports are about 1% of the tokens a run processes. The models and the effort of the agents are a separate lever, under [Models and effort](#models-and-effort).
+
 ## Seeing all your runs: the dashboard
 
 `/kairos:dashboard [root ...] [--since <date>] [--project <name>]` renders the `.kairos/` folders it finds under the roots (default: the current folder) as one HTML page: status per issue, tokens, open points, gates asked against gates continued automatically, and a weekly trend. It reads files and writes nothing inside `.kairos/`, and it has no setting: the options are the command's arguments. `.kairos/` is local, so the view covers this machine only. See [Dashboard](/dashboard).
