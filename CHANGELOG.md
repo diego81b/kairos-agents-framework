@@ -4,6 +4,23 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.2.0 — December 23, 2026
+
+### Added
+
+- **`agents/orchestrator-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`** — models and effort are set by group: `model.<group>` and `effort.<group>` lines for `analysis`, `security`, `reviewers`, `implementers` and `delivery`, so agents doing the same work run the same way. Effort needs Claude Code 2.1.292 or later. A `model.<agent>` line is still read when the same file has no group line for that agent.
+
+### Changed
+
+- **`agents/*.md`**, **`agents/team/*.md`** — every agent but the orchestrator now ships an `effort:`. Before, an agent took the session's effort or the model's default depending on how the session was started.
+- **`agents/pm-agent.md`** — runs on `opus` `medium` (was `sonnet`).
+- **`agents/documentation-agent.md`**, **`agents/qa-plan-agent.md`**, **`agents/release-planner-agent.md`** — run on `haiku` `high` (were `sonnet`). The alias follows the latest Haiku on the Anthropic API (5.5 from Claude Code 2.1.293). On Amazon Bedrock, Google Cloud and Microsoft Foundry `haiku` is Haiku 4.5, with a 200K context: set `ANTHROPIC_DEFAULT_HAIKU_MODEL`, or `model.delivery: sonnet` with `effort.delivery: medium`.
+- **`agents/team/teammate-*-agent.md`** — Layered Mode layer agents run on `sonnet` `medium` (were `haiku`), like the other implementers, so a Layered Mode run costs more.
+- **`commands/setup.md`** — Default, Economy and Custom work by group and write `model.` and `effort.` lines as a pair. If you kept per-agent `model.` lines for delivery agents, they now run at `high`: add `effort.delivery` or run `/kairos:setup` again.
+- **`scripts/usage.mjs`** — reads the group lines when it checks which model an agent should have run on.
+- **`.opencode/agents/`**, **`.kimi-code/agents/`** — same model changes; `effort:` stays out of both mirrors.
+- **`docs/setup/*.md`**, **`docs/workflow.md`**, **`docs/whats-new.md`** — describe the groups and the new defaults.
+
 ## v10.1.0 — December 22, 2026
 
 ### Added

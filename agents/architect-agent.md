@@ -3,6 +3,7 @@ name: architect-agent
 description: "Designs system architecture based on requirements and constraints. Use after PM analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 model: opus
+effort: medium
 ---
 
 # Architect Agent - System Design

@@ -2,7 +2,8 @@
 name: release-planner-agent
 description: "Optional Phase 6 agent, never derived: it runs only when a person adds it. Plans the release: the unit of release, deployment steps, rollback and monitoring. Use when the release has steps a person must execute or a migration whose rollback must be written."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: haiku
+effort: high
 ---
 
 # Release Planner - Deployment

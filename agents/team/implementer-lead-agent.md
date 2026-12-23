@@ -3,6 +3,7 @@ name: implementer-lead-agent
 description: "Layered Mode lead for complex implementations. Defines the binding contracts and the plan (3a), then verifies each layer against them, scopes fix passes and closes the pass. Dispatched by orchestrator-agent, which runs the layer agents in stages. Claude Code only, no flag needed."
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
+effort: medium
 model_note: "Reasoning-heavy role - use premium model for contract coordination"
 ---
 

@@ -176,24 +176,36 @@ function byModel(entries) {
 
 // What the model should have been: the model settings first, in the order the orchestrator reads them
 // (project .kairos-cfg/config, then ~/.kairos-cfg/config), then the agent's own `model:` frontmatter.
-// The first source naming an agent wins; an alias outside the four is ignored. `config` holds
-// `model.<agent>: <alias>`.
+// The first file covering an agent wins; inside one file a `model.<group>` line beats a
+// `model.<agent>` line. An alias outside the four is ignored.
 const MODEL_FILES = [
-  { file: path.join(process.cwd(), '.kairos-cfg', 'config'), source: '.kairos-cfg/config', keyed: true },
-  { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config', keyed: true }
+  { file: path.join(process.cwd(), '.kairos-cfg', 'config'), source: '.kairos-cfg/config' },
+  { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config' }
 ]
 const ALIASES = new Set(['opus', 'sonnet', 'haiku', 'fable'])
+// The same groups as **Model override** in agents/orchestrator-agent.md.
+const GROUPS = {
+  analysis: ['pm-agent', 'architect-agent', 'impact-assessment-agent', 'bug-triage-agent'],
+  security: ['security-reviewer-agent'],
+  reviewers: ['code-reviewer-agent', 'test-verifier-agent'],
+  implementers: ['implementer-tdd-agent', 'implementer-coder-agent', 'teammate-tests-agent', 'teammate-backend-agent', 'teammate-frontend-agent', 'teammate-database-agent'],
+  delivery: ['documentation-agent', 'qa-plan-agent', 'release-planner-agent']
+}
 function readModelsFiles() {
   const map = new Map()
-  for (const { file, source, keyed } of MODEL_FILES) {
+  for (const { file, source } of MODEL_FILES) {
     let text
     try { text = fs.readFileSync(file, 'utf8') } catch { continue }
-    const pattern = keyed ? /^model\.([\w:-]+)\s*:\s*(\w+)$/ : /^([\w:-]+)\s*:\s*(\w+)$/
+    const lines = []
     for (const raw of text.split('\n')) {
-      const line = raw.trim()
-      if (!line || line.startsWith('#')) continue
-      const m = pattern.exec(line)
-      if (m && ALIASES.has(m[2].toLowerCase()) && !map.has(m[1])) map.set(m[1], { alias: m[2].toLowerCase(), source })
+      const m = /^model\.([\w:-]+)\s*:\s*(\w+)$/.exec(raw.trim())
+      if (m && ALIASES.has(m[2].toLowerCase())) lines.push([m[1], m[2].toLowerCase()])
+    }
+    for (const byGroup of [true, false]) {
+      for (const [key, alias] of lines) {
+        if (Object.hasOwn(GROUPS, key) !== byGroup) continue
+        for (const name of byGroup ? GROUPS[key] : [key]) if (!map.has(name)) map.set(name, { alias, source })
+      }
     }
   }
   return map

@@ -3,6 +3,7 @@ name: retrospective-agent
 description: "Standalone post-pipeline agent. Reads a finished feature's own KAIROS artifacts and ledger to synthesize distilled lessons, appended to the project-wide .kairos/_lessons.md log. Use any time after work on a feature stops (not necessarily after Phase 6 — a simple_fix that never ran release-planner-agent still has lessons worth capturing). Produces 07-retrospective.md."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 model: sonnet
+effort: medium
 ---
 
 # Retrospective Agent - Lessons Capture

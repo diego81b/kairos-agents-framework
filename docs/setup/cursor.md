@@ -61,7 +61,8 @@ Cursor reads every `.md` file in `.cursor/agents/` (or `.claude/agents/`) and pa
 name: pm-agent
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: opus
+effort: medium
 ---
 ```
 
@@ -134,7 +135,7 @@ Each agent that can write saves its validated output to `.kairos/<feature_folder
     └── ledger/                     ← constraints, decisions, open questions, run.md, loops.md
 ```
 
-Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary`, `changelog`) work here like on every host; see [Customizing KAIROS](/customizing). The `model.` lines do not, because Cursor takes the model from each agent's `model:` field.
+Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary`, `changelog`) work here like on every host; see [Customizing KAIROS](/customizing). The `model.` and `effort.` lines do not, because Cursor takes the model from each agent's `model:` field.
 
 ## Parallel execution
 
@@ -183,14 +184,14 @@ Same reasoning/execution split as the shipped `agents/*.md` frontmatter — see 
 | `security-reviewer-agent` | `opus` | Never use `inherit` or `fast` — adversarial security analysis requires full reasoning |
 | `improvement-advisor-agent` | `opus` | Rarely invoked; keep on `opus` for cross-feature pattern recognition |
 | `bug-triage-agent` | `opus` | Never downgrade — root-cause reasoning from partial evidence |
-| `pm-agent` | `sonnet` | `fast` acceptable for quick requirement sketches |
+| `pm-agent` | `opus` | Often the only analysis phase of a run |
 | `implementer-tdd-agent` | `sonnet` | Upgrade to `opus` for complex TDD cycles spanning many files |
 | `implementer-coder-agent` | `sonnet` | `fast` not recommended; no test-first overhead but still needs solid reasoning |
 | `code-reviewer-agent` | `sonnet` | Upgrade to `opus` for deep security audits |
 | `test-verifier-agent` | `sonnet` | Sufficient for coverage analysis |
-| `qa-plan-agent` | `sonnet` | Sufficient for manual-case planning from known coverage gaps |
-| `release-planner-agent` | `sonnet` | Sufficient for deployment planning |
-| `documentation-agent` | `sonnet` | Sufficient for README/CHANGELOG/API-reference generation |
+| `qa-plan-agent` | `haiku` | `fast` is the matching Cursor choice |
+| `release-planner-agent` | `haiku` | `fast` is the matching Cursor choice |
+| `documentation-agent` | `haiku` | `fast` is the matching Cursor choice |
 | `retrospective-agent` | `sonnet` | Sufficient for lessons synthesis from existing artifacts |
 | `dependency-audit-agent` | `sonnet` | Scanning and tabulation; upgrade only for large monorepos with tangled transitive trees |
 

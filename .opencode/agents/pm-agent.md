@@ -1,7 +1,7 @@
 ---
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 mode: subagent
-model: anthropic/claude-sonnet-5
+model: anthropic/claude-opus-5
 permission:
   edit: allow
   bash: ask

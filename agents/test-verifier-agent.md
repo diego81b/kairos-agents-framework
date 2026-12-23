@@ -3,6 +3,7 @@ name: test-verifier-agent
 description: "Verifies test quality, coverage adequacy, assertion strength, determinism, and TDD compliance. Loops back to implementer with actionable findings."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion, mcp__chrome-devtools__*, mcp__plugin_chrome-devtools-mcp_chrome-devtools__*, mcp__playwright__*, mcp__plugin_playwright_playwright__*
 model: sonnet
+effort: medium
 ---
 
 # Test Verifier - Test Quality

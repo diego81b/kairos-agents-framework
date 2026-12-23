@@ -2,7 +2,8 @@
 name: teammate-backend-agent
 description: "Backend layer of Layered Mode: implements API routes and business logic per contract. Called by orchestrator-agent as a plain subagent (stages green, fix, refactor)."
 tools: Read, Write, Edit, Bash, Grep, Glob
-model: haiku
+model: sonnet
+effort: medium
 model_note: "Implementation-only - use cheap model, follows precise instructions"
 ---
 

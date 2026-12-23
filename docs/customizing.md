@@ -1,6 +1,6 @@
 # Configuring KAIROS
 
-You can change three things without editing an agent: which models the agents use, how often KAIROS asks you a question, and what it knows about your project (where QA plans go, how to run related tests, whether it keeps your changelog). All three live in one small text file, `.kairos-cfg/config`. This page lists every setting, which place holds it and which one wins. Anything not on this page is not a setting: it is the text of an agent file.
+You can change three things without editing an agent: which models the agents use and how hard they think, how often KAIROS asks you a question, and what it knows about your project (where QA plans go, how to run related tests, whether it keeps your changelog). All three live in one small text file, `.kairos-cfg/config`. This page lists every setting, which place holds it and which one wins. Anything not on this page is not a setting: it is the text of an agent file.
 
 ## Start here
 
@@ -21,8 +21,8 @@ A complete project file, every line optional:
 
 ```
 # .kairos-cfg/config
-model.architect-agent: opus
-model.pm-agent: haiku
+model.reviewers: opus
+effort.reviewers: high
 autonomy: balanced
 manual-qa: yes
 qa-dir: docs/qa-plans/
@@ -39,7 +39,7 @@ KAIROS has five places where you can change how it behaves, from the narrowest t
 | change the pipeline for one issue (size, effort, areas, agents to add or skip, auto-fix) | the `## KAIROS Pipeline` block in the issue, see [Pipeline Templates](/setup/templates) | everyone who opens the issue |
 | change how much KAIROS asks for one run | a phrase in the launch prompt (`ask all`, `trust`), see [Fewer questions](#fewer-questions-the-autonomy-dial) | this run |
 | set the models, the dial, the QA plan folder, the manual QA answer, the related-tests command or the changelog switch for the whole team | `.kairos-cfg/config` in the project, committed | the team |
-| use my own models in every project | `model.` lines in `~/.kairos-cfg/config` | only me |
+| use my own models in every project | `model.` and `effort.` lines in `~/.kairos-cfg/config` | only me |
 | answer a question once and keep the answer on this machine | nothing to do: KAIROS asks when it needs the answer and stores it in `.kairos/` | only this machine |
 | spend fewer tokens per run | Claude Code's auto-compact window, see [Keeping token use down](#keeping-token-use-down) | whoever sets it, in their own Claude Code settings |
 | change what an agent does (its rules, wording, limits) | fork the agent file, see [Changing an agent](#changing-an-agent) | whoever has the fork |
@@ -50,7 +50,7 @@ KAIROS has five places where you can change how it behaves, from the narrowest t
 
 `.kairos-cfg/` is where you configure. It holds one file, `config`, with one `key: value` line per setting, and it is meant to be committed. KAIROS never writes it, `/kairos:setup` is the only thing that does, and the Gitignore check leaves it alone because the check only looks for `.kairos/`.
 
-There is a `.kairos-cfg/` in the project and one in your home directory (`~` on macOS and Linux, `%USERPROFILE%` on Windows). The home one holds only the `model.` lines and the two close-out lines (`cleanup`, `project-summary`): where a QA plan is saved, whether a person verifies by hand and how much a run asks are facts about one project, so a personal default for them would be wrong in the next repository, while the close-out answers describe you and apply everywhere.
+There is a `.kairos-cfg/` in the project and one in your home directory (`~` on macOS and Linux, `%USERPROFILE%` on Windows). The home one holds only the `model.` and `effort.` lines and the two close-out lines (`cleanup`, `project-summary`): where a QA plan is saved, whether a person verifies by hand and how much a run asks are facts about one project, so a personal default for them would be wrong in the next repository, while the close-out answers describe you and apply everywhere.
 
 **Never put a secret in either folder.** A project `.kairos-cfg/` ends up in git and a home one is a plain file. No setting needs a credential: API keys and tokens stay in your operating system's keychain or in your tool's own login. KAIROS reads only `config` and ignores everything else in the folder and any key it does not know.
 
@@ -60,7 +60,9 @@ There is a `.kairos-cfg/` in the project and one in your home directory (`~` on 
 
 | Key | Project | Home | What it holds |
 |-----|---------|------|---------------|
-| `model.<agent>` | yes | yes | the model for one agent, aliases `opus`, `sonnet`, `haiku`, `fable` |
+| `model.<group>` | yes | yes | the model for a [group of agents](#models-and-effort), aliases `opus`, `sonnet`, `haiku`, `fable` |
+| `effort.<group>` | yes | yes | how hard that group's model thinks: `low`, `medium`, `high`, `xhigh`, `max` |
+| `model.<agent>` | yes | yes | the model for one agent, read when no line names its group |
 | `autonomy` | yes | no | `ask`, `shadow`, `balanced` or `trust`: how many questions a run asks. Default `balanced` |
 | `cleanup` | yes | yes | at the end of a run: `keep` leaves the phase files, `delete` removes them without asking but only when no retrospective is still due, no question is open and every area ran (otherwise it keeps and says why), `ask` (default) asks |
 | `project-summary` | yes | yes | at the end of a run: `yes` skips the question and goes straight to the draft, which you still approve, `no` skips it, `ask` (default) asks |
@@ -74,13 +76,39 @@ A new setting is one more line in this file and one more row in this table, neve
 
 A line with a value KAIROS cannot use (an unknown alias, `maybe` in `manual-qa`, an absolute path) is reported once in one line and ignored, so the next place in the order below applies. An unknown `autonomy` value reads as `balanced` and the Start Gate names it.
 
+### Models and effort
+
+Agents are set in five groups, so the ones doing the same kind of work always run the same way. These are the shipped values:
+
+| Group | Agents | Model | Effort |
+|-------|--------|-------|--------|
+| `analysis` | `pm-agent`, `architect-agent`, `impact-assessment-agent`, `bug-triage-agent` | `opus` | `medium` |
+| `security` | `security-reviewer-agent` | `opus` | `medium` |
+| `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` | `medium` |
+| `implementers` | `implementer-tdd-agent`, `implementer-coder-agent`, the four `teammate-*` of Layered Mode | `sonnet` | `medium` |
+| `delivery` | `documentation-agent`, `qa-plan-agent`, `release-planner-agent` | `haiku` | `high` |
+
+Outside the groups: `orchestrator-agent` (`opus`, and the effort of your session), `implementer-lead-agent` (`opus`, `medium`) and the agents you start yourself, `context-extractor-agent` and `improvement-advisor-agent` (`opus`, `medium`), `retrospective-agent` and `dependency-audit-agent` (`sonnet`, `medium`). The orchestrator does not start those four, so no line here reaches them: ask for another model in your request ("run the retrospective with opus").
+
+Set `model.` and `effort.` together. A `model.` line alone keeps the effort the agent ships with, so `model.delivery: sonnet` runs Sonnet at `high`, which in measured runs used about 2.5 times the tokens of `medium`.
+
+An `effort.` line needs a Claude Code whose Agent call takes an effort (2.1.292 or later), and `CLAUDE_CODE_EFFORT_LEVEL` beats it. It is not the `effort` of a run (`simple_fix`, `medium`, `significant_rework`), which sizes the pipeline.
+
+**The alias `haiku` follows the latest Haiku** on the Anthropic API: it means Haiku 5.5 from Claude Code 2.1.293. **On Amazon Bedrock, Google Cloud and Microsoft Foundry** it means Haiku 4.5, with a 200K context and no effort levels. Long `delivery` calls can pass 200K there, so put these two lines in your config:
+
+```
+model.delivery: sonnet
+effort.delivery: medium
+```
+
 ### Which place wins
 
-For each key the first match wins. For `model.<agent>` the lookup runs per agent, so one line in the project file changes one agent and leaves the others to the next place.
+For each key the first match wins. Models and effort are looked up per agent: the project file before your home file, and inside one file the group line before the agent line.
 
 | Key | Order |
 |-----|-------|
-| `model.<agent>` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the agent's own `model:` |
+| `model.<group>`, `model.<agent>` | `.kairos-cfg/config` in the project (group, then agent), then `~/.kairos-cfg/config` (group, then agent), then the agent's own `model:` |
+| `effort.<group>` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the agent's own `effort:` |
 | `autonomy` | a phrase in the launch prompt, then `.kairos-cfg/config` in the project (never the home folder), then `balanced` |
 | `cleanup`, `project-summary` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the question |
 | `profile.*` | per line: the issue's `## KAIROS Pipeline` section, then what you typed to start the run, then the profile, then the rules. See [Profiles](#profiles-a-standing-pipeline-shape) |
@@ -89,13 +117,13 @@ For each key the first match wins. For `model.<agent>` the lookup runs per agent
 | `test-changed` | `.kairos-cfg/config`, then the runner's own related-tests option (Jest, Vitest, pytest, Go), then the test files the change touches. It is never asked |
 | `changelog` | `.kairos-cfg/config`, then `on`. It is never asked |
 
-The project beats your home folder, so a team that commits `model.` lines overrides your personal preference for the agents they name. Commit them only when the team means it, and leave them out when cost is each person's own choice.
+The project beats your home folder, so a team that commits `model.` or `effort.` lines overrides your personal preference for the agents they cover. Commit them only when the team means it, and leave them out when cost is each person's own choice.
 
-The Start Gate prints what is in effect with the place each came from: the model lines (`pm-agent haiku (project)`, `code-reviewer-agent opus (user)`) and the dial (`Autonomy: balanced (default)`), so you never have to work it out.
+The Start Gate prints what is in effect with the place each came from: the model lines (`reviewers opus/high (project)`, `delivery sonnet/medium (user)`) and the dial (`Autonomy: balanced (default)`), so you never have to work it out.
 
 ### Setting things up with `/kairos:setup`
 
-`/kairos:setup` is the one thing that writes the folder, and it has two guided paths. **Models** asks whether they are for the project or for you, offers **Default**, **Economy**, **Custom** and **Advanced**, replaces only the `model.` lines of the right `config` (every other line stays) and prints what it wrote. **Pipeline profile and close-out answers** writes the `profile.` lines of the project file and the `cleanup` and `project-summary` lines at the scope you choose, and nothing else. It never writes `autonomy`. The other keys are plain lines you add by hand; the file is meant to be edited.
+`/kairos:setup` is the one thing that writes the folder, and it has two guided paths. **Models** asks whether they are for the project or for you, offers **Default**, **Economy**, **Custom** and **Advanced**, replaces only the `model.` and `effort.` lines of the right `config` (every other line stays) and prints what it wrote. **Pipeline profile and close-out answers** writes the `profile.` lines of the project file and the `cleanup` and `project-summary` lines at the scope you choose, and nothing else. It never writes `autonomy`. The other keys are plain lines you add by hand; the file is meant to be edited.
 
 ### Files from older versions
 
@@ -152,17 +180,17 @@ Every line is optional. Agent names take the `-agent` suffix or not; `areas` tak
 | What you see | Why, and what to do |
 |--------------|---------------------|
 | A profile does nothing | Profile lines are read from the project file only. Then check the Start Gate's `Profile:` line: a saved pipeline in the issue, a resumed run and a prompt saying `no profile` all turn it off, and two profiles with no `profile.default` ask at the start |
-| A `model.` line has no effect | The lines work on Claude Code only; the Start Gate says so on other hosts. Check the alias (`opus`, `sonnet`, `haiku`, `fable`): a bad one is reported once and ignored. The project file beats your home file for the agents it names |
+| A `model.` or `effort.` line has no effect | The lines work on Claude Code only; the Start Gate says so on other hosts. Check the value: a bad one is reported once and ignored. The project file beats your home file, and a group line beats an agent line in the same file. An `effort.` line takes a group, not an agent |
 | It asks everything and the tracking file says `Autonomy: shadow` | `shadow` only records what it would do. Set `autonomy: balanced` in `.kairos-cfg/config` |
 | `autonomy: balanced`, and it still asks everything | The issue is large or surprised the run, so the limit was reached. Read the `Autonomy` line in `_tracking.md`: `room` is what is left. Rows on the never-decided list stay with you at any value |
 | KAIROS decided a row you wanted to see | Say `revert R3` at the next gate. If you want none of it, set `autonomy: ask` |
 | The same question comes back every issue (`manual-qa`, `qa-dir`) | The answer is stored in `.kairos/` on this machine only. Add it to the project `config` and it stops being asked, for the whole team |
-| `autonomy` in my home file does nothing | Home files read only `model.`, `cleanup` and `project-summary`. Put `autonomy` in the project file |
+| `autonomy` in my home file does nothing | Home files read only `model.`, `effort.`, `cleanup` and `project-summary`. Put `autonomy` in the project file |
 | A settings file from before v10 stopped working | Version 10 reads only `config`. Move the lines into it |
 
 ## Which hosts read what
 
-The `model.` lines work on Claude Code only, because it depends on the Agent call taking a model parameter. OpenCode and Kimi Code ignore it and the Start Gate says so; their own model settings are on their [setup pages](/setup/). `autonomy`, `manual-qa`, `qa-dir` and the `profile.` lines are read by the orchestrator on every host, and `autonomy` and the profiles need the `skills/` folder next to the agents, like the other orchestrator skills. `test-changed` is read by the agents that run tests (both implementers, Test Verifier and the Layered Mode lead), not by the orchestrator, and also on every host.
+The `model.` and `effort.` lines work on Claude Code only, because they depend on the Agent call taking those parameters. OpenCode and Kimi Code ignore them and the Start Gate says so; their own model settings are on their [setup pages](/setup/). `autonomy`, `manual-qa`, `qa-dir` and the `profile.` lines are read by the orchestrator on every host, and `autonomy` and the profiles need the `skills/` folder next to the agents, like the other orchestrator skills. `test-changed` is read by the agents that run tests (both implementers, Test Verifier and the Layered Mode lead), not by the orchestrator, and also on every host.
 
 ## Keeping token use down
 

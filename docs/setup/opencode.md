@@ -56,7 +56,8 @@ The mapping below is what actually produced the files in `.opencode/agents/` —
 | `name:` | *(none)* | No `name` field exists — the agent id is the filename. Filenames stay identical (`pm-agent.md` → `.opencode/agents/pm-agent.md`). |
 | `description:` | `description:` | Direct copy. |
 | `tools: CSV` | `permission: { edit, bash }` | Agents whose `tools:` includes `Write`/`Edit`/`Bash` get `edit: allow, bash: ask` — OpenCode's `edit` permission covers its `write`, `edit`, and `apply_patch` tools together (confirmed against `opencode.ai/docs/tools/`), so it's the single key that governs the KAIROS "Write to Project" step. Agents with `Write` but no `Bash` (`context-extractor-agent`, `documentation-agent`) get `edit: allow, bash: deny`. Read-only agents (`impact-assessment-agent`, `security-reviewer-agent` — `tools: Read, Grep, Glob, AskUserQuestion`, no write/exec access) get `edit: deny, bash: deny`; the orchestrator writes their artifacts. `read`/`grep`/`glob` are left at OpenCode's default (`allow`) since KAIROS never restricts them. `bash: ask` is a conservative default — agents that shell out repeatedly (e.g. `implementer-tdd-agent` running a test runner in a loop) will prompt on every call; loosen to `bash: allow` yourself if that's too noisy for your workflow. |
-| `model: sonnet\|opus` | `model: provider/model-id` | Provider-prefixed: `anthropic/claude-sonnet-5` for `sonnet`, `anthropic/claude-opus-5` for `opus`. Every mirrored agent uses one of the two; only the unmirrored `agents/team/` layer agents declare `haiku`. Treat these as an example, not the only option — pick whatever provider/model you have configured. |
+| `model: haiku\|sonnet\|opus` | `model: provider/model-id` | Provider-prefixed: `anthropic/claude-haiku-5-5` for `haiku`, `anthropic/claude-sonnet-5` for `sonnet`, `anthropic/claude-opus-5` for `opus`. OpenCode needs an ID, so these name a version: treat them as an example and pick whatever provider and model you have configured. |
+| `effort:` | — | Claude Code only, left out of the mirror. |
 | *(none)* | `mode: primary\|subagent` | `orchestrator-agent` → `primary` (the one you invoke directly); every other agent → `subagent`. |
 | `tools: ..., Skill, Artifact` (orchestrator-agent only) | *(no equivalent — omitted)* | Claude Code only: they let `/kairos:view` publish an Artifact from the orchestrator's session. Neither the Artifact tool nor the command exists here, so the mirror's frontmatter and permissions stay as they are. |
 | `tools: ..., Agent` (orchestrator-agent only) | *(no equivalent — omitted)* | Claude Code's `orchestrator-agent.md` lists `Agent` in its `tools:` so it can invoke `@kairos:*` subagents itself (Claude Code's Task-style delegation tool — a spawned subagent otherwise has no way to call another subagent, regardless of what else is in its `tools:` list). OpenCode has no matching permission key because `mode: primary` already gives a primary agent full delegation over subagent-mode agents by design — don't add a `permission` entry for this when re-deriving the mirror, its absence here is intentional, not a missed conversion step. |
@@ -70,7 +71,8 @@ One fully worked example — `pm-agent.md`:
 name: pm-agent
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: opus
+effort: medium
 ---
 ```
 
@@ -79,7 +81,7 @@ model: sonnet
 ---
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 mode: subagent
-model: anthropic/claude-sonnet-5
+model: anthropic/claude-opus-5
 permission:
   edit: allow
   bash: ask
@@ -91,7 +93,7 @@ permission:
 
 ## Step 2b — Customize models without forking the pack (optional)
 
-The Claude Code pack's model lines (`model.<agent>` in `.kairos-cfg/config`) have no effect here: OpenCode's agent call takes no per-call model, so the orchestrator ignores the file and says so at the Start Gate. Use the `opencode.json` mechanism below instead.
+The Claude Code pack's model and effort lines (`model.` and `effort.` in `.kairos-cfg/config`) have no effect here: OpenCode's agent call takes no per-call model, so the orchestrator ignores the file and says so at the Start Gate. Use the `opencode.json` mechanism below instead.
 
 OpenCode is a gateway to many providers, and hardcoding one `provider/model-id` per agent in the mirror can't fit everyone. You don't need to edit the shipped `.opencode/agents/*.md` files to change models: OpenCode's `opencode.json` **configures agents by name**, so a config entry overrides the matching markdown agent's `model:` while the pack files stay pristine (and re-copyable after KAIROS updates without losing your model choices). Put it in your project root (`opencode.json`, safe to commit) or globally (`~/.config/opencode/opencode.json`):
 
@@ -107,8 +109,8 @@ OpenCode is a gateway to many providers, and hardcoding one `provider/model-id` 
     "impact-assessment-agent":   { "model": "{env:KAIROS_STRONG_MODEL}" },
     "security-reviewer-agent":   { "model": "{env:KAIROS_STRONG_MODEL}" },
     "improvement-advisor-agent": { "model": "{env:KAIROS_STRONG_MODEL}" },
-    // Execution tier (canonical model: sonnet)
-    "pm-agent":                  { "model": "{env:KAIROS_FAST_MODEL}" },
+    "pm-agent":                  { "model": "{env:KAIROS_STRONG_MODEL}" },
+    // Execution tier (canonical model: sonnet or haiku)
     "implementer-tdd-agent":     { "model": "{env:KAIROS_FAST_MODEL}" },
     "implementer-coder-agent":   { "model": "{env:KAIROS_FAST_MODEL}" },
     "code-reviewer-agent":       { "model": "{env:KAIROS_FAST_MODEL}" },
@@ -129,7 +131,7 @@ export KAIROS_STRONG_MODEL="anthropic/claude-opus-5"     # any configured provid
 export KAIROS_FAST_MODEL="openai/gpt-5-mini"             # e.g. a cheaper tier entirely
 ```
 
-This preserves KAIROS's two-tier split (7 reasoning agents vs 10 execution agents) while letting each tier point at any provider OpenCode can reach — including mixing providers across tiers. To flatten costs further, point both tiers at the same small model; to max out quality, point both at your strongest. Global fallback: the top-level `model` key in `opencode.json` applies to agents with no per-agent `model:` anywhere.
+This preserves KAIROS's two-level split (8 reasoning agents vs 9 execution agents) while letting each tier point at any provider OpenCode can reach — including mixing providers across tiers. To flatten costs further, point both tiers at the same small model; to max out quality, point both at your strongest. Global fallback: the top-level `model` key in `opencode.json` applies to agents with no per-agent `model:` anywhere.
 
 ## Step 3 — Add `AGENTS.md` for KAIROS context
 
@@ -191,7 +193,7 @@ KAIROS's Layered Mode (`agents/team/*.md`, a lead plus layer agents run in stage
 
 Every agent that can write has its own "Write to Project" step that saves its output to `.kairos/<feature_folder>/0X-*.md`, so no extra prompting is needed as long as `permission.edit` isn't set to `deny` or `ask` in a way that blocks the write. The two read-only agents (`impact-assessment-agent`, `security-reviewer-agent`) cannot write, so the orchestrator writes their artifacts, and it alone writes `ledger/run.md` and `_tracking.md`.
 
-Seven project settings work here like on every host: `autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary` and `changelog` (see [Customizing KAIROS](/customizing)). The `model.` lines do not: use the `opencode.json` mechanism of Step 2b.
+Seven project settings work here like on every host: `autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary` and `changelog` (see [Customizing KAIROS](/customizing)). The `model.` and `effort.` lines do not: use the `opencode.json` mechanism of Step 2b.
 
 ## Secrets: the written rule only, no hook
 

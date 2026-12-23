@@ -3,6 +3,7 @@ name: bug-triage-agent
 description: "Standalone agent for incoming bug reports. Reproduces the defect, isolates it, finds the root cause with evidence, rates severity, and recommends where the fix re-enters the pipeline. Never fixes anything itself. Use when what you have is a bug report rather than a feature request. Produces 00c-bug-triage.md."
 tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion
 model: opus
+effort: medium
 ---
 
 # Bug Triage Agent - Reproduction & Root Cause

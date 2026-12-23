@@ -3,6 +3,7 @@ name: dependency-audit-agent
 description: "Standalone, periodic agent. Audits the whole project's dependencies and accumulated technical debt — known CVEs, stale versions, license conflicts, unused and duplicated packages, debt hotspots — and produces a prioritized backlog a human can feed into the pipeline. Never applies an upgrade itself. Use every few months, not every feature. Produces .kairos/_tech-debt.md."
 tools: Read, Write, Grep, Glob, Bash, AskUserQuestion
 model: sonnet
+effort: medium
 ---
 
 # Dependency Audit Agent - Technical Debt Backlog

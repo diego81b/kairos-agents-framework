@@ -3,6 +3,7 @@ name: security-reviewer-agent
 description: "Adversarial security review of implementation code. Finds exploitable vulnerabilities ranked by real severity with attack scenarios. Runs in the review wave alongside code-reviewer-agent and test-verifier-agent, or after code-reviewer-agent when invoked standalone."
 tools: Read, Grep, Glob, AskUserQuestion
 model: opus
+effort: medium
 ---
 
 # Security Reviewer - Adversarial Security Review

@@ -1,7 +1,7 @@
 ---
 description: "Optional Phase 5b agent. Plans the verification automated tests cannot give — manual and exploratory test cases, regression retest selection, preparation needs, and UAT sign-off criteria. Grounded in test-verifier's real coverage gaps and the shipped diff, never in the feature request alone. Use when a human will verify this feature by hand. Produces 05b-qa-plan.md."
 mode: subagent
-model: anthropic/claude-sonnet-5
+model: anthropic/claude-haiku-5-5
 permission:
   edit: allow
   bash: ask

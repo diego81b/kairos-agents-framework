@@ -3,6 +3,7 @@ name: code-reviewer-agent
 description: "Reviews code for quality, standards, security, and performance."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 model: sonnet
+effort: medium
 ---
 
 # Code Reviewer - Quality Assurance

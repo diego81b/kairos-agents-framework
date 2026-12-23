@@ -3,6 +3,7 @@ name: implementer-tdd-agent
 description: "TDD implementer — generates code and tests using real TDD (RED→GREEN→REFACTOR). Chosen by the orchestrator when the project has a test suite and the design can be stated as tests first (architect's test_first: yes). implementer-coder-agent is the code-first counterpart."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 model: sonnet
+effort: medium
 ---
 
 # Implementer Agent - Code Generation

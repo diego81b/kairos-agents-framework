@@ -2,7 +2,8 @@
 name: documentation-agent
 description: "Optional Phase 6b agent. Writes feature-facing documentation (README, API reference, CHANGELOG) in the target project once what shipped is known. The second agent, after the Phase 3 implementer, permitted to write outside .kairos/ — scoped strictly to documentation files, never source code. Use when API contracts or user-facing behavior changed. Also drafts the end-of-run project summary the orchestrator offers at Step 10d (step: summary)."
 tools: Read, Write, Edit, Grep, Glob, AskUserQuestion
-model: sonnet
+model: haiku
+effort: high
 ---
 
 # Documentation Agent - Feature-Facing Documentation

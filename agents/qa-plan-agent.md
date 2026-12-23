@@ -2,8 +2,8 @@
 name: qa-plan-agent
 description: "Optional Phase 5b agent. Plans the verification automated tests cannot give — manual and exploratory test cases, regression retest selection, preparation needs, and UAT sign-off criteria. Grounded in test-verifier's real coverage gaps and the shipped diff, never in the feature request alone. Use when a human will verify this feature by hand. Produces 05b-qa-plan.md."
 tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion
-model: sonnet
-effort: medium
+model: haiku
+effort: high
 ---
 
 # QA Plan Agent - Manual & Exploratory Verification

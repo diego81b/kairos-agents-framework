@@ -3,6 +3,7 @@ name: impact-assessment-agent
 description: "Issue-scoped grounding agent. Reads the issue and the code it touches to estimate effort, map domains, surface reusable assets and gaps, and report the facts the orchestrator derives the pipeline from. Started by the orchestrator at its Step 0e, or by you before it. Produces 00b-impact.md."
 tools: Read, Grep, Glob, AskUserQuestion
 model: opus
+effort: medium
 ---
 
 # Impact Assessment - Issue Grounding

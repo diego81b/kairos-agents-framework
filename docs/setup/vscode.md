@@ -63,7 +63,8 @@ The shipped files use Claude's frontmatter, which VS Code reads as it is:
 name: pm-agent
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: opus
+effort: medium
 ---
 ```
 
@@ -105,7 +106,7 @@ Start it from a fresh chat with the Orchestrator selected, not by mentioning it 
 
 Each agent whose `tools` include `Write` or `Edit` saves its own output to `.kairos/<feature_folder>/` through its "Write to Project" step, with no extra instructions. The two read-only agents (`impact-assessment-agent`, `security-reviewer-agent`) cannot write, so the orchestrator writes their artifacts, and it alone writes `ledger/run.md` and `_tracking.md`.
 
-Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary`, `changelog`) work here like on every host; see [Customizing KAIROS](/customizing). The `model.` lines do not, because VS Code takes the model from each agent's `model:` field.
+Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary`, `changelog`) work here like on every host; see [Customizing KAIROS](/customizing). The `model.` and `effort.` lines do not, because VS Code takes the model from each agent's `model:` field.
 
 ## Feature comparison vs Claude Code
 
@@ -143,14 +144,14 @@ Same reasoning/execution split as the shipped `agents/*.md` frontmatter — see 
 | `security-reviewer-agent` | `opus` | o1, o3, Gemini Ultra — adversarial analysis needs strongest model |
 | `improvement-advisor-agent` | `opus` | o1, o3, Gemini Ultra |
 | `bug-triage-agent` | `opus` | o1, o3, Gemini Ultra |
-| `pm-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
+| `pm-agent` | `opus` | o1, o3, Gemini Ultra |
 | `implementer-tdd-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
 | `implementer-coder-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro — no test-first overhead |
 | `code-reviewer-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
 | `test-verifier-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
-| `qa-plan-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
-| `release-planner-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
-| `documentation-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
+| `qa-plan-agent` | `haiku` | GPT-4o mini, Gemini 1.5 Flash |
+| `release-planner-agent` | `haiku` | GPT-4o mini, Gemini 1.5 Flash |
+| `documentation-agent` | `haiku` | GPT-4o mini, Gemini 1.5 Flash |
 | `retrospective-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
 | `dependency-audit-agent` | `sonnet` | GPT-4o, Gemini 1.5 Pro |
 

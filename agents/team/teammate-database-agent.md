@@ -2,7 +2,8 @@
 name: teammate-database-agent
 description: "Database layer of Layered Mode: implements schema changes and migrations per contract, without applying them. Called by orchestrator-agent as a plain subagent (stages green, fix, refactor)."
 tools: Read, Write, Edit, Bash, Grep, Glob
-model: haiku
+model: sonnet
+effort: medium
 model_note: "Implementation-only - use cheap model, follows precise instructions"
 ---
 

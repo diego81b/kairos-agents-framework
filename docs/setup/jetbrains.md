@@ -42,7 +42,8 @@ To target both VS Code and JetBrains, omit the `target` field (defaults to both)
 name: pm-agent
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: opus
+effort: medium
 # target: github-copilot   ← set only if you want JetBrains-only; omit for both VS Code and JetBrains
 ---
 ```
@@ -82,7 +83,7 @@ Each agent whose `tools` include `Write` or `Edit` saves its own output to `.kai
 
 If your Copilot build does not expose file writing to agents, nothing lands in `.kairos/` and the run cannot resume: copy each artifact from the chat into `.kairos/<feature_folder>/` by hand, or use VS Code, where the page lists the write path. This page has not run the JetBrains plugin to confirm which case you get.
 
-Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary`, `changelog`) work here like on every host; see [Customizing KAIROS](/customizing). The `model.` lines do not, because the plugin takes the model from each agent's `model:` field.
+Seven project settings (`autonomy`, `manual-qa`, `qa-dir`, `test-changed`, `cleanup`, `project-summary`, `changelog`) work here like on every host; see [Customizing KAIROS](/customizing). The `model.` and `effort.` lines do not, because the plugin takes the model from each agent's `model:` field.
 
 ## Feature comparison vs Claude Code
 

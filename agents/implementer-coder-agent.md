@@ -3,6 +3,7 @@ name: implementer-coder-agent
 description: "Code-first implementer — writes the code, then adds or updates the tests the project and the touched modules call for, as decided in its plan's Test Decision. Chosen by the orchestrator for simple_fix, for projects without a test suite, and when the design says test_first: no. implementer-tdd-agent is the test-first counterpart."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 model: sonnet
+effort: medium
 ---
 
 # Coder Agent - Code-First Implementation

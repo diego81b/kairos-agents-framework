@@ -3,6 +3,7 @@ name: improvement-advisor-agent
 description: "Standalone, infrequent agent. Reads the accumulated cross-feature .kairos/_lessons.md, looks for patterns confirmed across 3+ past features, and proposes concrete KAIROS framework edits as ADR-style records for a human to apply manually — never self-edits agents/*.md. Use every few features, not every run. Refreshes _lessons.md's curated section; produces .kairos/decisions/ADR-*.md and _improvement-advisory.md."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 model: opus
+effort: medium
 ---
 
 # Improvement Advisor - Framework Pattern Mining
