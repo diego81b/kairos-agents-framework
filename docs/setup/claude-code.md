@@ -40,7 +40,7 @@ cp path/to/kairos/agents/*.md .claude/agents/
 cp path/to/kairos/agents/team/*.md .claude/agents/team/
 ```
 
-This copies **agents only**. The agents read the shared skills by relative link, so copy `skills/` too. For the `/kairos:setup` / `/kairos:view` / `/kairos:usage` commands, copy `commands/` as well. `/kairos:usage` also needs `scripts/usage.mjs` and Node 18 or later, and the command file calls it through `${CLAUDE_PLUGIN_ROOT}`, which only a plugin install defines: with a manual copy, run `node path/to/kairos/scripts/usage.mjs` yourself.
+This copies **agents only**. The agents read the shared skills by relative link, so copy `skills/` too. A copied agent has no plugin folder to read them from, and looks in the `skills/` folder under `.claude/`. For the `/kairos:setup` / `/kairos:view` / `/kairos:usage` commands, copy `commands/` as well. `/kairos:usage` also needs `scripts/usage.mjs` and Node 18 or later, and the command file calls it through `${CLAUDE_PLUGIN_ROOT}`, which only a plugin install defines: with a manual copy, run `node path/to/kairos/scripts/usage.mjs` yourself.
 
 ```bash
 cp -r path/to/kairos/skills .claude/skills

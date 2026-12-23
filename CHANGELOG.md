@@ -26,6 +26,8 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Fixed
 
+- **`agents/*.md`**, **`agents/team/*.md`**, **`.opencode/agents/`**, **`.kimi-code/agents/`** — agents are told where the shared skills are. Before, their links led nowhere from the project folder: implementers opened no skill, reviewers searched the disk and could read another installed version. An agent opens a skill only for what its own file does not say, and an implementer in Lean Mode skips the coding checklist.
+- **`skills/secrets-access/`**, **`skills/artifact-template/`** — the hook details and the review-row rules moved to their own files (`hook.md`, `review.md`), and every agent now carries the secrets rule itself, so an agent opens only the part it needs.
 - **`scripts/usage.mjs`** — a report aimed outside the feature folder (a bare `_usage.md` typed from inside it) is written into the folder instead of being refused. Run from inside that folder, it also reads the project's model lines, so no agent is flagged against the wrong model.
 - **`hooks/hooks.json`**, **`scripts/question-order.mjs`** — a question that lists its recommended option second or later is asked again in order. The written rule alone still missed it (2 of 610 questions, one after its latest wording).
 

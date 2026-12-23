@@ -29,7 +29,7 @@ Or globally, at `~/.config/opencode/agents/`, if you want KAIROS available in ev
 
 ## Step 1b — Copy skills to `.opencode/skills/`
 
-Several agent bodies link to a shared skill file relative to their own location, e.g. `architect-agent` links to `../skills/contract-checklist/SKILL.md`. That path is resolved from wherever the agent file actually lives, not from this repo's root — so from `.opencode/agents/architect-agent.md` it resolves to `.opencode/skills/contract-checklist/SKILL.md`, not the top-level `skills/`. Copy the shared skills folder alongside the agents so those links resolve:
+Several agent bodies link to a shared skill file relative to their own location, e.g. `architect-agent` links to `../skills/contract-checklist/SKILL.md`. That path is resolved from wherever the agent file actually lives, not from this repo's root — so from `.opencode/agents/architect-agent.md` it resolves to `.opencode/skills/contract-checklist/SKILL.md`, not the top-level `skills/`. Copy the shared skills folder alongside the agents so those links resolve: The agents also carry a line naming the plugin folder, which only the Claude Code plugin fills in; here they read the copy under `.opencode/skills/`.
 
 ```bash
 # From your project root

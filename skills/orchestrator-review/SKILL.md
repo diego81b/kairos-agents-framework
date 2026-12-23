@@ -5,7 +5,7 @@ description: "Review calibration for orchestrator-agent's review gate (4.4) and 
 
 # Orchestrator: review calibration
 
-Text moved out of `orchestrator-agent`, which names the point where it applies. Terms such as `Disposition`, `Mitigate now`, `Escalate`, `run.md` and `Scope:` keep the meaning they have there. The reviewers write a cause and an anchor on every row ([`artifact-template`](../artifact-template/SKILL.md) §7); this skill is what the orchestrator does with them. The point: a review that defends the work done against what was agreed, so the loop stops polishing and a person is asked only what is theirs to decide.
+Text moved out of `orchestrator-agent`, which names the point where it applies. Terms such as `Disposition`, `Mitigate now`, `Escalate`, `run.md` and `Scope:` keep the meaning they have there. The reviewers write a cause and an anchor on every row ([`artifact-template`](../artifact-template/review.md) §7); this skill is what the orchestrator does with them. The point: a review that defends the work done against what was agreed, so the loop stops polishing and a person is asked only what is theirs to decide.
 
 A row with no cause prefix (an artifact from an older run, or an agent that missed it) behaves as it did before: nothing below applies to it.
 
