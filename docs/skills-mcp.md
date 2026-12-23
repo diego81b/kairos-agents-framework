@@ -44,6 +44,20 @@ The three agents also list `ToolSearch`. Without it Claude Code loads the schema
 
 ---
 
+### Project documentation (Outline)
+
+`impact-assessment-agent`, `bug-triage-agent` and `context-extractor-agent` look for what the project's documentation says before they describe or judge a behaviour: the repository's own `docs/`, and an Outline server when one is connected. They are granted two read tools, `fetch` and `list_documents`, and no tool that writes.
+
+The server must be named `outline`, or be a claude.ai connector named exactly `Outline`. A connector with any other name (for example one that carries a company name) is not seen. Add one with your own Outline address:
+
+```bash
+claude mcp add --transport http --scope user outline https://<your-outline-address>/mcp
+```
+
+Then run `/mcp` to sign in. A workspace admin must have MCP turned on (Settings, Workspace, AI), and on a self-hosted install the address is your own domain followed by `/mcp` ([Outline's MCP guide](https://docs.getoutline.com/s/guide/doc/mcp-6j9jtENNKL)). Text read from a document reaches the model, so keep credentials out of documents the agents can search.
+
+---
+
 ## Skills
 
 ### Built-in Claude Code skills
@@ -99,9 +113,9 @@ These replace what used to be third-party plugin dependencies (`karpathy-guideli
 | Agent | Phase | Skills | MCP |
 |-------|-------|-----------------|-----|
 | `orchestrator-agent` | Coordinator | — | — |
-| `context-extractor-agent` | Pre | `deep-research` | — |
-| `impact-assessment-agent` | Pre | `deep-research` | — |
-| `bug-triage-agent` | Pre (bugs) | `deep-research` | — |
+| `context-extractor-agent` | Pre | `deep-research` | Outline (read) |
+| `impact-assessment-agent` | Pre | `deep-research` | Outline (read) |
+| `bug-triage-agent` | Pre (bugs) | `deep-research` | Outline (read) |
 | `pm-agent` | 1 | `deep-research` | — |
 | `architect-agent` | 2 | `deep-research` | — |
 | `implementer-tdd-agent` | 3 | `verify`/`run` | — |
