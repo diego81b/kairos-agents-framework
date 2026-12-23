@@ -46,7 +46,16 @@ The three agents also list `ToolSearch`. Without it Claude Code loads the schema
 
 ### Project documentation (Outline)
 
-`impact-assessment-agent`, `bug-triage-agent` and `context-extractor-agent` look for what the project's documentation says before they describe or judge a behaviour: the repository's own `docs/`, and an Outline server when one is connected. They are granted two read tools, `fetch` and `list_documents`, and no tool that writes.
+`impact-assessment-agent`, `bug-triage-agent` and `context-extractor-agent` look for what the project's documentation says before they describe or judge a behaviour: the repository's own `docs/` always, and an Outline server only when the project says its documentation is there. They are granted two read tools, `fetch` and `list_documents`, and no tool that writes.
+
+Turn it on per project with a line in that project's `CLAUDE.md` (or `AGENTS.md`). A link to the collection lets the agents open it directly instead of searching the whole workspace:
+
+```markdown
+## Documentation
+Project documentation is in Outline: https://<your-outline-address>/collection/<name>
+```
+
+With no such line the agents do not call Outline, unless the issue or the bug report links a document.
 
 The server must be named `outline`, or be a claude.ai connector named exactly `Outline`. A connector with any other name (for example one that carries a company name) is not seen. Add one with your own Outline address:
 

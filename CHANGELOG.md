@@ -8,7 +8,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Added
 
-- **`agents/impact-assessment-agent.md`**, **`agents/bug-triage-agent.md`**, **`agents/context-extractor-agent.md`** — they look at the project documentation before describing or judging a behaviour: the repository's `docs/`, and an Outline server when one named `outline` (or a claude.ai connector named `Outline`) is connected, read tools only. `bug-triage-agent` also looks there before it stops on a report with no expected behaviour. See `docs/skills-mcp.md`.
+- **`agents/impact-assessment-agent.md`**, **`agents/bug-triage-agent.md`**, **`agents/context-extractor-agent.md`** — they look at the project documentation before describing or judging a behaviour: the repository's `docs/`, and an Outline server (named `outline`, or a claude.ai connector named `Outline`) with read tools only. Outline is opt-in per project: it is called only when the project's `CLAUDE.md` says the documentation is there, or the issue links a document. `bug-triage-agent` also looks there before it stops on a report with no expected behaviour. See `docs/skills-mcp.md`.
 - **`agents/orchestrator-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`** — models and effort are set by group: `model.<group>` and `effort.<group>` lines for `analysis`, `security`, `reviewers`, `implementers` and `delivery`, so agents doing the same work run the same way. Effort needs Claude Code 2.1.292 or later. A `model.<agent>` line is still read when the same file has no group line for that agent.
 
 ### Changed
