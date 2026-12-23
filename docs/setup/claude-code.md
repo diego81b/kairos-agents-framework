@@ -214,6 +214,10 @@ You can also point it at `_tracking.md`, the orchestrator's own tracking file fo
 
 The analysis agents read the repository's `docs/`. They can also read an Outline server, when your project's `CLAUDE.md` says the documentation is there. Setup is under [Project documentation](/skills-mcp#project-documentation-outline).
 
+## Recommended option first (plugin hook)
+
+The plugin also checks the order of a question's options: when the one marked `(Recommended)` is not listed first, the call is refused and Claude asks the same question again in order. You still answer every question. It applies to every question asked while the plugin is enabled, and questions with several choices are left alone.
+
 ## Secrets guard (plugin hook)
 
 A plugin install registers one hook, `hooks/hooks.json`, that runs `scripts/secrets-guard.mjs` before every Read, Grep, Bash and PowerShell call. It refuses a call that would read a credential file or print an environment value, so the value does not reach the model provider. It exists because a session once read a `.env` file into the conversation, and once a value is there the only fix is rotating it.

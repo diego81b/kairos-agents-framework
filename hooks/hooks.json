@@ -6,6 +6,12 @@
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/secrets-guard.mjs\"", "timeout": 10 }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/question-order.mjs\"", "timeout": 10 }
+        ]
       }
     ]
   }

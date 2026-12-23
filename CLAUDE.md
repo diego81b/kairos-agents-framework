@@ -6,7 +6,7 @@ The rationale, rejected alternatives and "not measured" notes behind each rule b
 
 ## What This Repo Is
 
-KAIROS is a documentation-only project: a collection of AI agent definition files (Markdown) and a VitePress documentation site. There is no compiled code, no test suite, and no runtime beyond the docs build, with two exceptions: `scripts/usage.mjs`, a dependency-free Node script behind `/kairos:usage`, and `scripts/secrets-guard.mjs`, the dependency-free Node script behind the `hooks/hooks.json` secrets hook.
+KAIROS is a documentation-only project: a collection of AI agent definition files (Markdown) and a VitePress documentation site. There is no compiled code, no test suite, and no runtime beyond the docs build, with dependency-free Node scripts as the exception: `scripts/usage.mjs` behind `/kairos:usage`, `scripts/dashboard.mjs` behind `/kairos:dashboard`, and `scripts/secrets-guard.mjs` and `scripts/question-order.mjs` behind the two `hooks/hooks.json` hooks.
 
 Deliverables:
 - `agents/` — the agent instruction files (the framework artifact). `agents/team/` holds the 5 Layered Mode agents (Claude Code plugin only; folder and agent ids keep their v9.4 names on purpose, because saved `## KAIROS Pipeline` checklists and `Add:` overrides name them).
@@ -146,7 +146,7 @@ Token-cost levers are documented in `docs/customizing.md` ("Keeping token use do
 
 `plugin.json` carries its own `version`. **Bump `package.json` and `plugin.json` together** when releasing.
 
-`hooks/hooks.json` registers `scripts/secrets-guard.mjs` as a PreToolUse hook that refuses reads of credential files and environment values (Claude Code plugin only, not mirrored; `defaultEnabled: false` still applies). The blocked-name list lives in the script's `RULES` block; `skills/secrets-access/SKILL.md` carries a copy between its `generated:secrets-guard` markers, and after any change to `RULES` the output of `node scripts/secrets-guard.mjs --print-skill-block` must diff empty against it. Every agent body, `agents/team/` included, carries one link line to that skill. The hook is a heuristic that fails open and its facts are documented, not confirmed live; the written rule is the main control, and OpenCode and Kimi Code get the written rule only.
+`hooks/hooks.json` registers `scripts/secrets-guard.mjs` as a PreToolUse hook that refuses reads of credential files and environment values (Claude Code plugin only, not mirrored; `defaultEnabled: false` still applies). The blocked-name list lives in the script's `RULES` block; `skills/secrets-access/SKILL.md` carries a copy between its `generated:secrets-guard` markers, and after any change to `RULES` the output of `node scripts/secrets-guard.mjs --print-skill-block` must diff empty against it. Every agent body, `agents/team/` included, carries one link line to that skill. The hook is a heuristic that fails open and its facts are documented, not confirmed live; the written rule is the main control, and OpenCode and Kimi Code get the written rule only. The same file registers `scripts/question-order.mjs` on `AskUserQuestion`: a single-select question whose `(Recommended)` option is not first is refused and asked again. It only refuses, never answers (the docs pair `updatedInput` with `allow` for this tool, which would skip the person's answer).
 
 ## Deployment
 

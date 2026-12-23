@@ -174,12 +174,21 @@ function byModel(entries) {
   return [...map.values()]
 }
 
+// The project is the nearest folder at or above the working directory that holds a .kairos/: the orchestrator may run
+// from inside the feature folder. A relative --write and the project's settings file are both resolved from it.
+const projectRoot = (() => {
+  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.kairos'))) return dir
+    if (path.dirname(dir) === dir) return process.cwd()
+  }
+})()
+
 // What the model should have been: the model settings first, in the order the orchestrator reads them
 // (project .kairos-cfg/config, then ~/.kairos-cfg/config), then the agent's own `model:` frontmatter.
 // The first file covering an agent wins; inside one file a `model.<group>` line beats a
 // `model.<agent>` line. An alias outside the four is ignored.
 const MODEL_FILES = [
-  { file: path.join(process.cwd(), '.kairos-cfg', 'config'), source: '.kairos-cfg/config' },
+  { file: path.join(projectRoot, '.kairos-cfg', 'config'), source: '.kairos-cfg/config' },
   { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config' }
 ]
 const ALIASES = new Set(['opus', 'sonnet', 'haiku', 'fable'])
@@ -373,18 +382,22 @@ if (advisorRows.length) {
   for (const a of advisorRows) out.push(`| ${a.where} | ${a.model} | ${a.calls} | ${n(a.input)} | ${n(a.output)} | ${n(a.cacheWrite)} | ${n(a.cacheRead)} |`)
 }
 
-// A relative --write names a path under the project's .kairos/, so resolve it from the nearest folder at or above
-// the working directory that holds a .kairos/ (the orchestrator may run from inside the feature folder).
-const projectRoot = (() => {
-  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, '.kairos'))) return dir
-    if (path.dirname(dir) === dir) return process.cwd()
-  }
-})()
+// The orchestrator types this path, and from inside the feature folder it types `_usage.md` alone. With --feature the
+// script knows the folder (top level, or one level down under an epic), so a report aimed outside it, or at .kairos/
+// itself, goes there.
+const featureDir = (name) => {
+  if (!name || /[\\/]|^\.\.?$/.test(name)) return null
+  const base = path.join(projectRoot, '.kairos')
+  const nested = safeReaddir(base).filter((e) => e.isDirectory()).map((e) => path.join(base, e.name, name))
+  return [path.join(base, name), ...nested].find((dir) => fs.existsSync(dir)) || null
+}
 
 if (writeTo) {
-  const target = path.resolve(projectRoot, writeTo)
-  // The report belongs in .kairos/. A path that lands anywhere else (a bare `_usage.md`, a mistyped folder) is refused,
+  let target = path.resolve(projectRoot, writeTo)
+  const folder = path.basename(target) === '_usage.md' ? featureDir(feature) : null
+  const kairosRoot = path.join(projectRoot, '.kairos')
+  if (folder && (path.dirname(target) === kairosRoot || !target.startsWith(kairosRoot + path.sep))) target = path.join(folder, '_usage.md')
+  // The report belongs in .kairos/. A path still outside it (no feature folder found, another file name) is refused,
   // so a wrong command never leaves a file in the project root.
   const kairosDir = path.join(projectRoot, '.kairos') + path.sep
   if (!target.startsWith(kairosDir)) {
