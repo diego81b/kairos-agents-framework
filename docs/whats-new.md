@@ -10,7 +10,7 @@ A run used to stop at every gate and on every risk row, and in real runs almost 
 |---------|-----------|
 | **Dial** | `autonomy: ask`, `shadow`, `balanced` (default) or `trust`, in `.kairos-cfg/config` or as a phrase in the launch prompt (`ask all`, `trust`) |
 | **Attention meter** | a score from the size and risk of the issue, raised by each surprise during the run. While it stays under the dial's limit KAIROS decides low-risk rows itself; past it, it asks |
-| **Floor** | what is never decided for you at any value: security findings of medium impact or more, scope and product decisions, anything written outside `.kairos/` or posted to a tracker, irreversible steps, failures, every `critical` row |
+| **Floor** | what is never decided for you by these values (autopilot, added in 10.2, has its own rules): security findings of medium impact or more, scope and product decisions, anything written outside `.kairos/` or posted to a tracker, irreversible steps, failures, every `critical` row |
 | **Drift alarm** | if the work grows past what you approved (a file outside the plan, a dropped criterion, an unannounced contract change), KAIROS stops deciding and asks what to do with the extra work |
 | **Revert** | `revert R3` at any gate reopens a row KAIROS decided and asks it normally. A second surprise puts the run back to `ask` |
 | **Shadow** | asks exactly as before and logs what `balanced` would have decided, so you can see the saving before you turn it on |
@@ -18,6 +18,10 @@ A run used to stop at every gate and on every risk row, and in real runs almost 
 The tracking file gains an `Autonomy` line and an `Auto-decisions` section, and the next gate that asks tells you what was decided for you. The limits are first estimates: small fixes had most rows decided in the first real runs, and a large issue with a contract change asked nearly everything. Full description and every case in [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
 Because most answers are "take the recommended one", the recommendation has to carry its own argument. Every question now puts the `(Recommended)` option first, and its description opens with `Why this one:` followed by a fact of your issue or project (a criterion, a file, a constraint, an earlier answer) and the alternative it beats. A reason that would fit any project ("lowest risk", "safe default") does not count; KAIROS reads the cited file or artifact until it has a real one.
+
+## Autopilot (10.2)
+
+Pick `Autopilot` at the start, or write `autopilot` (`pilota automatico`) in the prompt, and the run goes to the end on its own: gates continue, findings with a concrete fix are fixed automatically, and only what would change the issue or upset the work stops it. No commit, label or comment is written. It closes on a recap of every decision and uncertainty, and nothing is complete until you confirm it. See [Autopilot](/customizing#autopilot-run-to-the-end-confirm-once).
 
 ## Models and effort by group (10.2)
 

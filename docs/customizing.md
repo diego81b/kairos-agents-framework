@@ -37,7 +37,7 @@ KAIROS has five places where you can change how it behaves, from the narrowest t
 | I want to | Use | Who sees it |
 |-----------|-----|-------------|
 | change the pipeline for one issue (size, effort, areas, agents to add or skip, auto-fix) | the `## KAIROS Pipeline` block in the issue, see [Pipeline Templates](/setup/templates) | everyone who opens the issue |
-| change how much KAIROS asks for one run | a phrase in the launch prompt (`ask all`, `trust`), see [Fewer questions](#fewer-questions-the-autonomy-dial) | this run |
+| change how much KAIROS asks for one run | a phrase in the launch prompt (`ask all`, `trust`, `autopilot`), see [Fewer questions](#fewer-questions-the-autonomy-dial) and [Autopilot](#autopilot-run-to-the-end-confirm-once) | this run |
 | set the models, the dial, the QA plan folder, the manual QA answer, the related-tests command or the changelog switch for the whole team | `.kairos-cfg/config` in the project, committed | the team |
 | use my own models in every project | `model.` and `effort.` lines in `~/.kairos-cfg/config` | only me |
 | answer a question once and keep the answer on this machine | nothing to do: KAIROS asks when it needs the answer and stores it in `.kairos/` | only this machine |
@@ -142,7 +142,7 @@ It never invents a decision. It only executes the recommended option the agent w
 | `balanced` | the default. Decides low-risk rows and continues clean gates on its own (architecture, release plan, implementation plan and review gate of a `simple_fix` or `medium` change, a documentation draft with nothing to write), always traced |
 | `trust` | as `balanced`, with a higher limit |
 
-**What it never decides for you**, whatever the value: security findings of medium impact or more, rows where an agent doubts the premise, anything that changes scope or a product decision, a contract mismatch between layers, anything written outside `.kairos/` or posted to the tracker (documentation, QA delivery, the size label), irreversible steps (the cleanup, a risky migration or rollback), failures, and every `critical` row. Rows of medium impact or more that touch auth or the database stay with you at the architecture and plan gates. The Start Gate always asks, and so does the implementation plan of a `significant_rework` run or one with a skipped test, an open `MUST` constraint it does not name, or a file off the impact assessment's surface.
+**What it never decides for you** with any of these values ([Autopilot](#autopilot-run-to-the-end-confirm-once) has its own rules): security findings of medium impact or more, rows where an agent doubts the premise, anything that changes scope or a product decision, a contract mismatch between layers, anything written outside `.kairos/` or posted to the tracker (documentation, QA delivery, the size label), irreversible steps (the cleanup, a risky migration or rollback), failures, and every `critical` row. Rows of medium impact or more that touch auth or the database stay with you at the architecture and plan gates. The Start Gate always asks, and so does the implementation plan of a `significant_rework` run or one with a skipped test, an open `MUST` constraint it does not name, or a file off the impact assessment's surface.
 
 **How it decides how much to ask.** KAIROS gives the issue a score from facts it already measured (size, domains touched, contract change, unknowns, risk rows) and adds to it each time the run surprises it: a finished review that adds a medium risk, a changed acceptance criterion, a file outside the plan, an answer you gave against the recommendation. Decisions it takes without you add to a second counter, and your next real answer resets that one. While the two stay under the limit it decides, past it it asks. So a small fix flows through, and a large issue asks almost everything, which is the point. A row that only repeats something the ledger already binds (the same risk raised again by the next agent, with a constraint already in force) is accepted without a question, because accepting it changes nothing. The limits are first estimates. In three real v10 runs on one auth-heavy project, run on `shadow` so nothing was decided, 76 of the 77 questions were answered with the recommended option, and the largest issue started with almost no room, so the limit for `balanced` is 30 and for `trust` 42. Read the `Autonomy` line of your own runs before you move them again.
 
@@ -153,6 +153,20 @@ It never invents a decision. It only executes the recommended option the agent w
 - If a run drifts from what you approved (a file outside the plan, a dropped criterion, a contract change nobody announced), KAIROS stops deciding and asks what to do with the extra work first.
 
 **Changing it for one run.** Say it in the launch prompt or at any gate: `ask all` (or `chiedi tutto`) for every question, `trust` (or `fidati`) for the higher limit. The phrase must stand alone (a whole line, or a clause between commas or semicolons): the word `trust` inside a sentence sets nothing. In the config file the line is exactly `autonomy: <value>`. The Start Gate's **Change the pipeline** accepts the same words and `balanced` and `shadow`. Nothing you say changes the saved file.
+
+## Autopilot: run to the end, confirm once
+
+Autopilot takes a run from the start to a final confirmation without gates. At the start of a new run KAIROS asks `With gates` or `Autopilot`; writing `autopilot` or `pilota automatico` in the launch prompt answers it. It holds for that run only: no config or profile line turns it on.
+
+**What it does on its own.** Every gate and wave continues. A risk or finding with a concrete fix is fixed when it is `high` or `critical`, a security row of `medium` or more, a review finding, or an acceptance criterion with no test; other rows are accepted. A fix that offers a choice takes the preferred alternative and is listed as an assumption. Rows about extra behaviour, a gap in the issue, a design doubt or something the reviewer is unsure of are left as they are and listed. Review and fix run two rounds without asking (`Auto-fix:` sets the number, three at most), plus a fix pass after the review when one is still owed.
+
+**What still stops it.** A premise or bug that does not hold, a changed or dropped acceptance criterion, work outside the scope, an unannounced contract change, a clash with an earlier decision or constraint, a check only you can run before the build, a risky migration or destructive step, a serious security choice before any code exists, and failures. After your answer it goes on. A thin issue is still questioned at the start, and an `XL` one still asks whether to split.
+
+**What it never writes.** No commit, push, label, comment, issue update, QA delivery or documentation file. Code, tests and the changelog entry stay uncommitted in your working tree. With uncommitted changes already there, it asks before starting.
+
+**The black box.** The run ends on a recap: what was decided for you and why, what is uncertain, what was not written, which files changed. You confirm, go through the uncertainties one by one, change a decision, or leave it unconfirmed. Only after you confirm does KAIROS offer the writes it held back.
+
+Claude Code's own permission prompts still stop a run: KAIROS cannot answer them, so allow the tools you trust before you walk away.
 
 ## Profiles: a standing pipeline shape
 

@@ -4,10 +4,11 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
-## v10.2.0 — December 23, 2026
+## v10.2.0 — December 24, 2026
 
 ### Added
 
+- **`skills/orchestrator-autopilot/SKILL.md`**, **`agents/orchestrator-agent.md`** — autopilot: a new run asks `With gates` or `Autopilot` (`autopilot` or `pilota automatico` in the prompt answers it). The run goes to the end, stops only for what would change the issue or upset the work, fixes concrete findings (security from `medium` up) in two loop rounds (`Auto-fix:` up to 3) plus a fix pass after the review, writes no commit, label or comment, and ends on a recap you confirm.
 - **`agents/impact-assessment-agent.md`**, **`agents/bug-triage-agent.md`**, **`agents/context-extractor-agent.md`** — they look at the project documentation before describing or judging a behaviour: the repository's `docs/`, and an Outline server (named `outline`, or a claude.ai connector named `Outline`) with read tools only. Outline is opt-in per project: it is called only when the project's `CLAUDE.md` says the documentation is there, or the issue links a document. `bug-triage-agent` also looks there before it stops on a report with no expected behaviour. See `docs/skills-mcp.md`.
 - **`agents/orchestrator-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`** — models and effort are set by group: `model.<group>` and `effort.<group>` lines for `analysis`, `security`, `reviewers`, `implementers` and `delivery`, so agents doing the same work run the same way. Effort needs Claude Code 2.1.292 or later. A `model.<agent>` line is still read when the same file has no group line for that agent.
 
@@ -36,6 +37,7 @@ All notable changes to KAIROS Framework are documented in this file.
 ### Removed
 
 - **`agents/orchestrator-agent.md`**, **`.kimi-code/agents/orchestrator-agent.md`** — the grant for one company's Outline connector, which no instruction used.
+- **`agents/orchestrator-agent.md`** — text that restated the resume and Layered Mode skills, to make room for autopilot.
 
 ## v10.1.0 — December 22, 2026
 
