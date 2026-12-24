@@ -57,6 +57,7 @@ Decided for you:   each row, the option taken and why
 Uncertain:         assumptions, rows left open, reviews skipped, what could not be verified
 Not written:       documentation draft, QA plan delivery, issue pipeline block, size label
 Changed, not committed: the files
+To set by hand:    variables and secrets the change needs, by name
 ```
 
 Then it asks you to confirm. You can:

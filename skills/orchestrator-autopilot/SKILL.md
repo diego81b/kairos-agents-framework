@@ -86,9 +86,10 @@ Decided for you (N): <id, the row in product words, what was chosen, why>
 Uncertain (M): <provisional choices with the alternative not taken; parked rows; what is still open after the fix rounds; reviews skipped; what a reviewer could not verify>
 Not written: <documentation draft, QA plan delivery, issue pipeline block, size label>
 Changed, not committed: <files>
+To set by hand: <variables and secrets named in 03-implementation.md's Needs your attention; leave the line out when none>
 ```
 
-`Clean` needs no open `high` or `critical` row (a parked one is open), no `AC-n` gap and no failing test. A security row of `medium` or more that was not fixed is always listed under Uncertain. Print every uncertainty. Past 15 decisions, print the `Mitigate now` and `high` ones and count the rest; the section holds them all.
+`Clean` needs no open `high` or `critical` row (a parked one is open), no `AC-n` gap and no failing test. A security row of `medium` or more that was not fixed is always listed under Uncertain, and so is every `tracked secret` row, fixed or not, with the rotation a person owes. Print every uncertainty. Past 15 decisions, print the `Mitigate now` and `high` ones and count the rest; the section holds them all.
 
 Then ask one `AskUserQuestion` (`header`: `"Autopilot"`, `"Confirm the run?"`), marking one option by the Recommendation rule: **Go through the uncertainties** when M is above 0, else **Confirm**.
 

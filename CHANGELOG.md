@@ -39,6 +39,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 - **`agents/orchestrator-agent.md`**, **`.kimi-code/agents/orchestrator-agent.md`** — the grant for one company's Outline connector, which no instruction used.
 - **`agents/orchestrator-agent.md`** — text that restated the resume and Layered Mode skills, to make room for autopilot.
+- **`scripts/secrets-guard.mjs`**, **`agents/*.md`**, **`agents/team/*.md`**, **`skills/secrets-access/SKILL.md`** — work that creates example files or pipelines no longer stalls on the secrets rule. Agents are told an example file is not a credential file and holds placeholders only, and the hook also lets through names such as `appsettings.example.json` and `.env-example`. The code review reports a real-looking value in an example file. The implementers list by name the variables and secrets a person has to set, and the closing summary repeats them.
 
 ## v10.1.0 — December 22, 2026
 

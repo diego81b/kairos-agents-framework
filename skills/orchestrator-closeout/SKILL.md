@@ -58,7 +58,7 @@ a. **Finalize** — first, when `00c-bug-triage.md` has `repro_patch: kept` and 
 
    **Areas.** When `areas` is not `all`, the run is complete for the areas it selected and no further. Say which areas have not run (`Areas not run: delivery`) in the `## Run Summary`, and in the 3-5 line summary below.
 
-b. **Present** — show a 3-5 line summary (same format as step 9). The file is already open in the editor from Step 0f; do not open it again.
+b. **Present** — show a 3-5 line summary (same format as step 9). The file is already open in the editor from Step 0f; do not open it again. When the `Needs your attention` line of `03-implementation.md` names variables or secrets a person has to set, add `To set by hand:` with each name and where it is set, never a value.
 
    **Deferred findings.** When `.kairos/$feature_folder/_findings.md` exists, add this block after the summary, naming the real path and the number of entries. Print it on **Stop pipeline** too, where it is the only place the run says the file is there (the rest of Step 10 does not run then):
    ```

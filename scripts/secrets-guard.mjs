@@ -15,8 +15,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+// An example file carries one of these words at the end of its name (`.env.example`, `.env-sample`) or right
+// before a configuration extension (`appsettings.example.json`). `.env.example.local` stays blocked.
+const EXAMPLE_WORDS = ['example', 'sample', 'template']
+const EXAMPLE_EXTS = ['json', 'config', 'runsettings', 'pubxml', 'tfvars']
+
 const RULES = {
-  allowSuffixes: ['.example', '.sample', '.template'],
+  allowSuffixes: EXAMPLE_WORDS.flatMap((w) => ['.', '-', '_'].map((s) => s + w).concat(EXAMPLE_EXTS.map((e) => `.${w}.${e}`))),
   files: [
     { id: 'dotenv', re: /^\.env(\..+)?$/, globs: ['.env', '.env.*'], samples: ['.env', '.env.local', '.env.development', '.env.production', '.env.staging', '.env.test', '.env.development.local'] },
     { id: 'dotenv-dash', re: /^\.env[-_].+$/, globs: ['.env-*', '.env_*'], samples: ['.env-local', '.env_production'] },
