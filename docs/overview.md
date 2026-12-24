@@ -9,6 +9,8 @@ KAIROS is a framework that wires specialized AI agents into a single, human-cont
 
 The human never loses control: every phase ends at a checkpoint where you approve, redirect, or skip before anything moves forward. Three of them (after the bug triage, the requirements and the finished implementation) continue on their own when the Orchestrator's checks find nothing for you to decide, and `every gate` asks at all of them (see [Gates that continue on their own](/workflow#gates-that-continue-on-their-own)). Since v10 the `autonomy` setting lets a few more gates continue and decides low-risk rows for you, always traced and revertable: [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
+When you would rather review once at the end, [Autopilot](/autopilot) runs the whole pipeline without gates, writes no commit, label or comment, and asks you to confirm every decision it took.
+
 ---
 
 ## The Problem It Solves

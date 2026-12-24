@@ -10,10 +10,18 @@ hero:
       text: Get Started
       link: /overview
     - theme: alt
+      text: "New: Autopilot"
+      link: /autopilot
+    - theme: alt
       text: View on GitHub
       link: https://github.com/diego81b/kairos-agents-framework
 
 features:
+  - icon: 🛫
+    title: "New: Autopilot"
+    details: "Start a run, walk away, confirm once at the end. It stops only for what would change the issue, fixes concrete findings on its own, writes no commit, label or comment, and shows every decision it took before anything counts as done."
+    link: /autopilot
+    linkText: How it works
   - icon: 🤖
     title: 17 Core Agents + Layered Mode
     details: "Entry points (Context Extractor, Impact Assessment, Bug Triage) plus the Orchestrator, PM Agent, Architect, two Implementers (TDD and code-first), Code Reviewer, Security Reviewer, Test Verifier, QA Plan Agent, Release Planner, and an optional Documentation Agent — plus three standalone agents outside the sequence (Retrospective, Improvement Advisor, Dependency Audit). Optional Layered Mode adds 5 agents, a lead and four layer agents run in stages (Claude Code only)."

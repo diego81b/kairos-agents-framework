@@ -2,6 +2,10 @@
 
 Version 10 is about how many questions a run asks you, and about one place to configure it. Three new concepts, one cleanup that breaks old folders, and a few rules that got stricter. If you only read one thing, read the first section.
 
+## Autopilot (10.2)
+
+**Start a run, walk away, confirm once at the end.** Write `pilota automatico` (or `autopilot`) in the prompt, or pick `Autopilot` when the run asks. Gates continue, findings with a concrete fix are fixed, and only what would change the issue or upset the work stops it. No commit, label or comment is written. It closes on a recap of every decision and uncertainty, and nothing is complete until you confirm it. Read [Autopilot](/autopilot).
+
 ## Fewer questions, all of them traced
 
 A run used to stop at every gate and on every risk row, and in real runs almost every answer was the option already marked `(Recommended)`. v10 adds an **autonomy dial**: KAIROS takes that recommended option for you when the stakes are low, writes down that it did, and lets you undo it.
@@ -18,10 +22,6 @@ A run used to stop at every gate and on every risk row, and in real runs almost 
 The tracking file gains an `Autonomy` line and an `Auto-decisions` section, and the next gate that asks tells you what was decided for you. The limits are first estimates: small fixes had most rows decided in the first real runs, and a large issue with a contract change asked nearly everything. Full description and every case in [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
 Because most answers are "take the recommended one", the recommendation has to carry its own argument. Every question now puts the `(Recommended)` option first, and its description opens with `Why this one:` followed by a fact of your issue or project (a criterion, a file, a constraint, an earlier answer) and the alternative it beats. A reason that would fit any project ("lowest risk", "safe default") does not count; KAIROS reads the cited file or artifact until it has a real one.
-
-## Autopilot (10.2)
-
-Pick `Autopilot` at the start, or write `autopilot` (`pilota automatico`) in the prompt, and the run goes to the end on its own: gates continue, findings with a concrete fix are fixed automatically, and only what would change the issue or upset the work stops it. No commit, label or comment is written. It closes on a recap of every decision and uncertainty, and nothing is complete until you confirm it. See [Autopilot](/customizing#autopilot-run-to-the-end-confirm-once).
 
 ## Models and effort by group (10.2)
 

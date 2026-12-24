@@ -39,6 +39,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Overview', link: '/overview' },
+      { text: '🛫 Autopilot', link: '/autopilot' },
       { text: "What's new", link: '/whats-new' },
       {
         text: 'Agents',
@@ -72,6 +73,7 @@ export default defineConfig({
         text: 'Getting Started',
         items: [
           { text: "What's new in v10", link: '/whats-new' },
+          { text: '🛫 Autopilot', link: '/autopilot' },
           { text: 'What is KAIROS?', link: '/overview' },
           { text: 'Use Cases', link: '/use-cases' }
         ]
@@ -185,6 +187,7 @@ export default defineConfig({
               { text: 'Layered Mode', link: '/skills/orchestrator-layered/SKILL' },
               { text: 'Close-out', link: '/skills/orchestrator-closeout/SKILL' },
               { text: 'Autonomy', link: '/skills/orchestrator-autonomy/SKILL' },
+              { text: 'Autopilot', link: '/skills/orchestrator-autopilot/SKILL' },
               { text: 'Readiness', link: '/skills/orchestrator-readiness/SKILL' },
               { text: 'Review', link: '/skills/orchestrator-review/SKILL' },
               { text: 'Profiles', link: '/skills/orchestrator-profiles/SKILL' },
