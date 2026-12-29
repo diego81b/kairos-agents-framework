@@ -8,6 +8,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Added
 
+- **`skills/orchestrator-qa-delivery/SKILL.md`**, **`agents/orchestrator-agent.md`**, **`docs/customizing.md`** — work a developer must do before QA (SQL, scripts, configuration, a deploy) goes to the tracker instead of into the tester's plan: a section of the issue or a linked task, chosen by the new `qa-prep` setting and confirmed every time. The plan is held until you say the preparation is ready. The linked task is the only issue KAIROS creates.
 - **`skills/orchestrator-autopilot/SKILL.md`**, **`agents/orchestrator-agent.md`** — autopilot: a new run asks `With gates` or `Autopilot` (`autopilot` or `pilota automatico` in the prompt answers it). The run goes to the end, stops only for what would change the issue or upset the work, fixes concrete findings (security from `medium` up) in two loop rounds (`Auto-fix:` up to 3) plus a fix pass after the review, writes no commit, label or comment, and ends on a recap you confirm.
 - **`docs/autopilot.md`**, **`docs/index.md`**, **`docs/.vitepress/config.js`** — autopilot has its own page, linked from the menu, the sidebar and the home page.
 - **`agents/impact-assessment-agent.md`**, **`agents/bug-triage-agent.md`**, **`agents/context-extractor-agent.md`** — they look at the project documentation before describing or judging a behaviour: the repository's `docs/`, and an Outline server (named `outline`, or a claude.ai connector named `Outline`) with read tools only. Outline is opt-in per project: it is called only when the project's `CLAUDE.md` says the documentation is there, or the issue links a document. `bug-triage-agent` also looks there before it stops on a report with no expected behaviour. See `docs/skills-mcp.md`.
@@ -15,6 +16,8 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Changed
 
+- **`agents/qa-plan-agent.md`** — the tester's plan is one list of at most five checks in plain words and in the issue's language: what changed, what to have ready, steps with what must be on screen under each, and what is not a bug. No tables, criteria ids or technical setup. Retests and earlier cases now share the five places instead of adding up.
+- **`docs/workflow.md`**, **`docs/overview.md`**, **`docs/skills-mcp.md`**, **`docs/setup/templates.md`** — describe the new plan and its preparation.
 - **`agents/*.md`**, **`agents/team/*.md`** — every agent but the orchestrator now ships an `effort:`. Before, an agent took the session's effort or the model's default depending on how the session was started.
 - **`agents/pm-agent.md`** — runs on `opus` `medium` (was `sonnet`).
 - **`agents/documentation-agent.md`**, **`agents/qa-plan-agent.md`**, **`agents/release-planner-agent.md`** — run on `haiku` `high` (were `sonnet`). The alias follows the latest Haiku on the Anthropic API (5.5 from Claude Code 2.1.293). On Amazon Bedrock, Google Cloud and Microsoft Foundry `haiku` is Haiku 4.5, with a 200K context: set `ANTHROPIC_DEFAULT_HAIKU_MODEL`, or `model.delivery: sonnet` with `effort.delivery: medium`.

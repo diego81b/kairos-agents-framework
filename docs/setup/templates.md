@@ -282,6 +282,6 @@ Paste the block as your reply at the orchestrator's start gate. It is applied as
 | 4 | `code-reviewer-agent` | Standards, security, performance review |
 | 4b | `security-reviewer-agent` | Adversarial security review — IDOR, auth, injection, secrets, data exposure |
 | 5 | `test-verifier-agent` | Test coverage and assertion quality |
-| 5b | `qa-plan-agent` | Manual and exploratory QA plan, regression retest list, UAT sign-off |
+| 5b | `qa-plan-agent` | Up to five manual checks for the tester, the developer's preparation, UAT sign-off |
 | 6 | `release-planner-agent` *(optional, never derived)* | Deployment steps, rollback, monitoring |
 | 6b | `documentation-agent` | Feature-facing docs — README, API reference, CHANGELOG |

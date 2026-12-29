@@ -26,6 +26,7 @@ effort.reviewers: high
 autonomy: balanced
 manual-qa: yes
 qa-dir: docs/qa-plans/
+qa-prep: section
 test-changed: npm test -- --findRelatedTests {files}
 changelog: on
 ```
@@ -68,6 +69,7 @@ There is a `.kairos-cfg/` in the project and one in your home directory (`~` on 
 | `project-summary` | yes | yes | at the end of a run: `yes` skips the question and goes straight to the draft, which you still approve, `no` skips it, `ask` (default) asks |
 | `profile.default`, `profile.<name>.skip`, `.add`, `.areas`, `.effort`, `.auto-fix` | yes | no | a standing pipeline shape for the project. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | yes | no | `yes` or `no`: does a person verify features by hand in this project |
+| `qa-prep` | yes | no | `section`, `task` or `ask`: where the work a developer must do before QA goes, a section of the issue or a linked task. You confirm it every time. With `ask`, KAIROS recommends one from the tasks themselves |
 | `qa-dir` | yes | no | where QA plans are written in the repository, relative to the project root, never absolute and never containing `..` |
 | `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite (the only setting that does, besides a trigger described in Test scope). See [Test scope](/workflow#test-scope) |
 | `changelog` | yes | no | `on` (default) or `off`: whether whoever changes the code also writes the changelog entry. See [Changelog](/workflow#changelog) |
@@ -114,6 +116,7 @@ For each key the first match wins. Models and effort are looked up per agent: th
 | `profile.*` | per line: the issue's `## KAIROS Pipeline` section, then what you typed to start the run, then the profile, then the rules. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | `.kairos-cfg/config`, then `.kairos/.manual-qa`, then the question |
 | `qa-dir` | `.kairos-cfg/config`, then `.kairos/.qa-dir`, then the question |
+| `qa-prep` | `.kairos-cfg/config`, then `.kairos/.qa-prep`, then the question |
 | `test-changed` | `.kairos-cfg/config`, then the runner's own related-tests option (Jest, Vitest, pytest, Go), then the test files the change touches. It is never asked |
 | `changelog` | `.kairos-cfg/config`, then `on`. It is never asked |
 
@@ -127,7 +130,7 @@ The Start Gate prints what is in effect with the place each came from: the model
 
 ### Files from older versions
 
-Until 9.10 the model lines could also live in per-setting files (`.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa`, `.kairos-cfg/qa-dir`). Version 10 no longer reads them: move the lines into `config`. Answers KAIROS asks for itself (`manual-qa`, `qa-dir`) are still stored in `.kairos/`, which is local to the machine; to share one with the team, add it to `.kairos-cfg/config` and the question stops being asked.
+Until 9.10 the model lines could also live in per-setting files (`.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa`, `.kairos-cfg/qa-dir`). Version 10 no longer reads them: move the lines into `config`. Answers KAIROS asks for itself (`manual-qa`, `qa-dir`, `qa-prep`) are still stored in `.kairos/`, which is local to the machine; to share one with the team, add it to `.kairos-cfg/config` and the question stops being asked.
 
 ## Fewer questions: the autonomy dial
 

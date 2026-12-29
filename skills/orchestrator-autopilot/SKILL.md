@@ -74,7 +74,7 @@ N is the `Auto-fix` of the issue's section, a number typed this run or the profi
 
 ## 7. Held back
 
-Write nothing outside `.kairos/` except the implementer's code, tests and changelog entry, and a kept triage patch (**Keep** without asking when `development` runs). No commit or push; no size label, tracker comment, issue write-back (a manual pipeline stays `manual_pipeline: pending` until after Confirm, on a resume too) or QA delivery; no documentation `write` call (the draft stays in `06b-documentation.md`), project summary or cleanup.
+Write nothing outside `.kairos/` except the implementer's code, tests and changelog entry, and a kept triage patch (**Keep** without asking when `development` runs). No commit or push; no size label, tracker comment, issue write-back (a manual pipeline stays `manual_pipeline: pending` until after Confirm, on a resume too) , QA preparation or QA delivery; no documentation `write` call (the draft stays in `06b-documentation.md`), project summary or cleanup.
 
 ## 8. The black box
 
@@ -100,4 +100,4 @@ Then ask one `AskUserQuestion` (`header`: `"Autopilot"`, `"Confirm the run?"`), 
 
 An answer that needs code writes a `MUST — from closing` row: run 4.5 and its recheck once, then show the black box again. Log every answer in `asked.md`.
 
-**After Confirm** autopilot is over (`autonomy: balanced` in `run.md`, `gate_pending: "-"`). Offer what was held back through its normal question, only where there is something to deliver: the documentation gate and `step: write`, the QA Delivery question, the Issue Write-back, the size label (one yes or no). Then Step 10 as written.
+**After Confirm** autopilot is over (`autonomy: balanced` in `run.md`, `gate_pending: "-"`). Offer what was held back through its normal question, only where there is something to deliver: the documentation gate and `step: write`, the QA preparation and QA Delivery questions, the Issue Write-back, the size label (one yes or no). Then Step 10 as written.

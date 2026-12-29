@@ -34,7 +34,7 @@ Rules:
 - Write the block **last**, after the body is complete and the tallies are final — it describes what the artifact actually says, not what you set out to write.
 - **A cumulative artifact gets a cumulative Summary.** `03-implementation.md` is rewritten by every wave, loop iteration and re-run, and each rewrite carries the rest of the file forward — so the Summary must too. It describes the feature's state across every pass, with the current pass named at the end of `What`, never only the pass that happens to write it last: the orchestrator prints it verbatim at the gate, and a per-pass Summary on a cumulative file tells the human only what the last wave did.
 
-The heading rule also covers the files that carry no Summary (the three ledger files, `03-contracts.md`, `03-layer-<layer>.md`, `03-verify.md`). It does not cover text that leaves the run (`_qa-file.md`, `_qa-comment.md`, `_issues.md`, `_findings.md`, `_project-summary.md`), whose headings are written for their own reader, the project-wide files (`_lessons.md`, `_tech-debt.md`, `_qa-regression.md`, `_improvement-advisory.md`, ADRs), which belong to no one issue, or `run.md`.
+The heading rule also covers the files that carry no Summary (the three ledger files, `03-contracts.md`, `03-layer-<layer>.md`, `03-verify.md`). It does not cover text that leaves the run (`_qa-file.md`, `_qa-comment.md`, `_qa-prep.md`, `_issues.md`, `_findings.md`, `_project-summary.md`), whose headings are written for their own reader, the project-wide files (`_lessons.md`, `_tech-debt.md`, `_qa-regression.md`, `_improvement-advisory.md`, ADRs), which belong to no one issue, or `run.md`.
 
 ## 2. Disposition table columns
 
@@ -82,7 +82,7 @@ Everything after the Summary block is the phase's own. Section names, order, and
 | `context-extractor-agent`'s Prompt Template section | §1 Summary | Copy-paste input for another agent; only the artifact body opens with Summary. |
 | `bug-triage-agent`'s Evidence table | §2 columns | Proof trail, not findings. |
 | `_usage.md` (orchestrator-written) | §1 Summary, §2 columns | Written by `scripts/usage.mjs`, never by an agent. |
-| `qa-plan-agent`'s tables other than `## Risks` (Coverage Complement, Manual Test Cases, Expected Behaviour Changes, Exploratory Charters, Existing Manual Cases to Re-run, Preparation, Regression Retests, UAT Sign-off) | §2 columns | A plan to execute; `## Risks` is its one Disposition table. |
+| `qa-plan-agent`'s tables other than `## Risks` (Check Map, Coverage Complement, UAT Sign-off) and its two marked parts (the tester's plan, the preparation) | §2 columns | A plan to execute; `## Risks` is its one Disposition table. |
 | `qa-plan-agent`'s `_qa-regression.md` catalogue | §1 Summary, §2 columns | Project-wide catalogue, not a gated output. |
 | `dependency-audit-agent`'s tables (Vulnerabilities, Version Currency, Licenses, Debt Hotspots, Backlog) | §2 columns | Standing backlog, no gate. |
 
