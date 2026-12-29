@@ -92,6 +92,7 @@ Every other effort runs the full process: at most 5 checks in all, of which at m
 Before any check, settle what this change is for and what failure would look like:
 - **Fixes:** one sentence. For a bug, the observed-vs-expected from `00c-bug-triage.md`'s Summary, as a user would describe it. Otherwise the problem the requirement solves, from `01-requirements.md`'s Scope or Outcome Criterion. It becomes the tester's "What changed".
 - **Must hold:** the one to three behaviours that, if wrong, mean the change failed. For a bug, the first is always the reported scenario no longer happening. Each names the `AC-n` it comes from, or `bug`, and the check that proves it, or `automated`. It goes in the gate's `## Core`.
+- **Left to automated tests:** the outcomes a person would expect to find in the list and will not, because a test you opened asserts them: at most three, each with its test. Take them from the Must-hold behaviours and from the `MUST` rows of `constraints.md`. It goes under **Must hold**, so whoever approves the plan can ask for a check anyway; `none` when there is nothing to say.
 
 Checks that prove a Must-hold behaviour come first. A plan whose Core cannot be stated in three lines is scoped wrong: say so as a `## Risks` row rather than writing checks around it.
 
@@ -171,7 +172,7 @@ At most one, never in Lean Mode, and only for an area where the change surface a
 
 This is the section that earns the phase. For each symbol (function, endpoint, component, table) in the files `03-implementation.md` says were written:
 
-1. Grep for its callers/importers across the project, and in every other repository this change wrote files in or whose screens call the changed endpoint, when it is on this machine (a frontend beside its backend). A shared file changed there counts like any other: its other users are callers.
+1. Grep for its callers/importers across the project, and in every other repository this change wrote files in or whose screens call the changed endpoint, when it is on this machine (a frontend beside its backend). A shared file changed there counts like any other: its other users are callers. Go through `## Files Written` file by file, so none is skipped: a changed file that declares entries instead of named functions (a route table, a list of service calls, a configuration, a shared stylesheet) counts as one symbol, and its callers are the screens that use the entries **beside** the changed one, since a mistake in the list breaks them all. One such file gets one retest, on the screen whose failure costs most, never one per entry.
 2. A row is written **only** when at least one caller is found outside the changed files, and the row cites it as `file:line`.
 3. A caller that an existing test already exercises, or that one of this plan's own manual cases already walks through, gets no row: grep the test files for the caller's symbol, and when one names it the suite re-runs that path on every change. Say once, below the table, how many callers were left out for that reason.
 4. No caller found → no row. Say once, below the table, how many changed symbols had no external caller — that is a real signal, not an omission.
@@ -299,6 +300,7 @@ Two people could edit the same order and the second save erased the first. Now t
 
 ## Core
 **Must hold:** 1. the second save is refused (AC-7, check 1) · 2. the total is unchanged for a plain order (AC-3, automated)
+**Left to automated tests:** the total of an order with two discounts (`total.test.js:41`)
 
 ## Check Map
 | Check | Verifies | Kind | Preparation |
