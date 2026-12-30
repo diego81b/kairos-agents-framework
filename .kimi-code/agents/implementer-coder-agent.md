@@ -320,7 +320,7 @@ tests_written: yes   # or no — whether this implementation wrote or changed an
 | src/path/to/file.js | code | 84 | P2 |
 | src/path/to/file.test.js | test | 40 | P2 |
 
-*(`Kind` is `code`, `test` or `docs` (changelog only). The orchestrator decides whether `test-verifier-agent` runs from the `test` rows, or from the `code` rows when the project has a test suite, so a test file is never listed as `code`.)*
+*(`Kind` is `code`, `test` or `docs` (changelog only). The orchestrator decides whether `test-verifier-agent` runs from the `test` rows, or from the `code` rows when the project has a test suite, so a test file is never listed as `code`. On a fix pass, a file in which the pass changed comments and nothing else has `comments only` in `Lines`: the recheck then runs no test. A comment a tool or the runtime reads (a lint, type or build directive, a shebang, a docstring the code uses) is code, not a comment.)*
 
 ## Test Execution
 

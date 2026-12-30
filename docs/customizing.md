@@ -121,6 +121,7 @@ For each key the first match wins. Models and effort are looked up per agent: th
 | `cleanup`, `project-summary` | `.kairos-cfg/config` in the project, then `~/.kairos-cfg/config`, then the question |
 | `profile.*` | per line: the issue's `## KAIROS Pipeline` section, then what you typed to start the run, then the profile, then the rules. See [Profiles](#profiles-a-standing-pipeline-shape) |
 | `manual-qa` | `.kairos-cfg/config`, then `.kairos/.manual-qa`, then the question |
+| tracked configuration files you keep | `.kairos/.tracked-config`, one path per line, written when you accept the review's row on a file already in the repository. The review does not report it again until a change touches it; delete the line to undo |
 | `qa-dir` | `.kairos-cfg/config`, then `.kairos/.qa-dir`, then the question |
 | `qa-prep` | `.kairos-cfg/config`, then `.kairos/.qa-prep`, then the question |
 | `qa-delivery` | `.kairos-cfg/config`, then `.kairos/.qa-delivery`, then the question |
@@ -227,6 +228,8 @@ Replaying those 19 sessions with an earlier window gives the figures below. They
 The last column assumes the implementers compact too: the docs say the percentage override applies to subagents and do not say the same of the window. If only the orchestrator compacts, 250K saves about 13% of the sample.
 
 Two things are not verified, which is why the first run matters. The docs say the system prompt survives a compaction and do not name an agent started with `--agent`, so check that the orchestrator still holds its gates after one. And an implementer that compacts in the middle of a wave can lose a detail it needed. The run's state is on disk, and the orchestrator re-reads `ledger/run.md` after a compaction, but a summary can still drop something. After a change, read `/kairos:usage --feature <folder>`: the Peak ctx column should stop near the window, the tokens of the run should drop, and the number of fix passes should not rise. If it rises, raise the window.
+
+**Start each issue in its own session** ([why](/setup/claude-code#step-3-%E2%80%94-start-a-kairos-session)): it costs nothing and keeps the context small without compacting.
 
 **Do not go as low as 250K for an orchestrated run.** One real XL run compacted at about 217K, which fits a window near 250K. The orchestrator's first request already carried 174K (agent file, project instructions, skill, agent and tool listings), the first request after each compaction was again between 190K and 224K, and it compacted 31 times. A window helps only when it sits well above what the session carries before any work: `/context` in a fresh session shows that figure. The same load is the other lever: a shorter project `CLAUDE.md` and fewer plugins and MCP servers lower it for every turn.
 

@@ -357,7 +357,7 @@ iteration_mode: { active: false, iteration: null }
 | src/path/to/file.js | code | 84 | P2 |
 | __tests__/test.js | test | 56 | P1 |
 
-*(`Kind` is `code`, `test` or `docs` (changelog only).)*
+*(`Kind` is `code`, `test` or `docs` (changelog only). On a fix pass, a file in which the pass changed comments and nothing else has `comments only` in `Lines`: the recheck then runs no test. A comment a tool or the runtime reads (a lint, type or build directive, a shebang, a docstring the code uses) is code, not a comment.)*
 
 ## Test Execution — RED
 

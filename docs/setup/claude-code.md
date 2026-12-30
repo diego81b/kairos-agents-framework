@@ -145,6 +145,8 @@ Help me add [your feature] using the KAIROS framework
 
 The orchestrator reads the task and, if it reads as a bug report, has the bug triage reproduce it first. When the run covers analysis or development it then measures the change with the impact assessment, and shows the **Start Gate**: the pipeline it derived from those facts, the effort and the review loop in plain words. You start it, change it or stop it. Only then does the first pipeline agent run, usually `pm-agent` when the change is big enough to need requirements. Agents are never picked from a menu: every one is derived from facts, and you correct the result in free text or with **Change the pipeline**.
 
+**One issue, one session.** Close the session when a run is over and start a new one for the next issue. Every turn rereads the whole conversation, so a second issue pays for the first, and after a compaction the orchestrator follows its rules less closely: in a real run started as the third issue of one session, after two compactions, the impact assessment was skipped and `_tracking.md` stayed at four lines. Nothing is lost by closing: the run is on disk, and naming the issue in a new session resumes it.
+
 To say what the run is for, add a phrase to the request: `analizziamo` (analysis only), `scrivi le issue` (analysis, with `pm-agent`, ending in text you paste into your tracker), `implementiamo` (full pipeline), `finalizziamo` (review of a change already made). See [Templates](./templates) for the full list.
 
 ## Step 4 — The HITL loop in practice

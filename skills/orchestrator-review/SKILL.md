@@ -50,6 +50,8 @@ A `low` row keeps the automatic Accept of step 2, except a row of `Extra:`, `Iss
 
 What a `Scope:` row costs the attention meter is set in [`orchestrator-autonomy`](../orchestrator-autonomy/SKILL.md) §3 (+1 when the person took the `(Recommended)` option unchanged, +2 otherwise). An `Issue:`, `Design:` or `Unsure:` row adds 2 to C when it is raised, and the `Scope:` row its Escalate answer writes is not counted again.
 
+**A tracked configuration file the person keeps.** When the person, and not `autonomy`, autopilot or the auto-accept of a `low` row, answers **Accept** on a `Pre-existing:` `(security, tracked secret)` row, append `<path> | <date> | <feature_folder>` to `.kairos/.tracked-config` for each file the row names (create the file; paths only, never a value) and print `Not reported again: <paths>. To undo, delete the line in .kairos/.tracked-config`. The same goes for a decision typed at the gate that these files stay in the repository. `code-reviewer-agent` reads the list. An accepted file that a later change touches is reported again.
+
 ## 3. Protect the work done
 
 - A **settled file** is one whose every mapped `AC-n` is `covered` by a passing test at the last review (`05-test-verification.md`'s mapping and `03-implementation.md`'s `## Files Written`). When a row that is not `Work:` and not a security row would be fixed in a settled file, say so in the Mitigate now description (`touches a settled file: Defer recommended`) and recommend **Defer**.
