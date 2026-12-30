@@ -224,7 +224,7 @@ Note: `coverage-analysis` skipped — `testing-handbook-skills` installs 15 skil
 
 ---
 
-## [QA Plan Agent](/agents/qa-plan-agent)
+## [QA Agent](/agents/qa-agent)
 
 Optional Phase 5b. Plans what a person must check by hand because the automated suite cannot: either no assertion can see the outcome, or no developer environment can stage it. Every check traces to an acceptance criterion, an uncovered line from Test Verifier, the bug triage's reproduction, a caller found in the code or a case from an earlier feature. It never invents scenarios from the feature request.
 

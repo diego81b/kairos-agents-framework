@@ -58,7 +58,7 @@ At `medium`, the `auth` domain makes the architect's rule fire, and it makes the
 | implementer | `implementer-tdd-agent` | the project has a suite and there is no architecture to say otherwise |
 | `code-reviewer-agent` | runs | an implementer runs |
 | `test-verifier-agent`, `security-reviewer-agent` | decided at the implementation gate | test files written (or code, in a project with a test suite), and a `SECURITY` constraint the requirements declared |
-| `qa-plan-agent` | decided at the review gate | the project verifies features by hand and the change touches the frontend |
+| `qa-agent` | decided at the review gate | the project verifies features by hand and the change touches the frontend |
 
 **What you see.** The requirements gate continues on its own if the analysis left no open question, no scope change and no blocking constraint. Otherwise it asks. The plan gate asks. If the implementation gate continues on its own, its line carries a `Decided here` block with the two reviewers it just added and the rule behind each. There is no question to correct them at, so interrupt the session if you want to change one, or reply `every gate` at the Start Gate to be asked there. The review wave runs, the review gate asks, a fix pass follows, and the QA plan gate ends the run with a plan written for a person who tests by hand.
 

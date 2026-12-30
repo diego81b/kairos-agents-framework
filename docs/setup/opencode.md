@@ -116,7 +116,7 @@ OpenCode is a gateway to many providers, and hardcoding one `provider/model-id` 
     "implementer-coder-agent":   { "model": "{env:KAIROS_FAST_MODEL}" },
     "code-reviewer-agent":       { "model": "{env:KAIROS_FAST_MODEL}" },
     "test-verifier-agent":       { "model": "{env:KAIROS_FAST_MODEL}" },
-    "qa-plan-agent":             { "model": "{env:KAIROS_FAST_MODEL}" },
+    "qa-agent":                  { "model": "{env:KAIROS_FAST_MODEL}" },
     "release-planner-agent":     { "model": "{env:KAIROS_FAST_MODEL}" },
     "documentation-agent":       { "model": "{env:KAIROS_FAST_MODEL}" },
     "retrospective-agent":       { "model": "{env:KAIROS_FAST_MODEL}" },

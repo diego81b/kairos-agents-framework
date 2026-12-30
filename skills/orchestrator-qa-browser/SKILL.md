@@ -1,10 +1,10 @@
 ---
-description: "Browser run for orchestrator-agent's Phase 5b: before the QA plan gate, ask the person to start what the checks need, have qa-plan-agent run them in a real browser (step: run), ask again when something is not up, and run the failed ones again after a fix. Read when 05b-qa-plan.md says browser_run: pending, blocked or no-tool."
+description: "Browser run for orchestrator-agent's Phase 5b: before the QA plan gate, ask the person to start what the checks need, have qa-agent run them in a real browser (step: run), ask again when something is not up, and run the failed ones again after a fix. Read when 05b-qa-plan.md says browser_run: pending, blocked or no-tool."
 ---
 
 # Orchestrator: QA browser run
 
-`qa-plan-agent` marks as `browser` the checks a browser can do in place of the tester. This runs them **before** the QA plan gate, so the person sees one gate with the results in it, and the tester gets only what is left.
+`qa-agent` marks as `browser` the checks a browser can do in place of the tester. This runs them **before** the QA plan gate, so the person sees one gate with the results in it, and the tester gets only what is left.
 
 **When.** The plan has just returned, or a resumed run finds it, with `browser_run: pending`, `blocked` or `no-tool`. An absent field or `none`, `done`, `declined`: go to the gate. Two cases skip the question, set `browser_run: declined` and say so in one line: `qa-browser: off` in the project `config`, and `autonomy: autopilot`, which writes nothing outside `.kairos/` and lists the checks in its black box instead. Otherwise never skip it because something is not running: **ask for it to be started**.
 
@@ -15,7 +15,7 @@ B1. **Ask.** Print what the run needs, from the plan's `## Browser Run`: the add
 
    A typed address replaces the proposed one. No address known: ask for it in the same message, as free text. Accept `http` and `https` only, with no user name or password in it, and refuse one the person or the project calls production. Keep a new address in `.kairos/.qa-url`. When a preparation has a **Tell the tester** value, ask for it now, one free answer per value. You start no server yourself.
 
-B2. **Dispatch** `qa-plan-agent` with `mode: orchestrated`, `step: run`, `qa_url: <address>`, `checks: <numbers>` and the preparation values, `in_flight` step `run`. Nothing else that drives a browser runs beside it. **Leave them** sets `browser_run: declined`.
+B2. **Dispatch** `qa-agent` with `mode: orchestrated`, `step: run`, `qa_url: <address>`, `checks: <numbers>` and the preparation values, `in_flight` step `run`. Nothing else that drives a browser runs beside it. **Leave them** sets `browser_run: declined`.
 
 B3. **Read `browser_run`** when it returns.
    - `done`: go to the gate.

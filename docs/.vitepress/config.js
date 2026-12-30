@@ -118,7 +118,7 @@ export default defineConfig({
               { text: 'Code Reviewer', link: '/agent-files#code-reviewer' },
               { text: 'Security Reviewer', link: '/agent-files#security-reviewer' },
               { text: 'Test Verifier', link: '/agent-files#test-verifier' },
-              { text: 'QA Plan Agent', link: '/agent-files#qa-plan-agent' },
+              { text: 'QA Agent', link: '/agent-files#qa-agent' },
               { text: 'Release Planner', link: '/agent-files#release-planner' },
               { text: 'Documentation Agent', link: '/agent-files#documentation-agent' },
               { text: 'Retrospective Agent', link: '/agent-files#retrospective-agent' },
@@ -150,7 +150,7 @@ export default defineConfig({
               { text: 'Code Reviewer', link: '/agents/code-reviewer-agent' },
               { text: 'Security Reviewer', link: '/agents/security-reviewer-agent' },
               { text: 'Test Verifier', link: '/agents/test-verifier-agent' },
-              { text: 'QA Plan Agent', link: '/agents/qa-plan-agent' },
+              { text: 'QA Agent', link: '/agents/qa-agent' },
               { text: 'Release Planner', link: '/agents/release-planner-agent' },
               { text: 'Documentation Agent', link: '/agents/documentation-agent' }
             ]

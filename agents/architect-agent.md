@@ -152,7 +152,7 @@ When it runs, write one row per affected flow: the flow as a user would name it,
 
 Every limit the design introduces (a cap, a batch size, a timeout, a quota) also becomes a `constraints.md` row whose text **names its unit** and, when the unit is not the one a user counts in, the conversion: `400 lock keys per request — up to 2 keys per row, so 200 rows in the worst case`, never `cap 400`. A limit stated without its unit is how a question answered in rows ends up enforced in keys. Use the `constraint-taxonomy` category the limit belongs to (`SCALE`, `PERFORMANCE`, `COMPATIBILITY`), never a new one.
 
-This section says what changes for the user, not how to test it: `test-verifier-agent` checks that each row's new outcome is tested, and `qa-plan-agent` turns the rows no automated test can reach into manual cases. It is gated on a shipped flow actually changing, never on the change's size, which is why Lean Mode does not skip it.
+This section says what changes for the user, not how to test it: `test-verifier-agent` checks that each row's new outcome is tested, and `qa-agent` turns the rows no automated test can reach into manual cases. It is gated on a shipped flow actually changing, never on the change's size, which is why Lean Mode does not skip it.
 
 ### 5d. Build Facts (runs in Lean Mode too)
 

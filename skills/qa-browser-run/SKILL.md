@@ -1,5 +1,5 @@
 ---
-description: "How qa-plan-agent runs in a real browser the checks its plan marked `browser` (step: run): what must be up, how to drive the page, how to change test data and put it back, how to tell a defect from a broken environment, and how the results change the plan. Read by qa-plan-agent on `step: run` only."
+description: "How qa-agent runs in a real browser the checks its plan marked `browser` (step: run): what must be up, how to drive the page, how to change test data and put it back, how to tell a defect from a broken environment, and how the results change the plan. Read by qa-agent on `step: run` only."
 ---
 
 # QA browser run

@@ -65,7 +65,7 @@ your-project/
 │       ├── code-reviewer-agent.md
 │       ├── security-reviewer-agent.md     ← Adversarial security review (optional, read-only)
 │       ├── test-verifier-agent.md
-│       ├── qa-plan-agent.md
+│       ├── qa-agent.md
 │       ├── release-planner-agent.md
 │       ├── documentation-agent.md          ← Feature-facing docs (optional, Phase 6b)
 │       ├── retrospective-agent.md         ← Standalone, post-pipeline: lessons capture
@@ -186,7 +186,7 @@ Each phase writes a single Markdown file: a small YAML frontmatter header (statu
     ├── 04-review.md                 ← code-reviewer-agent
     ├── 04b-security-review.md       ← security-reviewer-agent, when it runs
     ├── 05-test-verification.md      ← test-verifier-agent
-    ├── 05b-qa-plan.md               ← qa-plan-agent, when a person verifies by hand
+    ├── 05b-qa-plan.md               ← qa-agent, when a person verifies by hand
     ├── 06-deployment-plan.md        ← release-planner-agent
     ├── _issues.md                   ← only an analysis-only run: issue text to paste into your tracker
     └── ledger/                      ← constraints, decisions, open questions, run.md
@@ -432,7 +432,7 @@ You ──► Orchestrator
          │           ├── security-reviewer-agent  → 04b-security-review.md (when derived)
          │           └── test-verifier-agent      → 05-test-verification.md (when tests were written, or code in a project with a test suite)
          │           then one fix pass and a recheck, until nothing blocks
-         ├─[gate]─► qa-plan-agent (optional)          → 05b-qa-plan.md
+         ├─[gate]─► qa-agent (optional)          → 05b-qa-plan.md
          ├─[gate]─► release-planner-agent (optional)  → 06-deployment-plan.md
          └─[gate]─► documentation-agent (optional)    → 06b-documentation.md
 ```
@@ -507,7 +507,7 @@ These are the values `agents/*.md` actually ships with.
 | `implementer-coder-agent` | `sonnet` | `medium` | `implementers` | Upgrade to `opus` for complex codebases |
 | `retrospective-agent` | `sonnet` | `medium` | — | Lessons synthesis from existing artifacts |
 | `dependency-audit-agent` | `sonnet` | `medium` | — | Upgrade only for large monorepos with tangled dependency trees |
-| `qa-plan-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` if the plans miss its rules |
+| `qa-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` if the plans miss its rules |
 | `release-planner-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` for a risky migration or rollback |
 | `documentation-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` for large API references |
 

@@ -24,7 +24,7 @@ features:
     linkText: How it works
   - icon: 🤖
     title: 17 Core Agents + Layered Mode
-    details: "Entry points (Context Extractor, Impact Assessment, Bug Triage) plus the Orchestrator, PM Agent, Architect, two Implementers (TDD and code-first), Code Reviewer, Security Reviewer, Test Verifier, QA Plan Agent, Release Planner, and an optional Documentation Agent — plus three standalone agents outside the sequence (Retrospective, Improvement Advisor, Dependency Audit). Optional Layered Mode adds 5 agents, a lead and four layer agents run in stages (Claude Code only)."
+    details: "Entry points (Context Extractor, Impact Assessment, Bug Triage) plus the Orchestrator, PM Agent, Architect, two Implementers (TDD and code-first), Code Reviewer, Security Reviewer, Test Verifier, QA Agent, Release Planner, and an optional Documentation Agent — plus three standalone agents outside the sequence (Retrospective, Improvement Advisor, Dependency Audit). Optional Layered Mode adds 5 agents, a lead and four layer agents run in stages (Claude Code only)."
   - icon: ⚡
     title: Gates That Hold a Decision
     details: "Each phase ends at a gate you approve, and only gates with nothing left to decide continue on their own, within a limit you set with the autonomy dial. Every risk and finding is dispositioned one row at a time, and real TDD is enforced — tests first, RED observed, coverage and assertion strength re-checked afterwards by a separate agent."

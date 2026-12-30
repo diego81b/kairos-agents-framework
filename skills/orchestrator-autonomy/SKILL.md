@@ -91,7 +91,7 @@ The result is the agent's cell below, and it is taken only when it equals the me
 | `impact-assessment-agent` | Accept | Mitigate now |
 | `code-reviewer-agent`, `test-verifier-agent` | ask (never auto-Accepted: the person agreed with Accept on 1 reviewer `medium` row in 8) | ask |
 | `security-reviewer-agent` | ask | ask |
-| `qa-plan-agent` | Accept, except `open question` and `automatable gap` rows (ask) | ask |
+| `qa-agent` | Accept, except `open question` and `automatable gap` rows (ask) | ask |
 | `release-planner-agent` | Accept | Mitigate now, ask when the row is about a migration or rollback |
 | `documentation-agent` | Accept | ask |
 

@@ -94,7 +94,7 @@ Agents are set in five groups, so the ones doing the same kind of work always ru
 | `security` | `security-reviewer-agent` | `opus` | `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` | `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent`, the four `teammate-*` of Layered Mode | `sonnet` | `medium` |
-| `delivery` | `documentation-agent`, `qa-plan-agent`, `release-planner-agent` | `haiku` | `high` |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` | `high` |
 
 Outside the groups: `orchestrator-agent` (`opus`, and the effort of your session), `implementer-lead-agent` (`opus`, `medium`) and the agents you start yourself, `context-extractor-agent` and `improvement-advisor-agent` (`opus`, `medium`), `retrospective-agent` and `dependency-audit-agent` (`sonnet`, `medium`). The orchestrator does not start those four, so no line here reaches them: ask for another model in your request ("run the retrospective with opus").
 
@@ -177,7 +177,7 @@ A profile is the set of agents a project always skips or adds, written once. It 
 
 ```
 profile.default: backend
-profile.backend.skip: qa-plan, documentation
+profile.backend.skip: qa, documentation
 profile.backend.add: security-reviewer
 profile.backend.areas: analysis, development, review
 profile.backend.effort: medium

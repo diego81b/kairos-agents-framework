@@ -34,7 +34,7 @@ No exceptions. A pull request that modifies an agent without a matching changelo
 | [Code Reviewer](#code-reviewer) | `agents/code-reviewer-agent.md` | Orchestrator |
 | [Security Reviewer](#security-reviewer) | `agents/security-reviewer-agent.md` | Orchestrator |
 | [Test Verifier](#test-verifier) | `agents/test-verifier-agent.md` | Orchestrator |
-| [QA Plan Agent](#qa-plan-agent) | `agents/qa-plan-agent.md` | Orchestrator |
+| [QA Agent](#qa-agent) | `agents/qa-agent.md` | Orchestrator |
 | [Release Planner](#release-planner) | `agents/release-planner-agent.md` | Orchestrator |
 | [Documentation Agent](#documentation-agent) | `agents/documentation-agent.md` | Orchestrator |
 | [Retrospective Agent](#retrospective-agent) | `agents/retrospective-agent.md` | **You** |
@@ -157,11 +157,11 @@ Test quality verification — coverage, assertion quality, edge-case coverage.
 
 ---
 
-## QA Plan Agent
+## QA Agent
 
 Manual and exploratory verification planning — what the automated suite cannot cover, regression retest selection, preparation needs, UAT sign-off. Never sends a tester to the developer's tools. Writes the comment and, above three checks or for an epic, the file the Orchestrator delivers after you approve the plan.
 
-<<< @/agents/qa-plan-agent.md{md}
+<<< @/agents/qa-agent.md{md}
 
 ---
 

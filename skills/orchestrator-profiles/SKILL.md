@@ -13,7 +13,7 @@ Project `.kairos-cfg/config` only. A home file's `profile.` lines are not read: 
 
 ```
 profile.default: backend
-profile.backend.skip: qa-plan, documentation
+profile.backend.skip: qa, documentation
 profile.backend.add: security-reviewer
 profile.backend.areas: analysis, development, review
 profile.backend.effort: medium
@@ -52,4 +52,4 @@ The profile fills what the issue's override block, the prompt and the facts left
 
 ## 4. The Start Gate
 
-Under the `Areas` and `Effort` lines print one line: `Profile: backend (default)`, `Profile: backend (from your prompt)`, `Profile: backend (asked)`, `Profile: none (2 defined, no default)` or the not-applied line of section 2. After it, in one line, what the profile set (`skip qa-plan, documentation · add security-reviewer · effort medium`). When the profile gave no value to a line it prints nothing. A profile that set nothing the run used (every key empty or outranked) prints `Profile: backend (set nothing for this run)`.
+Under the `Areas` and `Effort` lines print one line: `Profile: backend (default)`, `Profile: backend (from your prompt)`, `Profile: backend (asked)`, `Profile: none (2 defined, no default)` or the not-applied line of section 2. After it, in one line, what the profile set (`skip qa, documentation · add security-reviewer · effort medium`). When the profile gave no value to a line it prints nothing. A profile that set nothing the run used (every key empty or outranked) prints `Profile: backend (set nothing for this run)`.

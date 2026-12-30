@@ -61,7 +61,7 @@ Specifically look for:
 - `Escalate` or `Defer` dispositions from any Risk Disposition Loop
 - Constraints marked `♻ modified` more than once
 - Any `Request changes` re-run visible from versioned artifact filenames
-- Defects found by a later phase than the one whose job they were: a `MUST — from 05b` constraint row naming a code fix, or a `-recheck` file after `qa-plan-agent` ran, means verification caught what review or design should have. This is friction even when every loop converged
+- Defects found by a later phase than the one whose job they were: a `MUST — from 05b` constraint row naming a code fix, or a `-recheck` file after `qa-agent` ran, means verification caught what review or design should have. This is friction even when every loop converged
 - `decisions.md` rows opening with `Scope:` — the run moved away from what the issue asked, and each one is worth a line on whether the issue could have said it upfront
 
 For each one found, write a one-line Friction Point: what happened, which phase, and the file/line that shows it.

@@ -32,7 +32,7 @@ HITL step 2 marks one option `(Recommended)` from the row's impact. For a row wi
 | `Taste:` | **Accept** | no agreed anchor and no defect; never Mitigate now |
 | `Unsure:` | **Escalate** | names who can answer |
 
-A row with no cause prefix whose Fix only names a manual case or retest already planned in the same artifact (a `qa-plan-agent` regression-retest row, `retest: check 4`) is **Accept** under step 2, never Mitigate now: nothing in the code changes.
+A row with no cause prefix whose Fix only names a manual case or retest already planned in the same artifact (a `qa-agent` regression-retest row, `retest: check 4`) is **Accept** under step 2, never Mitigate now: nothing in the code changes.
 
 A `low` row keeps the automatic Accept of step 2, except a row of `Extra:`, `Issue:`, `Design:` or `Unsure:`, which skips both automatic Accepts and the auto-decision at every dial value, the way floor item 13 does. Rows of these four are asked, never decided for the person.
 

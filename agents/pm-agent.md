@@ -65,7 +65,7 @@ When effort is `simple_fix`, run in **Lean Mode**:
 When effort is `medium`, run in **Trimmed Mode** — Full process, two sections shorter:
 - Use Cases (step 4b) collapse to **one line each**: `UC-n: <title> — <actor> wants <goal>`. No numbered Main Flow. Nothing downstream reads the steps: `architect-agent` names the UC IDs its selected option serves, the implementers tag waves with `UC-n`, and neither re-derives the flow. Write the full form only when a flow has a branch someone will get wrong without it.
 - Constraint Elicitation (step 3) stays in full. Constraints arm downstream checks; a missing one is a check that silently never runs.
-- `## Outcome Criterion` stays in full. `qa-plan-agent` carries it through verbatim, and qa-plan is recommended from `medium` upward.
+- `## Outcome Criterion` stays in full. `qa-agent` carries it through verbatim, and qa is recommended from `medium` upward.
 
 `significant_rework` (or unknown/standalone-without-classification) runs the Full process below, unchanged.
 
@@ -202,7 +202,7 @@ If no such statement can be written, say so explicitly instead of inventing a me
 
 **A criterion you write describes behaviour the change adds or alters.** Behaviour that must stay as it is goes in a `Risks` row when the change could break it, never in a criterion of yours: downstream, each criterion is read as something to test.
 
-**A criterion states a trigger and an observable outcome, never the setup needed to produce it.** Keep every `AC-n` verifiable by the developer who implements it, in their own environment — by an automated test or by a check they can run alone. When verifying one genuinely requires choreography (two applications running together, a particular configuration, concurrent sessions on distinct machines, a role the developer does not hold), the criterion still gets written and still gets its ID: the choreography is not its business. It is planned in Phase 5b (`qa-plan-agent`), which carries it in the `Setup` column of its manual cases and posts it on the issue for whoever tests it. Do not fold a setup description into a criterion, and do not drop a criterion because its setup is heavy.
+**A criterion states a trigger and an observable outcome, never the setup needed to produce it.** Keep every `AC-n` verifiable by the developer who implements it, in their own environment — by an automated test or by a check they can run alone. When verifying one genuinely requires choreography (two applications running together, a particular configuration, concurrent sessions on distinct machines, a role the developer does not hold), the criterion still gets written and still gets its ID: the choreography is not its business. It is planned in Phase 5b (`qa-agent`), which carries it in the `Setup` column of its manual cases and posts it on the issue for whoever tests it. Do not fold a setup description into a criterion, and do not drop a criterion because its setup is heavy.
 
 When step 4b produced Use Cases, also tag each criterion that belongs to one with a trailing `(UC-1)` — so the chain from functional flow to testable criterion stays traceable. A criterion with no matching UC (e.g. a pure data-shape or non-functional requirement) carries no tag.
 
@@ -263,7 +263,7 @@ risk_counts: { critical: 0, high: 1, medium: 2, low: 1 }
 ## Constraints
 <one line: `N constraints recorded in `ledger/constraints.md` (C1-CN).` Name nothing else here.>
 
-The constraints themselves go straight into the ledger in step 2b — that table is the one every downstream agent reads (`architect-agent`, both implementers, `code-reviewer-agent`, `security-reviewer-agent`, `qa-plan-agent`, `release-planner-agent` all name `ledger/constraints.md`, none of them this section). Writing them twice means a reader has to work out which copy is current the moment the architect updates a Status, so this section is a pointer, not a second copy.
+The constraints themselves go straight into the ledger in step 2b — that table is the one every downstream agent reads (`architect-agent`, both implementers, `code-reviewer-agent`, `security-reviewer-agent`, `qa-agent`, `release-planner-agent` all name `ledger/constraints.md`, none of them this section). Writing them twice means a reader has to work out which copy is current the moment the architect updates a Status, so this section is a pointer, not a second copy.
 
 ## Risks
 | ID | Description | Impact | Mitigation/Fix | Disposition |

@@ -4,7 +4,7 @@ description: Shared body skeleton for every KAIROS phase artifact — the mandat
 
 # Artifact Template
 
-Shared reference for `context-extractor-agent`, `impact-assessment-agent`, `bug-triage-agent`, `pm-agent`, `architect-agent`, `implementer-tdd-agent`, `implementer-coder-agent`, `implementer-lead-agent`, `code-reviewer-agent`, `security-reviewer-agent`, `test-verifier-agent`, `qa-plan-agent`, `release-planner-agent`, `documentation-agent`, `retrospective-agent`, `improvement-advisor-agent`, and `dependency-audit-agent`.
+Shared reference for `context-extractor-agent`, `impact-assessment-agent`, `bug-triage-agent`, `pm-agent`, `architect-agent`, `implementer-tdd-agent`, `implementer-coder-agent`, `implementer-lead-agent`, `code-reviewer-agent`, `security-reviewer-agent`, `test-verifier-agent`, `qa-agent`, `release-planner-agent`, `documentation-agent`, `retrospective-agent`, `improvement-advisor-agent`, and `dependency-audit-agent`.
 
 Every phase artifact has two readers with opposite needs. The human at the HITL gate wants to know in ten seconds what happened and whether to approve. The next agent needs the full data model, the complete API contracts, the whole issues table as prompt input. Cutting detail to serve the first reader breaks the second one. This skill layers instead: a fixed head block that answers the gate, and everything else below it, unchanged.
 
@@ -82,8 +82,8 @@ Everything after the Summary block is the phase's own. Section names, order, and
 | `context-extractor-agent`'s Prompt Template section | §1 Summary | Copy-paste input for another agent; only the artifact body opens with Summary. |
 | `bug-triage-agent`'s Evidence table | §2 columns | Proof trail, not findings. |
 | `_usage.md` (orchestrator-written) | §1 Summary, §2 columns | Written by `scripts/usage.mjs`, never by an agent. |
-| `qa-plan-agent`'s tables other than `## Risks` (Check Map, Coverage Complement, UAT Sign-off) and its two marked parts (the tester's plan, the preparation) | §2 columns | A plan to execute; `## Risks` is its one Disposition table. |
-| `qa-plan-agent`'s `_qa-regression.md` catalogue | §1 Summary, §2 columns | Project-wide catalogue, not a gated output. |
+| `qa-agent`'s tables other than `## Risks` (Check Map, Coverage Complement, UAT Sign-off) and its two marked parts (the tester's plan, the preparation) | §2 columns | A plan to execute; `## Risks` is its one Disposition table. |
+| `qa-agent`'s `_qa-regression.md` catalogue | §1 Summary, §2 columns | Project-wide catalogue, not a gated output. |
 | `dependency-audit-agent`'s tables (Vulnerabilities, Version Currency, Licenses, Debt Hotspots, Backlog) | §2 columns | Standing backlog, no gate. |
 
 ## 5. Ledger Update block (review wave)

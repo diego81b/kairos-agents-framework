@@ -208,6 +208,8 @@ const MODEL_FILES = [
   { file: path.join(projectRoot, '.kairos-cfg', 'config'), source: '.kairos-cfg/config' },
   { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config' }
 ]
+// Agents renamed in v10.2.0: older transcripts and config lines still carry the old name.
+const RENAMED = { 'qa-plan-agent': 'qa-agent' }
 const ALIASES = new Set(['opus', 'sonnet', 'haiku', 'fable'])
 // The same groups as **Model override** in agents/orchestrator-agent.md.
 const GROUPS = {
@@ -215,7 +217,7 @@ const GROUPS = {
   security: ['security-reviewer-agent'],
   reviewers: ['code-reviewer-agent', 'test-verifier-agent'],
   implementers: ['implementer-tdd-agent', 'implementer-coder-agent', 'teammate-tests-agent', 'teammate-backend-agent', 'teammate-frontend-agent', 'teammate-database-agent'],
-  delivery: ['documentation-agent', 'qa-plan-agent', 'release-planner-agent']
+  delivery: ['documentation-agent', 'qa-agent', 'release-planner-agent']
 }
 function readModelsFiles() {
   const map = new Map()
@@ -225,7 +227,7 @@ function readModelsFiles() {
     const lines = []
     for (const raw of text.split('\n')) {
       const m = /^model\.([\w:-]+)\s*:\s*(\w+)$/.exec(raw.trim())
-      if (m && ALIASES.has(m[2].toLowerCase())) lines.push([m[1], m[2].toLowerCase()])
+      if (m && ALIASES.has(m[2].toLowerCase())) lines.push([RENAMED[m[1]] ?? m[1], m[2].toLowerCase()])
     }
     for (const byGroup of [true, false]) {
       for (const [key, alias] of lines) {
@@ -241,7 +243,8 @@ const AGENT_PREFIX = /^kairos(-v10)?:(team:)?/
 const agentsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'agents')
 function expectedAlias(agentType, frontmatterOnly = false) {
   const team = /^kairos(-v10)?:team:/.test(agentType)
-  const name = agentType.replace(AGENT_PREFIX, '')
+  const bare = agentType.replace(AGENT_PREFIX, '')
+  const name = RENAMED[bare] ?? bare
   // The orchestrator never reads the models files (they set the model of agents it dispatches), so its
   // expected model is its own frontmatter only.
   if (!frontmatterOnly && overrides.has(name)) return overrides.get(name)

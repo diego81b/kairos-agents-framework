@@ -26,7 +26,7 @@ Every core agent ships with a `model:` and an `effort:` in its frontmatter (the 
 | `security` | `security-reviewer-agent` | `opus` `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent`, the four `teammate-*` of Layered Mode | `sonnet` `medium` |
-| `delivery` | `documentation-agent`, `qa-plan-agent`, `release-planner-agent` | `haiku` `high` |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` |
 
 Not covered, frontmatter only: `orchestrator-agent` (the session's own model: its `opus` applies only when nothing sets one, because a `--model` flag on the command that started the session outranks it), the agents you start yourself (`context-extractor-agent`, `retrospective-agent`, `improvement-advisor-agent`, `dependency-audit-agent`), and `implementer-lead-agent` (`opus` `medium`). This command writes no line for them; a hand-written `model.implementer-lead-agent` line does apply to the lead.
 
@@ -82,7 +82,7 @@ Writes only `profile.*`, `cleanup` and `project-summary` lines. Never write `aut
 
 1. **Look.** Read the `profile.`, `cleanup` and `project-summary` lines of `.kairos-cfg/config` in the project and in the home folder (`printf '%s' "${HOME:-$USERPROFILE}"`), and show them under `project` and `user`.
 2. **The close-out answers.** One `AskUserQuestion` call with three questions: what to do with the phase files at the end of a run (header `Cleanup`: **Ask each time (Recommended)**, **Keep them** = `cleanup: keep`, **Delete when it is safe** = `cleanup: delete`), whether to write a project summary (header `Summary`: **Ask each time (Recommended)**, **Yes** = `project-summary: yes`, **No** = `project-summary: no`), and where to keep the answers (header `Scope`: **Only me, every project (Recommended)** = home file, **This project, shared with the team** = project file). An answer of `ask` writes no line and removes an existing one at that scope.
-3. **A profile.** Ask whether to define one for this project (header `Profile`: **Yes**, **No, close-out answers only**). On **Yes**, one call with four questions: the name (options `backend`, `frontend`, `maintenance`; the free field takes another `a-z0-9_-` name), the agents to always skip and the agents to always add (both `multiSelect`; offer `qa-plan-agent`, `documentation-agent`, `security-reviewer-agent` and `release-planner-agent`, the free field takes any other agent name), and the areas (header `Areas`: **All areas (Recommended)** writes no line, **Development and review**, **Analysis, development and review**). Then ask whether it is the default (header `Default`: **Yes (Recommended)** writes `profile.default: <name>`, **No, ask when two or more exist**). Say plainly that a skip of an agent whose rule fires is allowed and printed at the gate every time.
+3. **A profile.** Ask whether to define one for this project (header `Profile`: **Yes**, **No, close-out answers only**). On **Yes**, one call with four questions: the name (options `backend`, `frontend`, `maintenance`; the free field takes another `a-z0-9_-` name), the agents to always skip and the agents to always add (both `multiSelect`; offer `qa-agent`, `documentation-agent`, `security-reviewer-agent` and `release-planner-agent`, the free field takes any other agent name), and the areas (header `Areas`: **All areas (Recommended)** writes no line, **Development and review**, **Analysis, development and review**). Then ask whether it is the default (header `Default`: **Yes (Recommended)** writes `profile.default: <name>`, **No, ask when two or more exist**). Say plainly that a skip of an agent whose rule fires is allowed and printed at the gate every time.
 4. **Write.** Create `.kairos-cfg/` at the scope if it is missing. Profile lines go to the project file only (committed, shared with the team); close-out lines go to the scope chosen in step 2. Read the file if it exists, drop only the lines this path owns for what was answered (the `profile.<name>.*` lines of that name, `profile.default` when asked, `cleanup`, `project-summary`), keep every other line, add the new ones, and preserve the line endings.
 5. **Report.** Print the lines written and the file of each. Remind the user: a profile ranks below the issue's `## KAIROS Pipeline` section, the words typed to start a run and anything typed at a gate; `profile <name>` or `no profile` in the launch prompt picks one for a run; the orchestrator reads the file at each run and never writes it.
 
@@ -124,7 +124,7 @@ The frontmatter groups cover all 17 core agents:
 | `security` | `security-reviewer-agent` | `opus` `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent` | `sonnet` `medium` |
-| `delivery` | `documentation-agent`, `qa-plan-agent`, `release-planner-agent` | `haiku` `high` |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` |
 | standalone (follows the `reviewers` choice) | `retrospective-agent`, `dependency-audit-agent` | `sonnet` `medium` |
 
 `orchestrator-agent` ships `opus` with no `effort:`: set its model with the `analysis` choice and leave its effort to the session.

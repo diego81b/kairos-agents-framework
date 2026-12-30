@@ -88,7 +88,7 @@ kairos-agents-framework/
 │   ├── code-reviewer-agent.md
 │   ├── security-reviewer-agent.md  ← Adversarial security review (optional)
 │   ├── test-verifier-agent.md
-│   ├── qa-plan-agent.md
+│   ├── qa-agent.md
 │   ├── release-planner-agent.md
 │   ├── documentation-agent.md      ← Feature-facing docs (optional, Phase 6b)
 │   ├── retrospective-agent.md      ← Lessons capture (standalone, post-pipeline)

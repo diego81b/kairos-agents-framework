@@ -42,7 +42,7 @@ your-project/
 │       ├── code-reviewer-agent.md
 │       ├── security-reviewer-agent.md     ← Adversarial security review (optional, read-only)
 │       ├── test-verifier-agent.md
-│       ├── qa-plan-agent.md
+│       ├── qa-agent.md
 │       ├── release-planner-agent.md
 │       ├── documentation-agent.md         ← Feature-facing docs (optional, Phase 6b)
 │       ├── retrospective-agent.md         ← Standalone, post-pipeline: lessons capture
@@ -189,7 +189,7 @@ Same reasoning/execution split as the shipped `agents/*.md` frontmatter — see 
 | `implementer-coder-agent` | `sonnet` | `fast` not recommended; no test-first overhead but still needs solid reasoning |
 | `code-reviewer-agent` | `sonnet` | Upgrade to `opus` for deep security audits |
 | `test-verifier-agent` | `sonnet` | Sufficient for coverage analysis |
-| `qa-plan-agent` | `haiku` | `fast` is the matching Cursor choice |
+| `qa-agent` | `haiku` | `fast` is the matching Cursor choice |
 | `release-planner-agent` | `haiku` | `fast` is the matching Cursor choice |
 | `documentation-agent` | `haiku` | `fast` is the matching Cursor choice |
 | `retrospective-agent` | `sonnet` | Sufficient for lessons synthesis from existing artifacts |
