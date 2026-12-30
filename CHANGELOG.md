@@ -4,7 +4,7 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
-## v10.2.0 — December 24, 2026
+## v10.2.0 — December 30, 2026
 
 ### Added
 
