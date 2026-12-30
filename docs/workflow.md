@@ -424,7 +424,9 @@ Checks a browser can do are not left to the tester. When the plan marks some, an
 | failed | it becomes a `high` risk row at the gate; **Mitigate now** sends it to the implementer, and only the failed checks run again after the fix |
 | blocked | a service, a sign-in or data was missing: the cause is named and you are asked to fix it and run those again, or to leave them to the tester |
 
-It opens only the address you confirmed, never types a password (you sign in, in the window it opened), never presses a control that deletes, pays or sends something, and puts back every value it changes. Records it had to create are named `QA KAIROS` and listed. An empty page counts as "no data" only after its requests were read: in the trial, two empty lists were really two failing calls.
+It opens only the address you confirmed, never uses the password of an existing account, never presses a control that deletes, pays or sends something, and puts back every value it changes. Records it had to create are named `QA KAIROS` and listed. An empty page counts as "no data" only after its requests were read: in the trial, two empty lists were really two failing calls.
+
+When the site asks for a password, the agent signs up a throwaway account of its own, through the product's sign-up or an invitation, and tells you which one it left behind. When the product does not allow that (a company sign-in, a confirmation mail, a role only an administrator assigns), you sign in, in the window it opened.
 
 Use a local or test site whose data may change. `qa-url` fixes the address and `qa-browser: off` turns the question off. Autopilot does not run it and lists the checks in its recap. The checks were tried by hand on one real project (9 screens passed, 2 blocked by the local setup).
 
