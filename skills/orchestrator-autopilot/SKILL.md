@@ -84,7 +84,7 @@ After the last phase, in place of Step 8 and before Step 10. Set `gate_pending: 
 🛬 Autopilot finished: <Clean | Not clean: 1 high open, 1 AC not covered, 2 failing tests>
 Decided for you (N): <id, the row in product words, what was chosen, why>
 Uncertain (M): <provisional choices with the alternative not taken; parked rows; what is still open after the fix rounds; reviews skipped; what a reviewer could not verify>
-Not written: <documentation draft, QA plan delivery, issue pipeline block, size label>
+Not written: <documentation draft, QA plan delivery, browser run of <n> checks, issue pipeline block, size label>
 Changed, not committed: <files>
 To set by hand: <variables and secrets named in 03-implementation.md's Needs your attention; leave the line out when none>
 ```

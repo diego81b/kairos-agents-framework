@@ -120,6 +120,8 @@ Then decide, taking the first rule that applies:
 - **Touched modules already have tests** → extend those tests to cover the behaviour this change adds or alters, and no more: never to raise the module's coverage, and assert what a caller observes, not how the code is built. This is not optional: existing tests on a module are the project telling you how that module is verified.
 - **Touched modules have no tests** → add tests for the new or changed behaviour when the project's own conventions give a place to put them. You may skip them only with a written reason that names what makes a test impractical here (pure layout or styling, configuration only, code reachable only through an external system the suite cannot stand up). "Not needed", "small change" and time are never reasons.
 
+**End-to-end tests are yours, when the project already has such a suite** (`playwright.config.*`, `cypress.config.*`, or the like). For each `AC-n` or changed user flow whose outcome no lower test can see (the page a save lands on, a step across screens), extend the existing end-to-end test of that flow or add one, and list it in the plan like any other test. A rule a unit or integration test can see stays there. When the application it needs is not running, write the test, do not start anything, and say in the report that it was not run. Never introduce an end-to-end framework the project does not have.
+
 A skipped test is listed in the plan's Summary under **Needs your attention**, so the human sees it at the plan gate rather than discovering it at review.
 
 **DO NOT write any file until the plan is explicitly approved.**

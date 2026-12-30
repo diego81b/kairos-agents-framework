@@ -65,13 +65,13 @@ The orchestrator's Artifact Contract Check (`orchestrator-agent.md` HITL step 0)
 | `code-reviewer-agent` | `status`, `issues_summary`, `convergence_signal` |
 | `security-reviewer-agent` | `status`, `findings_summary` |
 | `test-verifier-agent` | `status`, `execution`, `coverage_summary`, `issues_summary`, `convergence_signal` |
-| `qa-plan-agent` | `status`, `delivery`, `risk_counts` |
+| `qa-plan-agent` | `status`, `delivery`, `browser_run`, `risk_counts` |
 | `release-planner-agent` | `status`, `risk_counts` |
 | `documentation-agent` | `status`, `findings_summary` |
 
 `risk_counts` / `issues_summary` / `findings_summary` are the by-Impact tally from §1 (`{ critical, high, medium, low }`, with `total` as an optional fifth key: only `qa-plan-agent`'s template writes it, and the presence check never requires it) regardless of which name a given phase uses for it. This table is a presence checklist derived from each agent's own Output Format block — if an agent file's frontmatter template changes, update its row here in the same edit. Look the row up by the artifact's own `phase:` value, not by which agent produced it: one agent can emit two artifacts with different contracts. The Phase 3a plan (`phase: implementer-plan`) is the case that forces this — it comes from an implementer but carries none of that implementer's execution fields, so checking it against the implementer's row would fail every run on fields that cannot exist before any code is written.
 
-The fact fields added in v9.0.0 (`domains`, `test_first`, `contract_change`, `behaviour_delta`, `threat_rows` on the architecture; `domains`, `test_suite`, `contract_change`, `change_kind` on the impact assessment; `tests_written` on the coder's implementation; `size` on the impact assessment and `delivery` on the QA plan, added after v9.0.0's first cut) are required only on artifacts written from then on. A resumed folder's older artifact that lacks them is not malformed and is never re-run for it: the orchestrator reads each missing fact as unknown, which its Selection Rules resolve toward running the agent that fact gates. An older impact assessment's `recommended_agents` is ignored. The one exception is a fact that exists only because an agent ran: `threat_rows` and `behaviour_delta` are absent by design, not unknown, when `architect-agent` did not run (see the orchestrator's Step 0e).
+The fact fields added in v9.0.0 (`domains`, `test_first`, `contract_change`, `behaviour_delta`, `threat_rows` on the architecture; `domains`, `test_suite`, `contract_change`, `change_kind` on the impact assessment; `tests_written` on the coder's implementation; `size` on the impact assessment and `delivery` and, from v10.2.0, `browser_run` on the QA plan, added after v9.0.0's first cut) are required only on artifacts written from then on. A resumed folder's older artifact that lacks them is not malformed and is never re-run for it: the orchestrator reads each missing fact as unknown, which its Selection Rules resolve toward running the agent that fact gates. An older impact assessment's `recommended_agents` is ignored. The one exception is a fact that exists only because an agent ran: `threat_rows` and `behaviour_delta` are absent by design, not unknown, when `architect-agent` did not run (see the orchestrator's Step 0e).
 
 ### Verdict values per phase
 
@@ -88,7 +88,7 @@ This is documentation, not enforcement: it lists the values each agent writes, e
 | `implementer` | `complete`, `partial`, `too_big`, `blocked` | none |
 | `code-review`, `test-verify` | `READY`, `NEEDS_FIXES` | `convergence_signal` |
 | `security-review` | `SECURE`, `VULNERABILITIES_FOUND` | none |
-| `qa-plan` | `READY`, `NEEDS_ATTENTION` | `delivery`: `comment`, `file` |
+| `qa-plan` | `READY`, `NEEDS_ATTENTION` | `delivery`: `comment`, `file`, `none`; `browser_run`: `none`, `pending`, `done`, `blocked`, `no-tool`, `declined` |
 | `release-plan` | `ready`, `blocked` | none |
 | `documentation` | `ready`, `needs_input` | none |
 

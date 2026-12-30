@@ -230,7 +230,9 @@ Optional Phase 5b. Plans what a person must check by hand because the automated 
 
 The tester gets one short list, at most 5 checks (3 in a `simple_fix`), in plain words and in the issue's language: what changed, what to have ready, numbered steps with what must be on screen right under them, and what looks like a bug but is wanted. No tables, criteria ids or code names.
 
-What a tester cannot do in the product (SQL, a script, a configuration, a deploy) is a separate preparation for a developer. The Orchestrator publishes it on the tracker, as a section of the issue or a linked task (`qa-prep` in [the settings](/customizing)), after you confirm, and holds the plan until you say it is done.
+What a tester cannot do in the product (SQL, a script, a configuration, a deploy) is a separate preparation for a developer. The Orchestrator publishes it on the tracker, as a section of the issue or a linked task (`qa-prep` in [the settings](/customizing)), after you approve, and holds the plan until you say it is done.
+
+Checks a browser can do are run for the tester: you start the site, the agent runs them with Playwright MCP or Chrome DevTools MCP, and only what did not pass stays in the list. See [Browser run](/workflow#browser-run).
 
 You review the evidence at the gate: which check verifies which `AC-n`, what stays uncovered and why, the regression risks and the sign-off. A gap a unit, component or integration test could close is not manual work: it is a risk row, and **Mitigate now** sends it to the implementer. A plan with nothing left for a person says so and is not delivered.
 

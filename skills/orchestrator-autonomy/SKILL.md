@@ -128,7 +128,7 @@ Beyond HITL step 1c (waves) and step 2b (bug triage, requirements, last wave), `
 4. **Review gate**, `simple_fix` and `medium` only: no row remains to ask, no wave artifact's `status`, as recomputed by [`orchestrator-review`](../orchestrator-review/SKILL.md) §7, is still a blocking one, and no `AC-n` is a gap. Never for `significant_rework`.
 5. **Documentation draft** (`06b-documentation.md`), not `significant_rework`: `files_to_write: 0` in its frontmatter (an absent key asks) and no row asked at step 2. Nothing is written outside `.kairos/`, so floor item 6 holds nothing; the `write` call is skipped and `docs_written` stays `no`.
 
-Stay `ask` always: a documentation draft that lists a file, the QA plan gate (a plan with `delivery: none` still shows its gate), any gate with a floor item.
+Stay `ask` always: a documentation draft that lists a file, the QA plan gate (a plan with `delivery: none` still shows its gate), the question before a browser run (it changes data on a site), any gate with a floor item.
 
 ## 7. Tracing and revert
 

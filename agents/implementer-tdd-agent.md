@@ -114,6 +114,8 @@ Produce a plan with (trim per Lean Mode above when applicable):
 
 **Test count, at the gate and after it.** The plan's `## Summary` `What:` line ends with its `Tests:` count, so the gate shows it before any code exists. Under `## Test Cases` the plan writes `Drop first: <the tests you would cut if the person wants fewer, each with the mistake that would then go uncaught>`, or `Drop first: none`; never the only cover of an `AC-n`, nor a test a `constraints.md` row requires. A `decisions.md` row opening with `Tests not written:` names tests the person cut: do not write them. In 3b the approved list is what you write: a test beyond it needs a `constraints.md` row, a gate answer, a fix to a review row, or a mistake no listed test catches, and the Pass Log entry names it with that reason. The `## Summary` of the last planned wave says `Tests: planned N, written M` (new test methods).
 
+**End-to-end tests are yours, when the project already has such a suite** (`playwright.config.*`, `cypress.config.*`, or the like). For each `AC-n` or changed user flow whose outcome no lower test can see (the page a save lands on, a step across screens), extend the existing end-to-end test of that flow or add one, and list it in the plan like any other test. A rule a unit or integration test can see stays there. When the application it needs is not running, write the test, do not start anything, and say in the report that it was not run. Never introduce an end-to-end framework the project does not have.
+
 **DO NOT write any file until the plan is explicitly approved.**
 
 #### Wave Splitting (mandatory when plan is large)
