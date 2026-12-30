@@ -2,6 +2,10 @@
 
 Version 10 is about how many questions a run asks you, and about one place to configure it. Three new concepts, one cleanup that breaks old folders, and a few rules that got stricter. If you only read one thing, read the first section.
 
+## Autopilot (10.2)
+
+**Start a run, walk away, confirm once at the end.** Write `pilota automatico` (or `autopilot`) in the prompt, or pick `Autopilot` when the run asks. Gates continue, findings with a concrete fix are fixed, and only what would change the issue or upset the work stops it. No commit, label or comment is written. It closes on a recap of every decision and uncertainty, and nothing is complete until you confirm it. Read [Autopilot](/autopilot).
+
 ## Fewer questions, all of them traced
 
 A run used to stop at every gate and on every risk row, and in real runs almost every answer was the option already marked `(Recommended)`. v10 adds an **autonomy dial**: KAIROS takes that recommended option for you when the stakes are low, writes down that it did, and lets you undo it.
@@ -10,7 +14,7 @@ A run used to stop at every gate and on every risk row, and in real runs almost 
 |---------|-----------|
 | **Dial** | `autonomy: ask`, `shadow`, `balanced` (default) or `trust`, in `.kairos-cfg/config` or as a phrase in the launch prompt (`ask all`, `trust`) |
 | **Attention meter** | a score from the size and risk of the issue, raised by each surprise during the run. While it stays under the dial's limit KAIROS decides low-risk rows itself; past it, it asks |
-| **Floor** | what is never decided for you at any value: security findings of medium impact or more, scope and product decisions, anything written outside `.kairos/` or posted to a tracker, irreversible steps, failures, every `critical` row |
+| **Floor** | what is never decided for you by these values (autopilot, added in 10.2, has its own rules): security findings of medium impact or more, scope and product decisions, anything written outside `.kairos/` or posted to a tracker, irreversible steps, failures, every `critical` row |
 | **Drift alarm** | if the work grows past what you approved (a file outside the plan, a dropped criterion, an unannounced contract change), KAIROS stops deciding and asks what to do with the extra work |
 | **Revert** | `revert R3` at any gate reopens a row KAIROS decided and asks it normally. A second surprise puts the run back to `ask` |
 | **Shadow** | asks exactly as before and logs what `balanced` would have decided, so you can see the saving before you turn it on |
@@ -18,6 +22,18 @@ A run used to stop at every gate and on every risk row, and in real runs almost 
 The tracking file gains an `Autonomy` line and an `Auto-decisions` section, and the next gate that asks tells you what was decided for you. The limits are first estimates: small fixes had most rows decided in the first real runs, and a large issue with a contract change asked nearly everything. Full description and every case in [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
 Because most answers are "take the recommended one", the recommendation has to carry its own argument. Every question now puts the `(Recommended)` option first, and its description opens with `Why this one:` followed by a fact of your issue or project (a criterion, a file, a constraint, an earlier answer) and the alternative it beats. A reason that would fit any project ("lowest risk", "safe default") does not count; KAIROS reads the cited file or artifact until it has a real one.
+
+## Models and effort by group (10.2)
+
+Agents doing the same kind of work now share a model and an effort, and you change them with one line per group (`model.reviewers: opus`, `effort.reviewers: high`). `pm-agent` moved to Opus, the three delivery agents to Haiku at `high`, and every agent but the orchestrator ships its effort, so what the agents spend no longer depends on the effort of your session. See [Models and effort](/customizing#models-and-effort).
+
+## Less loaded on every turn (10.2)
+
+Agents that use MCP tools now load a tool's description only when they use it. With browser servers connected, the first call of `test-verifier-agent` went from 48K to 30K tokens, and the orchestrator no longer carries every artifact tool on each turn. [Keeping token use down](/customizing#keeping-token-use-down) lists what else a session carries, and what you can do about it.
+
+## The project documentation is read (10.2)
+
+`impact-assessment-agent`, `bug-triage-agent` and `context-extractor-agent` read the repository's `docs/` before they describe or judge a behaviour, and an Outline server when your project's `CLAUDE.md` says the documentation is there. See [Project documentation](/skills-mcp#project-documentation-outline).
 
 ## One configuration file
 

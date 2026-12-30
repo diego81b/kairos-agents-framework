@@ -32,7 +32,7 @@ repo):
 | 4 | `code-reviewer-agent.md` | `04-review.md` |
 | 4.5 | `security-reviewer-agent.md` *(optional)* | `04b-security-review.md` |
 | 5 | `test-verifier-agent.md` | `05-test-verification.md` |
-| 5b | `qa-plan-agent.md` *(optional)* | `05b-qa-plan.md` |
+| 5b | `qa-agent.md` *(optional)* | `05b-qa-plan.md` |
 | 6 | `release-planner-agent.md` *(optional, never derived: runs only when added)* | `06-deployment-plan.md` |
 | 6b | `documentation-agent.md` *(optional)* | `06b-documentation.md` |
 
@@ -45,7 +45,7 @@ re-enters the pipeline (`00c-bug-triage.md`) — it never fixes anything.
 dependencies and debt into the project-root `.kairos/_tech-debt.md` — it never applies an
 upgrade. `retrospective-agent.md` appends to the project-root `.kairos/_lessons.md`;
 `improvement-advisor-agent.md` reads it back every few features and proposes framework changes
-as `.kairos/decisions/ADR-*.md` records, never editing `agents/*.md` itself. `qa-plan-agent.md`
+as `.kairos/decisions/ADR-*.md` records, never editing `agents/*.md` itself. `qa-agent.md`
 owns a fourth project-root file, `.kairos/_qa-regression.md`: the cumulative catalogue of manual
 cases, which it appends to at each feature and selects from at the next one.
 

@@ -23,7 +23,7 @@ Two formats are read:
 | `code-reviewer-agent` | review | at the start | an implementer runs |
 | `test-verifier-agent` | review | at the implementation gate | the implementation wrote or changed a test file, or wrote code in a project that has a test suite, at any effort. In a `simple_fix` there is no `pm-agent`, so it skips the acceptance-criteria mapping and reviews the tests only |
 | `security-reviewer-agent` | review | at the implementation gate | the change touches `auth` or `integrations`, a `SECURITY`/`PRIVACY`/`COMPLIANCE` constraint exists, or the architecture's threat model produced rows |
-| `qa-plan-agent` | delivery | at the review gate | the project verifies features by hand (asked once per project, at this gate, and only when something below fires) and something is left for a person: no tests were written, an acceptance criterion went to manual verification, or the change touches the frontend. A `VERIFICATION` constraint triggers it in any project |
+| `qa-agent` | delivery | at the review gate | the project verifies features by hand (asked once per project, at this gate, and only when something below fires) and something is left for a person: no tests were written, an acceptance criterion went to manual verification, or the change touches the frontend. A `VERIFICATION` constraint triggers it in any project |
 | `release-planner-agent` | delivery | at the review gate | none: optional, never derived. Add it with `Add: release-planner-agent`. When the change ships a migration, a configuration key, a deployment or CI file or a dependency change, the gate names that file and the line to add |
 | `documentation-agent` | delivery | at the review gate | the change alters a contract, or the architecture's Behaviour Delta is not `N/A` |
 
@@ -65,7 +65,7 @@ Add: security-reviewer-agent
 
 **`Effort:`** takes `simple_fix`, `medium`, or `significant_rework` and replaces the effort `impact-assessment-agent` measured. It says how big the change is: the orchestrator passes it to every agent, and it decides whether they run a short, trimmed, or full process, as well as the derivation rules above. It does not change the size: the start gate shows the size as measured and the effort you forced, side by side. A bug triage can raise the effort (`full-pipeline` on a change the impact assessment called `simple_fix` makes it `medium`) but never lowers it: when the triage says `quick-fix` and the impact assessment measures `medium` or more, the run keeps the larger effort and the start gate says so. An `Effort: simple_fix` line is how you take the triage's word instead.
 
-**`Epic:`** names the epic this issue belongs to (`PROJ-10`, `&5`). Without the line the orchestrator reads the epic from the tracker when the CLI exposes one (GitLab epics, Jira parent). It decides where the QA plan goes: with an epic, the plan is one cumulative file for the whole epic (see [Phase 5b](/workflow#phase-5b-qa-plan-qa-plan-agent-—-optional)). Bitbucket Issues has no epics, so there the line is the only source.
+**`Epic:`** names the epic this issue belongs to (`PROJ-10`, `&5`). Without the line the orchestrator reads the epic from the tracker when the CLI exposes one (GitLab epics, Jira parent). It decides where the QA plan goes: with an epic, the plan is one cumulative file for the whole epic (see [Phase 5b](/workflow#phase-5b-qa-plan-qa-agent-—-optional)). Bitbucket Issues has no epics, so there the line is the only source.
 
 **`Analysis:`** names the folder under `.kairos/` of an earlier analysis run that this issue was cut from (`Analysis: feature_toolkit-return-waste`). A design run ends with an epic and child issues, and each child gets a folder of its own, so without this line the child's run does not know the design exists. With it, the orchestrator gives every agent the paths of that folder's `01-requirements.md`, `02-architecture.md`, `00b-impact.md` and `ledger/`, and the agents read what their phase builds on instead of redoing it. The impact assessment starts from them too, so it does not measure again what the design already says. It adds no agent. It skips two, each by its own rule and only when the folder holds its file: `pm-agent` when `01-requirements.md` is there, `architect-agent` when `02-architecture.md` is there (the run says so, and `Add:` brings either back). Every other agent is still derived from the facts, and nobody writes into the analysis folder. A section that holds only this line is a pointer and no decision, so it is not a fast start: the area question and the start gate stay. The value is a folder name, with no path separators. `.kairos/` is local and gitignored, so a colleague's machine may not have the folder: the orchestrator says so in one line and runs as if the line were absent.
 
@@ -88,7 +88,7 @@ A run does not always need the whole pipeline. The agents belong to four areas, 
 | `analysis` | `pm-agent`, `architect-agent` |
 | `development` | the implementer |
 | `review` | `code-reviewer-agent`, `security-reviewer-agent`, `test-verifier-agent` |
-| `delivery` | `qa-plan-agent`, `release-planner-agent`, `documentation-agent` |
+| `delivery` | `qa-agent`, `release-planner-agent`, `documentation-agent` |
 
 When your input reads as a bug report, the bug triage comes first and this question after it: the triage is the fact that says whether the fix is contained. A `**Cause**: known` field (or `**Causa**: nota`) only changes which option of the triage offer is recommended ([Workflow](/workflow)); this question follows either way. A triage that recommends a `quick-fix` answers the question for you (`development` and `review`, announced at the start gate, `all areas` to change it). Otherwise the orchestrator asks once, at the start, unless an `Areas:` line, a phrase in your prompt (see [Saying what the run is for](#saying-what-the-run-is-for)) or `decide each step` already answers it: **Let KAIROS decide (all areas)** (the default, one click: a read-only impact assessment measures the issue first, each agent is then decided by rule, and the start gate shows the pipeline before anything runs; typing `all`, `full`, `all areas`, `decide` or `decidi tu` picks it too), **Choose the pipeline myself** or **Decide each step**. Inside the areas the rules above still decide each agent. To limit the run to some areas, type their names in the question's free field or reply at the start gate: `only analysis`, `solo sviluppo`, `add review`, `skip delivery` or `all areas`. Add `decide each step` to the same reply to keep those areas and be asked about each agent (`analysis, decide each step`).
 
@@ -172,7 +172,7 @@ Auto-fix: 1
 - [ ] test-verifier-agent
 
 ### After build
-- [ ] qa-plan-agent
+- [ ] qa-agent
 - [ ] release-planner-agent
 - [ ] documentation-agent
 ```
@@ -282,6 +282,6 @@ Paste the block as your reply at the orchestrator's start gate. It is applied as
 | 4 | `code-reviewer-agent` | Standards, security, performance review |
 | 4b | `security-reviewer-agent` | Adversarial security review — IDOR, auth, injection, secrets, data exposure |
 | 5 | `test-verifier-agent` | Test coverage and assertion quality |
-| 5b | `qa-plan-agent` | Manual and exploratory QA plan, regression retest list, UAT sign-off |
+| 5b | `qa-agent` | Up to five manual checks for the tester, the developer's preparation, UAT sign-off |
 | 6 | `release-planner-agent` *(optional, never derived)* | Deployment steps, rollback, monitoring |
 | 6b | `documentation-agent` | Feature-facing docs — README, API reference, CHANGELOG |

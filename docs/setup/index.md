@@ -11,7 +11,8 @@ Each file in `agents/` is a Markdown document with a YAML frontmatter header:
 name: pm-agent
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: opus
+effort: medium
 ---
 
 # PM Agent
@@ -87,7 +88,7 @@ kairos-agents-framework/
 │   ├── code-reviewer-agent.md
 │   ├── security-reviewer-agent.md  ← Adversarial security review (optional)
 │   ├── test-verifier-agent.md
-│   ├── qa-plan-agent.md
+│   ├── qa-agent.md
 │   ├── release-planner-agent.md
 │   ├── documentation-agent.md      ← Feature-facing docs (optional, Phase 6b)
 │   ├── retrospective-agent.md      ← Lessons capture (standalone, post-pipeline)

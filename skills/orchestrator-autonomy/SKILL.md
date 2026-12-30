@@ -20,6 +20,8 @@ Read by `orchestrator-agent` only. It decides how many questions a run asks. It 
 
 The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5, 12 and 22), all on `shadow`, answered 76 of 77 questions with the `(Recommended)` option, and the run with S0 22 had a room of 2, so nothing it asked could have been decided. 30 and 42 keep the same 12 points between the two values. Still a first cut: three runs, one project.
 
+A fifth value, `autopilot`, is per run only and has its own rules in [`orchestrator-autopilot`](../orchestrator-autopilot/SKILL.md): where they differ from this skill, they win. Once chosen at the start it is the resolved value: the order above never replaces it.
+
 `ask all`, `chiedi tutto`, `every gate` or `ogni gate` typed at any gate sets `autonomy: ask` for the rest of the run (and, for the two gate phrases, what the gate-setting correction already does). The Start Gate's **Change the pipeline** accepts the same words and `balanced`, `trust`, `shadow`. Interrupting the session halts at once.
 
 ## 2. The floor: always asked, whatever the dial says
@@ -29,7 +31,7 @@ The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5
 3. Escalate rows, and their follow-up question. Exception: an Escalate linked to a question already open (step 2 of the Risk Disposition Loop) asks nothing, costs no U and is logged as a link.
 4. Decision conflict and Constraint conflict rows (step 1b), and any row or answer that changes scope (a `Scope:` decision) or a product decision.
 5. A Layered Mode `Contract divergence` row, and the Layered Mode cost question.
-6. Anything written outside `.kairos/` or posted to a tracker: the documentation draft (unless it lists no file, section 6), the issue write-back, QA delivery, the project summary, the size label or size comment, the Keep or Discard question about a triage test patch ([`orchestrator-repro-patch`](../orchestrator-repro-patch/SKILL.md)).
+6. Anything written outside `.kairos/` or posted to a tracker: the documentation draft (unless it lists no file, section 6), the issue write-back, the QA preparation and QA delivery, the project summary, the size label or size comment, the Keep or Discard question about a triage test patch ([`orchestrator-repro-patch`](../orchestrator-repro-patch/SKILL.md)).
 7. Destructive or irreversible acts: the phase-file cleanup (unless the person's own `cleanup:` setting answers it, which is a standing human answer and not a dial decision), a data migration or rollback row rated `high`.
 8. Failure states: a review loop exhausted with a `Work:` row of `high` or `critical` impact or an `AC-n` gap still standing, an `Unsure:` row kept open or an `AC-n` gap at the review gate ([`orchestrator-review`](../orchestrator-review/SKILL.md) §5), a stalled run, a failed contract check, a failing test other than a `Known failure:` decision row.
 9. A `critical` row of any agent.
@@ -39,7 +41,7 @@ The first cut was 24 and 36. Three real v10 runs on one auth-heavy project (S0 5
 13. A reviewer row of cause `Extra:`, `Issue:`, `Design:` or `Unsure:`, `low` ones included: it skips both automatic Accepts and the auto-decision at every dial value ([`orchestrator-review`](../orchestrator-review/SKILL.md) §2).
 14. The build precondition question (Phase 3, before the first implementer call): a `BLOCKING — before build` row is a check only a person can run, so no meter value answers it.
 
-Fixed checkpoints, asked even when `on_signal` would continue: the Start Gate; the implementation plan gate for `significant_rework` (a `simple_fix` or `medium` plan may continue, section 6); the closing question and the open-points gate of Step 8 ([`orchestrator-closeout`](../orchestrator-closeout/SKILL.md)). No dial value lifts the floor or a checkpoint, and no value lets a run go from the Start Gate to the close without a human answer.
+Fixed checkpoints, asked even when `on_signal` would continue: the Start Gate; the implementation plan gate for `significant_rework` (a `simple_fix` or `medium` plan may continue, section 6); the closing question and the open-points gate of Step 8 ([`orchestrator-closeout`](../orchestrator-closeout/SKILL.md)). No dial value of the table above lifts the floor or a checkpoint, and no value, `autopilot` included, closes a run without a human answer.
 
 ## 3. The attention meter
 
@@ -89,7 +91,7 @@ The result is the agent's cell below, and it is taken only when it equals the me
 | `impact-assessment-agent` | Accept | Mitigate now |
 | `code-reviewer-agent`, `test-verifier-agent` | ask (never auto-Accepted: the person agreed with Accept on 1 reviewer `medium` row in 8) | ask |
 | `security-reviewer-agent` | ask | ask |
-| `qa-plan-agent` | Accept, except `open question` and `automatable gap` rows (ask) | ask |
+| `qa-agent` | Accept, except `open question` and `automatable gap` rows (ask) | ask |
 | `release-planner-agent` | Accept | Mitigate now, ask when the row is about a migration or rollback |
 | `documentation-agent` | Accept | ask |
 
@@ -126,7 +128,7 @@ Beyond HITL step 1c (waves) and step 2b (bug triage, requirements, last wave), `
 4. **Review gate**, `simple_fix` and `medium` only: no row remains to ask, no wave artifact's `status`, as recomputed by [`orchestrator-review`](../orchestrator-review/SKILL.md) §7, is still a blocking one, and no `AC-n` is a gap. Never for `significant_rework`.
 5. **Documentation draft** (`06b-documentation.md`), not `significant_rework`: `files_to_write: 0` in its frontmatter (an absent key asks) and no row asked at step 2. Nothing is written outside `.kairos/`, so floor item 6 holds nothing; the `write` call is skipped and `docs_written` stays `no`.
 
-Stay `ask` always: a documentation draft that lists a file, the QA plan gate (a plan with `delivery: none` still shows its gate), any gate with a floor item.
+Stay `ask` always: a documentation draft that lists a file, the QA plan gate (a plan with `delivery: none` still shows its gate), the question before a browser run (it changes data on a site), any gate with a floor item.
 
 ## 7. Tracing and revert
 

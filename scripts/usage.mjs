@@ -35,8 +35,22 @@ const value = (name) => {
 }
 
 const values = (name) => args.flatMap((a, i) => (a === `--${name}` && args[i + 1] !== undefined ? [args[i + 1]] : []))
-const features = values('feature')
+// The folder's own name, whatever form it was written in: bare, `.kairos/<folder>/`, `<epic>/<folder>`, an absolute path.
+const folderName = (p) => p.split(/[\\/]/).filter(Boolean).pop() || ''
+const features = values('feature').map(folderName).filter(Boolean)
 const feature = features[0]
+// The folder a dispatch prompt names. A path is read from its `.kairos/` on, since what comes before may hold spaces
+// (`C:\Client Name\repo\.kairos\issue-1_x`); a bare name ends at the first space, quote or closing punctuation.
+function promptFolder(prompt) {
+  const line = /feature[ _]folder\b[*_`]*\s*:[*_]*\s*([^\n]+)/i.exec(prompt)
+  if (!line) return null
+  const rest = line[1].replace(/^[`"'<]+/, '')
+  const first = /^[^\s`"'<>,;()]+/.exec(rest)?.[0] || ''
+  const inKairos = /^[^`"'<>,;()]*?\.kairos[\\/]+([^\s`"'<>,;()]+)/.exec(rest)
+  // A first word with no separator is the bare name, and a path later on the line is a comment.
+  const raw = inKairos && /[\\/]/.test(first) ? inKairos[1] : first
+  return folderName(raw.replace(/[.:]+$/, '')) || null
+}
 const sessionArg = value('session')
 const asJson = flag('json')
 const writeTo = value('write')
@@ -105,6 +119,10 @@ function readTranscript(file) {
     let o
     try { o = JSON.parse(line) } catch { continue }
     if (!agentSetting && typeof o.agentSetting === 'string') agentSetting = o.agentSetting
+    const m = o.message
+    // A subagent's transcript opens with attachments copied from the parent session, stamped when the parent got them:
+    // the call starts at its first message.
+    if (first === null && !m?.role) continue
     if (o.timestamp) {
       const t = Date.parse(o.timestamp)
       if (!Number.isNaN(t)) {
@@ -112,7 +130,6 @@ function readTranscript(file) {
         if (last === null || t > last) last = t
       }
     }
-    const m = o.message
     if (!m || typeof m !== 'object') continue
     if (m.role === 'user' && !firstUser) {
       firstUser = typeof m.content === 'string'
@@ -174,26 +191,49 @@ function byModel(entries) {
   return [...map.values()]
 }
 
+// The project is the nearest folder at or above the working directory that holds a .kairos/: the orchestrator may run
+// from inside the feature folder. A relative --write and the project's settings file are both resolved from it.
+const projectRoot = (() => {
+  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.kairos'))) return dir
+    if (path.dirname(dir) === dir) return process.cwd()
+  }
+})()
+
 // What the model should have been: the model settings first, in the order the orchestrator reads them
 // (project .kairos-cfg/config, then ~/.kairos-cfg/config), then the agent's own `model:` frontmatter.
-// The first source naming an agent wins; an alias outside the four is ignored. `config` holds
-// `model.<agent>: <alias>`.
+// The first file covering an agent wins; inside one file a `model.<group>` line beats a
+// `model.<agent>` line. An alias outside the four is ignored.
 const MODEL_FILES = [
-  { file: path.join(process.cwd(), '.kairos-cfg', 'config'), source: '.kairos-cfg/config', keyed: true },
-  { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config', keyed: true }
+  { file: path.join(projectRoot, '.kairos-cfg', 'config'), source: '.kairos-cfg/config' },
+  { file: path.join(os.homedir(), '.kairos-cfg', 'config'), source: '~/.kairos-cfg/config' }
 ]
+// Agents renamed in v10.2.0: older transcripts and config lines still carry the old name.
+const RENAMED = { 'qa-plan-agent': 'qa-agent' }
 const ALIASES = new Set(['opus', 'sonnet', 'haiku', 'fable'])
+// The same groups as **Model override** in agents/orchestrator-agent.md.
+const GROUPS = {
+  analysis: ['pm-agent', 'architect-agent', 'impact-assessment-agent', 'bug-triage-agent'],
+  security: ['security-reviewer-agent'],
+  reviewers: ['code-reviewer-agent', 'test-verifier-agent'],
+  implementers: ['implementer-tdd-agent', 'implementer-coder-agent', 'teammate-tests-agent', 'teammate-backend-agent', 'teammate-frontend-agent', 'teammate-database-agent'],
+  delivery: ['documentation-agent', 'qa-agent', 'release-planner-agent']
+}
 function readModelsFiles() {
   const map = new Map()
-  for (const { file, source, keyed } of MODEL_FILES) {
+  for (const { file, source } of MODEL_FILES) {
     let text
     try { text = fs.readFileSync(file, 'utf8') } catch { continue }
-    const pattern = keyed ? /^model\.([\w:-]+)\s*:\s*(\w+)$/ : /^([\w:-]+)\s*:\s*(\w+)$/
+    const lines = []
     for (const raw of text.split('\n')) {
-      const line = raw.trim()
-      if (!line || line.startsWith('#')) continue
-      const m = pattern.exec(line)
-      if (m && ALIASES.has(m[2].toLowerCase()) && !map.has(m[1])) map.set(m[1], { alias: m[2].toLowerCase(), source })
+      const m = /^model\.([\w:-]+)\s*:\s*(\w+)$/.exec(raw.trim())
+      if (m && ALIASES.has(m[2].toLowerCase())) lines.push([RENAMED[m[1]] ?? m[1], m[2].toLowerCase()])
+    }
+    for (const byGroup of [true, false]) {
+      for (const [key, alias] of lines) {
+        if (Object.hasOwn(GROUPS, key) !== byGroup) continue
+        for (const name of byGroup ? GROUPS[key] : [key]) if (!map.has(name)) map.set(name, { alias, source })
+      }
     }
   }
   return map
@@ -203,7 +243,8 @@ const AGENT_PREFIX = /^kairos(-v10)?:(team:)?/
 const agentsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'agents')
 function expectedAlias(agentType, frontmatterOnly = false) {
   const team = /^kairos(-v10)?:team:/.test(agentType)
-  const name = agentType.replace(AGENT_PREFIX, '')
+  const bare = agentType.replace(AGENT_PREFIX, '')
+  const name = RENAMED[bare] ?? bare
   // The orchestrator never reads the models files (they set the model of agents it dispatches), so its
   // expected model is its own frontmatter only.
   if (!frontmatterOnly && overrides.has(name)) return overrides.get(name)
@@ -236,8 +277,7 @@ for (const s of chosen) {
     if (!/^kairos(-v10)?:/.test(agentType)) continue
     const t = readTranscript(file)
     if (!t || !t.turns) continue
-    const fm = /feature[ _]folder:\s*`?([^\s`]+)/i.exec(t.firstUser)
-    const featureFolder = fm ? fm[1] : null
+    const featureFolder = promptFolder(t.firstUser)
     if (feature && !features.includes(featureFolder)) continue
     if (since && !Number.isNaN(since) && t.first !== null && t.first < since) continue
     rows.push({ session: s.id, agent: agentType, description: meta.description || '', feature: featureFolder, ...summarize(t, agentType) })
@@ -361,18 +401,22 @@ if (advisorRows.length) {
   for (const a of advisorRows) out.push(`| ${a.where} | ${a.model} | ${a.calls} | ${n(a.input)} | ${n(a.output)} | ${n(a.cacheWrite)} | ${n(a.cacheRead)} |`)
 }
 
-// A relative --write names a path under the project's .kairos/, so resolve it from the nearest folder at or above
-// the working directory that holds a .kairos/ (the orchestrator may run from inside the feature folder).
-const projectRoot = (() => {
-  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, '.kairos'))) return dir
-    if (path.dirname(dir) === dir) return process.cwd()
-  }
-})()
+// The orchestrator types this path, and from inside the feature folder it types `_usage.md` alone. With --feature the
+// script knows the folder (top level, or one level down under an epic), so a report aimed outside it, or at .kairos/
+// itself, goes there.
+const featureDir = (name) => {
+  if (!name || /[\\/]|^\.\.?$/.test(name)) return null
+  const base = path.join(projectRoot, '.kairos')
+  const nested = safeReaddir(base).filter((e) => e.isDirectory()).map((e) => path.join(base, e.name, name))
+  return [path.join(base, name), ...nested].find((dir) => fs.existsSync(dir)) || null
+}
 
 if (writeTo) {
-  const target = path.resolve(projectRoot, writeTo)
-  // The report belongs in .kairos/. A path that lands anywhere else (a bare `_usage.md`, a mistyped folder) is refused,
+  let target = path.resolve(projectRoot, writeTo)
+  const folder = path.basename(target) === '_usage.md' ? featureDir(feature) : null
+  const kairosRoot = path.join(projectRoot, '.kairos')
+  if (folder && (path.dirname(target) === kairosRoot || !target.startsWith(kairosRoot + path.sep))) target = path.join(folder, '_usage.md')
+  // The report belongs in .kairos/. A path still outside it (no feature folder found, another file name) is refused,
   // so a wrong command never leaves a file in the project root.
   const kairosDir = path.join(projectRoot, '.kairos') + path.sep
   if (!target.startsWith(kairosDir)) {

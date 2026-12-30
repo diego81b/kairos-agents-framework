@@ -39,6 +39,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Overview', link: '/overview' },
+      { text: '🛫 Autopilot', link: '/autopilot' },
       { text: "What's new", link: '/whats-new' },
       {
         text: 'Agents',
@@ -72,6 +73,7 @@ export default defineConfig({
         text: 'Getting Started',
         items: [
           { text: "What's new in v10", link: '/whats-new' },
+          { text: '🛫 Autopilot', link: '/autopilot' },
           { text: 'What is KAIROS?', link: '/overview' },
           { text: 'Use Cases', link: '/use-cases' }
         ]
@@ -89,7 +91,10 @@ export default defineConfig({
           { text: 'OpenCode', link: '/setup/opencode' },
           { text: 'Kimi Code', link: '/setup/kimi-code' },
           { text: 'Pipeline Templates', link: '/setup/templates' },
-          { text: 'Customizing KAIROS', link: '/customizing' }
+          { text: 'Customizing KAIROS', link: '/customizing' },
+          { text: 'Models and effort', link: '/customizing#models-and-effort' },
+          { text: 'Project documentation (Outline)', link: '/skills-mcp#project-documentation-outline' },
+          { text: 'Keeping token use down', link: '/customizing#keeping-token-use-down' }
         ]
       },
       {
@@ -113,7 +118,7 @@ export default defineConfig({
               { text: 'Code Reviewer', link: '/agent-files#code-reviewer' },
               { text: 'Security Reviewer', link: '/agent-files#security-reviewer' },
               { text: 'Test Verifier', link: '/agent-files#test-verifier' },
-              { text: 'QA Plan Agent', link: '/agent-files#qa-plan-agent' },
+              { text: 'QA Agent', link: '/agent-files#qa-agent' },
               { text: 'Release Planner', link: '/agent-files#release-planner' },
               { text: 'Documentation Agent', link: '/agent-files#documentation-agent' },
               { text: 'Retrospective Agent', link: '/agent-files#retrospective-agent' },
@@ -145,7 +150,7 @@ export default defineConfig({
               { text: 'Code Reviewer', link: '/agents/code-reviewer-agent' },
               { text: 'Security Reviewer', link: '/agents/security-reviewer-agent' },
               { text: 'Test Verifier', link: '/agents/test-verifier-agent' },
-              { text: 'QA Plan Agent', link: '/agents/qa-plan-agent' },
+              { text: 'QA Agent', link: '/agents/qa-agent' },
               { text: 'Release Planner', link: '/agents/release-planner-agent' },
               { text: 'Documentation Agent', link: '/agents/documentation-agent' }
             ]
@@ -182,6 +187,7 @@ export default defineConfig({
               { text: 'Layered Mode', link: '/skills/orchestrator-layered/SKILL' },
               { text: 'Close-out', link: '/skills/orchestrator-closeout/SKILL' },
               { text: 'Autonomy', link: '/skills/orchestrator-autonomy/SKILL' },
+              { text: 'Autopilot', link: '/skills/orchestrator-autopilot/SKILL' },
               { text: 'Readiness', link: '/skills/orchestrator-readiness/SKILL' },
               { text: 'Review', link: '/skills/orchestrator-review/SKILL' },
               { text: 'Profiles', link: '/skills/orchestrator-profiles/SKILL' },

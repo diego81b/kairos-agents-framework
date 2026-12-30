@@ -5,7 +5,7 @@ description: "Review calibration for orchestrator-agent's review gate (4.4) and 
 
 # Orchestrator: review calibration
 
-Text moved out of `orchestrator-agent`, which names the point where it applies. Terms such as `Disposition`, `Mitigate now`, `Escalate`, `run.md` and `Scope:` keep the meaning they have there. The reviewers write a cause and an anchor on every row ([`artifact-template`](../artifact-template/SKILL.md) §7); this skill is what the orchestrator does with them. The point: a review that defends the work done against what was agreed, so the loop stops polishing and a person is asked only what is theirs to decide.
+Text moved out of `orchestrator-agent`, which names the point where it applies. Terms such as `Disposition`, `Mitigate now`, `Escalate`, `run.md` and `Scope:` keep the meaning they have there. The reviewers write a cause and an anchor on every row ([`artifact-template`](../artifact-template/review.md) §7); this skill is what the orchestrator does with them. The point: a review that defends the work done against what was agreed, so the loop stops polishing and a person is asked only what is theirs to decide.
 
 A row with no cause prefix (an artifact from an older run, or an agent that missed it) behaves as it did before: nothing below applies to it.
 
@@ -22,7 +22,7 @@ A row that fails is read as `Unsure:`: rewrite its prefix in the artifact, log `
 
 ## 2. Recommended option by cause
 
-HITL step 2 marks one option `(Recommended)` from the row's impact. For a row with a cause, this table marks it instead. The Why column is the ground of the choice, never the whole reason: the description follows the Recommendation rule of `orchestrator-agent.md` and adds the row's own `Evidence:`. It changes the label and nothing else: every option stays available, and a person who picks another is never overruled. Option names in this table are keys; the person sees the wording of the Risk Disposition Loop's **Option wording** bullet.
+HITL step 2 marks one option `(Recommended)` from the row's impact. For a row with a cause, this table marks it instead. The Why column is the ground of the choice, never the whole reason: the description follows the Recommendation rule of `orchestrator-agent.md` and adds the row's own `Evidence:`. A row it marks **Escalate** is asked at once as the Escalate follow-up, where a disposition no option shows is typed. A person who picks another is never overruled. Option names in this table are keys; the person sees the wording of the Risk Disposition Loop's **Option wording** bullet.
 
 | Cause | Recommended | Why |
 |---|---|---|
@@ -32,7 +32,7 @@ HITL step 2 marks one option `(Recommended)` from the row's impact. For a row wi
 | `Taste:` | **Accept** | no agreed anchor and no defect; never Mitigate now |
 | `Unsure:` | **Escalate** | names who can answer |
 
-A row with no cause prefix whose Fix only names a manual case or retest already planned in the same artifact (a `qa-plan-agent` regression-retest row, `retest RT1`) is **Accept** under step 2, never Mitigate now: nothing in the code changes.
+A row with no cause prefix whose Fix only names a manual case or retest already planned in the same artifact (a `qa-agent` regression-retest row, `retest: check 4`) is **Accept** under step 2, never Mitigate now: nothing in the code changes.
 
 A `low` row keeps the automatic Accept of step 2, except a row of `Extra:`, `Issue:`, `Design:` or `Unsure:`, which skips both automatic Accepts and the auto-decision at every dial value, the way floor item 13 does. Rows of these four are asked, never decided for the person.
 
@@ -49,6 +49,8 @@ A `low` row keeps the automatic Accept of step 2, except a row of `Extra:`, `Iss
 | `Design:` | Accept | no write |
 
 What a `Scope:` row costs the attention meter is set in [`orchestrator-autonomy`](../orchestrator-autonomy/SKILL.md) §3 (+1 when the person took the `(Recommended)` option unchanged, +2 otherwise). An `Issue:`, `Design:` or `Unsure:` row adds 2 to C when it is raised, and the `Scope:` row its Escalate answer writes is not counted again.
+
+**A tracked configuration file the person keeps.** When the person, and not `autonomy`, autopilot or the auto-accept of a `low` row, answers **Accept** on a `Pre-existing:` `(security, tracked secret)` row, append `<path> | <date> | <feature_folder>` to `.kairos/.tracked-config` for each file the row names (create the file; paths only, never a value) and print `Not reported again: <paths>. To undo, delete the line in .kairos/.tracked-config`. The same goes for a decision typed at the gate that these files stay in the repository. `code-reviewer-agent` reads the list. An accepted file that a later change touches is reported again.
 
 ## 3. Protect the work done
 

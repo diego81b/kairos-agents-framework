@@ -9,6 +9,8 @@ KAIROS is a framework that wires specialized AI agents into a single, human-cont
 
 The human never loses control: every phase ends at a checkpoint where you approve, redirect, or skip before anything moves forward. Three of them (after the bug triage, the requirements and the finished implementation) continue on their own when the Orchestrator's checks find nothing for you to decide, and `every gate` asks at all of them (see [Gates that continue on their own](/workflow#gates-that-continue-on-their-own)). Since v10 the `autonomy` setting lets a few more gates continue and decides low-risk rows for you, always traced and revertable: [Configuring KAIROS](/customizing#fewer-questions-the-autonomy-dial).
 
+When you would rather review once at the end, [Autopilot](/autopilot) runs the whole pipeline without gates, writes no commit, label or comment, and asks you to confirm every decision it took.
+
 ---
 
 ## The Problem It Solves
@@ -53,7 +55,7 @@ Each subagent:
 | 4 | **Code Reviewer** | Standards, security, performance, contract compliance | `04-review.md` |
 | 4b | **Security Reviewer** _(optional)_ | Adversarial security pass — IDOR, auth, injection, secrets, data exposure | `04b-security-review.md` |
 | 5 | **Test Verifier** | Coverage reported (threshold only if declared), over-testing, assertion quality | `05-test-verification.md` |
-| 5b | **QA Plan Agent** *(optional)* | Manual & exploratory cases, regression retest list, preparation needs, UAT sign-off | `05b-qa-plan.md` |
+| 5b | **QA Agent** *(optional)* | Up to five manual checks in plain words, the developer's preparation, UAT sign-off | `05b-qa-plan.md` |
 | 6 | **Release Planner** | Deployment steps, rollback strategy, monitoring thresholds | `06-deployment-plan.md` |
 | 6b | **Documentation Agent** _(optional)_ | Feature-facing docs in the target project — README, API reference, CHANGELOG | `06b-documentation.md` |
 
@@ -112,7 +114,7 @@ Not every task needs the full pipeline, and you don't pick agents from a menu. T
 | **At the start** | `pm-agent`, `architect-agent`, whether code is written at all, `code-reviewer-agent` |
 | **Right before the plan** | which implementer: `implementer-tdd-agent`, or the code-first `implementer-coder-agent` (Layered Mode only if you asked for it) |
 | **At the implementation gate** | `test-verifier-agent` (the diff has a test file, or code in a project with a test suite), `security-reviewer-agent` |
-| **At the review gate** | `qa-plan-agent`, `documentation-agent` (`release-planner-agent` is never derived: you add it) |
+| **At the review gate** | `qa-agent`, `documentation-agent` (`release-planner-agent` is never derived: you add it) |
 
 Before the first agent runs, the **Start Gate** shows the derived pipeline, the rule behind each agent, the effort and the auto-fix budget, and asks one question: start, change the pipeline, request changes, or stop. Every later decision is printed at the gate before it, with the rule that fired. A free-text reply at any of those gates is a correction (`add release-planner`, `add security-reviewer`, `effort medium`): it holds for the rest of the run and is logged in `_tracking.md`. In IDEs without the interactive prompt (Cursor, JetBrains/Copilot, Codex CLI, OpenCode) the same gate is printed as a typed menu.
 
@@ -153,7 +155,7 @@ agents/
 ├── code-reviewer-agent.md       ← Quality review
 ├── security-reviewer-agent.md   ← Adversarial security review (optional, read-only)
 ├── test-verifier-agent.md       ← Test quality
-├── qa-plan-agent.md             ← Manual & exploratory QA plan
+├── qa-agent.md             ← Manual & exploratory QA plan
 ├── release-planner-agent.md     ← Deployment planning
 ├── documentation-agent.md       ← Feature-facing docs (optional, Phase 6b)
 ├── retrospective-agent.md       ← Standalone, post-pipeline: lessons capture
@@ -179,6 +181,7 @@ skills/                          ← Shared checklists/formats reused across age
 ├── issue-tracker-comment/SKILL.md
 ├── migration-safety/SKILL.md
 ├── orchestrator-autonomy/SKILL.md
+├── orchestrator-autopilot/SKILL.md
 ├── orchestrator-closeout/SKILL.md
 ├── orchestrator-layered/SKILL.md
 ├── orchestrator-profiles/SKILL.md

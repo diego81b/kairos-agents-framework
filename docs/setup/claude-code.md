@@ -40,7 +40,7 @@ cp path/to/kairos/agents/*.md .claude/agents/
 cp path/to/kairos/agents/team/*.md .claude/agents/team/
 ```
 
-This copies **agents only**. The agents read the shared skills by relative link, so copy `skills/` too. For the `/kairos:setup` / `/kairos:view` / `/kairos:usage` commands, copy `commands/` as well. `/kairos:usage` also needs `scripts/usage.mjs` and Node 18 or later, and the command file calls it through `${CLAUDE_PLUGIN_ROOT}`, which only a plugin install defines: with a manual copy, run `node path/to/kairos/scripts/usage.mjs` yourself.
+This copies **agents only**. The agents read the shared skills by relative link, so copy `skills/` too. A copied agent has no plugin folder to read them from, and looks in the `skills/` folder under `.claude/`. For the `/kairos:setup` / `/kairos:view` / `/kairos:usage` commands, copy `commands/` as well. `/kairos:usage` also needs `scripts/usage.mjs` and Node 18 or later, and the command file calls it through `${CLAUDE_PLUGIN_ROOT}`, which only a plugin install defines: with a manual copy, run `node path/to/kairos/scripts/usage.mjs` yourself.
 
 ```bash
 cp -r path/to/kairos/skills .claude/skills
@@ -65,7 +65,7 @@ your-project/
 │       ├── code-reviewer-agent.md
 │       ├── security-reviewer-agent.md     ← Adversarial security review (optional, read-only)
 │       ├── test-verifier-agent.md
-│       ├── qa-plan-agent.md
+│       ├── qa-agent.md
 │       ├── release-planner-agent.md
 │       ├── documentation-agent.md          ← Feature-facing docs (optional, Phase 6b)
 │       ├── retrospective-agent.md         ← Standalone, post-pipeline: lessons capture
@@ -104,7 +104,8 @@ When Claude Code starts, it reads every `.md` file in `.claude/agents/` and pars
 name: pm-agent
 description: "Analyzes feature requirements and elicits constraints. Use when you have a vague feature request that needs structured analysis."
 tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
-model: sonnet
+model: opus
+effort: medium
 ---
 ```
 
@@ -143,6 +144,8 @@ Help me add [your feature] using the KAIROS framework
 ```
 
 The orchestrator reads the task and, if it reads as a bug report, has the bug triage reproduce it first. When the run covers analysis or development it then measures the change with the impact assessment, and shows the **Start Gate**: the pipeline it derived from those facts, the effort and the review loop in plain words. You start it, change it or stop it. Only then does the first pipeline agent run, usually `pm-agent` when the change is big enough to need requirements. Agents are never picked from a menu: every one is derived from facts, and you correct the result in free text or with **Change the pipeline**.
+
+**One issue, one session.** Close the session when a run is over and start a new one for the next issue. Every turn rereads the whole conversation, so a second issue pays for the first, and after a compaction the orchestrator follows its rules less closely: in a real run started as the third issue of one session, after two compactions, the impact assessment was skipped and `_tracking.md` stayed at four lines. Nothing is lost by closing: the run is on disk, and naming the issue in a new session resumes it.
 
 To say what the run is for, add a phrase to the request: `analizziamo` (analysis only), `scrivi le issue` (analysis, with `pm-agent`, ending in text you paste into your tracker), `implementiamo` (full pipeline), `finalizziamo` (review of a change already made). See [Templates](./templates) for the full list.
 
@@ -183,7 +186,7 @@ Each phase writes a single Markdown file: a small YAML frontmatter header (statu
     ├── 04-review.md                 ← code-reviewer-agent
     ├── 04b-security-review.md       ← security-reviewer-agent, when it runs
     ├── 05-test-verification.md      ← test-verifier-agent
-    ├── 05b-qa-plan.md               ← qa-plan-agent, when a person verifies by hand
+    ├── 05b-qa-plan.md               ← qa-agent, when a person verifies by hand
     ├── 06-deployment-plan.md        ← release-planner-agent
     ├── _issues.md                   ← only an analysis-only run: issue text to paste into your tracker
     └── ledger/                      ← constraints, decisions, open questions, run.md
@@ -209,15 +212,24 @@ You can also point it at `_tracking.md`, the orchestrator's own tracking file fo
 `/kairos:view` publishes an Artifact, which needs the `Artifact` and `Skill` tools. `orchestrator-agent` grants both, so the command works in a session started with `claude --agent kairos:orchestrator-agent`, and in a plain session. The other 16 core agents grant neither: if you `@`-mention one mid-conversation, Claude Code dispatches it as a subagent restricted to its own `tools:` frontmatter and the command fails to publish. Same root cause as the `AskUserQuestion` loss described in Step 3 above; exit and relaunch from the primary session if you hit it. The command also needs a Claude Code version that ships the Artifact tool, and Artifacts turned on in settings.
 :::
 
+## Optional: project documentation
+
+The analysis agents read the repository's `docs/`. They can also read an Outline server, when your project's `CLAUDE.md` says the documentation is there. Setup is under [Project documentation](/skills-mcp#project-documentation-outline).
+
+## Recommended option first (plugin hook)
+
+The plugin also checks the order of a question's options: when the one marked `(Recommended)` is not listed first, the call is refused and Claude asks the same question again in order. You still answer every question. It applies to every question asked while the plugin is enabled, and questions with several choices are left alone.
+
 ## Secrets guard (plugin hook)
 
 A plugin install registers one hook, `hooks/hooks.json`, that runs `scripts/secrets-guard.mjs` before every Read, Grep, Bash and PowerShell call. It refuses a call that would read a credential file or print an environment value, so the value does not reach the model provider. It exists because a session once read a `.env` file into the conversation, and once a value is there the only fix is rotating it.
 
-**What it blocks.** `.env` and its variants, `appsettings.<Env>.json`, `Web.config`, `launchSettings.json`, `*.runsettings`, `*.pubxml`, `.npmrc`, `secrets.*` data files, `.netrc`, `.git-credentials`, `.pgpass`, `.envrc`, `local.settings.json`, `*.pem`, `*.pfx`, `id_rsa`, `.aws/credentials`, `settings.json`, `/proc/<pid>/environ`, `dotnet user-secrets list`, environment dumps, and reads of a variable whose name looks sensitive. The list is generated from the script and printed in [`skills/secrets-access/SKILL.md`](/skills/secrets-access/SKILL); that file is the one to read for the exact names.
+**What it blocks.** `.env` and its variants, `appsettings.json` and `appsettings.<Env>.json`, `Web.config`, `launchSettings.json`, `*.runsettings`, `*.pubxml`, `.npmrc`, `secrets.*` data files, `.netrc`, `.git-credentials`, `.pgpass`, `.envrc`, `local.settings.json`, `*.pem`, `*.pfx`, `id_rsa`, `.aws/credentials`, `settings.json`, `/proc/<pid>/environ`, `dotnet user-secrets list`, environment dumps, and reads of a variable whose name looks sensitive. The list is generated from the script and printed in [`skills/secrets-access/SKILL.md`](/skills/secrets-access/SKILL); that file is the one to read for the exact names.
 
 **What passes.**
 
-- `.example`, `.sample` and `.template` variants, the base `appsettings.json`, and `settings.json` under `.claude/` and `.vscode/`.
+- Example files: a name ending `.example`, `.sample` or `.template` (`-` and `_` too), or holding one before a configuration extension, as `appsettings.example.json`; and `settings.json` under `.claude/` and `.vscode/`. Agents write them with placeholder values only, and the code review flags a value that looks real.
+- Write and Edit, which the hook does not check: it is how an agent writes a pipeline that names a secret.
 - Glob, which returns names only.
 - Existence checks that print only present or absent, in the closed list of forms the skill gives (`test -f P`, `Test-Path P`, `[ -n "${NAME:+x}" ]`).
 - Grep with `output_mode: files_with_matches` or `count`, and a content Grep that carries the generated exclusion glob, a `glob` whose last path segment selects no blocked name (`*.md`, `src/**/*.ts`), or a `type` from `ts`, `js`, `md`, `cs`, `py`. Any other `type`, `all` included, is blocked, and an anchored exclusion such as `!/.env` excludes nothing. The pieces of a `glob` are read from the last to the first and the last piece that matches a name decides, as in ripgrep: `*.json` followed by the exclusion glob passes, the exclusion glob followed by `*` is blocked.
@@ -287,7 +299,7 @@ Requires the respective CLI authenticated: `jira init`, `glab auth login`, or a 
 | Problem | Fix |
 |---------|-----|
 | Agent not found | Check `.claude/agents/` exists and contains `.md` files with valid YAML frontmatter |
-| Wrong model used | Check the model lines the Start Gate printed and the file each came from (`.kairos-cfg/config` or `~/.kairos-cfg/config`; they outrank frontmatter for agents the orchestrator dispatches), then the agent's `model:` frontmatter. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `settings.json` overrides both. The orchestrator itself is the session's main agent: a `--model` flag on the command that started the session (also one added by a launcher, wrapper script or IDE integration) outranks its frontmatter `opus`, so it answers on whatever the flag names. Check with `/status`, or the orchestrator-session table of `_usage.md`, and start with `claude --agent kairos:orchestrator-agent` without `--model`, or pass `--model opus` |
+| Wrong model used | Check the model lines the Start Gate printed and the file each came from (`.kairos-cfg/config` or `~/.kairos-cfg/config`; they outrank frontmatter for agents the orchestrator dispatches), then the agent's `model:` frontmatter. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `settings.json` overrides both. The orchestrator itself is the session's main agent: its frontmatter `opus` outranks your saved default model, but a `--model` flag on the command that started the session (also one added by a launcher, wrapper script or IDE integration) outranks the frontmatter, so it answers on whatever the flag names (checked on Claude Code 2.1.358). Check with `/status`, or the orchestrator-session table of `_usage.md`, and start with `claude --agent kairos:orchestrator-agent` without `--model`, or pass `--model opus` |
 | Orchestrator not calling an agent you expected | It derives agents from facts, not from descriptions. Read the Start Gate's `✅`/`⏭️` lines for the rule that decided it, then use **Change the pipeline** (or `add <agent>` in free text) to force it. A saved `## KAIROS Pipeline` section in the issue wins over the derivation |
 | `.kairos/` not created | The orchestrator creates `.kairos/<feature_folder>/` at the start of a run with its `Write` and `Bash` tools. If nothing appears, the session probably did not start with the orchestrator as primary agent (see Step 3), or the run stopped at the Start Gate |
 | Gates keep degrading to a text menu / `AskUserQuestion` unavailable | The orchestrator is running as a subagent, not as the session's primary agent — it was invoked by name (`@orchestrator-agent` / `@kairos:orchestrator-agent`) inside an existing chat instead of at startup. Exit and relaunch with `claude --agent kairos:orchestrator-agent` (plugin) or `claude --agent orchestrator-agent` (manual copy) — see Step 3 |
@@ -319,7 +331,7 @@ Until v9.5.0 this was called Team Mode and ran on Claude Code's experimental Age
 
 What it keeps from the old design: four binding contracts written before any layer starts, tests before code (RED before GREEN), owned paths per layer, the layers working in parallel, and one compliance check against the contracts.
 
-A run is one `opus` lead call to plan, one to verify and one to close (more for each fix round), plus one `haiku` call per layer for each stage. See [why it is no longer offered](#how-to-ask-for-layered-mode) for what was measured, and `_usage.md` for what your project pays.
+A run is one `opus` lead call to plan, one to verify and one to close (more for each fix round), plus one `sonnet` call per layer for each stage. See [why it is no longer offered](#how-to-ask-for-layered-mode) for what was measured, and `_usage.md` for what your project pays.
 
 ### How to ask for Layered Mode
 
@@ -420,7 +432,7 @@ You ──► Orchestrator
          │           ├── security-reviewer-agent  → 04b-security-review.md (when derived)
          │           └── test-verifier-agent      → 05-test-verification.md (when tests were written, or code in a project with a test suite)
          │           then one fix pass and a recheck, until nothing blocks
-         ├─[gate]─► qa-plan-agent (optional)          → 05b-qa-plan.md
+         ├─[gate]─► qa-agent (optional)          → 05b-qa-plan.md
          ├─[gate]─► release-planner-agent (optional)  → 06-deployment-plan.md
          └─[gate]─► documentation-agent (optional)    → 06b-documentation.md
 ```
@@ -431,18 +443,19 @@ Each `[gate]` is a pause where **you** review and decide before the next agent r
 
 ## Customizing models
 
-KAIROS's shipped frontmatter splits agents into two tiers: `opus` for the 7 reasoning-heavy agents (`orchestrator`, `architect`, `context-extractor`, `impact-assessment`, `security-reviewer`, `improvement-advisor`, `bug-triage`) and `sonnet` for the 10 execution agents (`pm`, `implementer-tdd`, `implementer-coder`, `code-reviewer`, `test-verifier`, `qa-plan`, `release-planner`, `documentation`, `retrospective`, `dependency-audit`). Those are the defaults: with nothing configured, every agent runs on its own `model:`.
+Each KAIROS agent ships a `model:` and an `effort:` in its frontmatter (`orchestrator-agent` has no `effort:`). Agents doing the same kind of work share both: `analysis`, `security`, `reviewers`, `implementers` and `delivery`, listed in [Models and effort](/customizing#models-and-effort). With nothing configured, every agent runs on its own frontmatter.
 
 Claude Code picks a subagent's model in this order: the `model` parameter of the call that starts it, then the agent's frontmatter `model:`, then the `CLAUDE_CODE_SUBAGENT_MODEL` environment variable, then the main conversation's model (older Claude Code versions ranked the environment variable first). There are four ways to change the result:
 
-1. **`model.` lines in `.kairos-cfg/config` (recommended)** — a plain-text file, one `model.<agent>: <alias>` line per agent, written by `/kairos:setup` (Default, Economy or Custom strategy) or by hand. Put it in the project's `.kairos-cfg/` to share it with the team (it is committed) or in `~/.kairos-cfg/` to keep it to yourself; the project beats your home folder (see [Customizing KAIROS](/customizing) for the full order). Before each dispatch the orchestrator reads the files and passes the alias as the call's `model` parameter, which outranks the agent's frontmatter. Nothing else changes: no forked agent files, no edits to re-apply after a plugin update, and deleting the file restores the shipped tiers. The Start Gate shows the lines in effect and where each came from. Never put an API key or token in these files: `.kairos-cfg/` is committed, and keys stay in your keychain.
+1. **`model.` and `effort.` lines in `.kairos-cfg/config` (recommended)** — a plain-text file, one `model.<group>` and one `effort.<group>` line per group, written by `/kairos:setup` (Default, Economy or Custom strategy) or by hand. Put it in the project's `.kairos-cfg/` to share it with the team (it is committed) or in `~/.kairos-cfg/` to keep it to yourself; the project beats your home folder (see [Customizing KAIROS](/customizing) for the full order). Before each dispatch the orchestrator reads the files and passes them as the call's `model` and `effort` parameters, which outrank the agent's frontmatter. Nothing else changes: no forked agent files, no edits to re-apply after a plugin update, and deleting the lines restores the shipped values. The Start Gate shows the lines in effect and where each came from. Never put an API key or token in these files: `.kairos-cfg/` is committed, and keys stay in your keychain.
    ```
    # .kairos-cfg/config
-   model.architect-agent: opus
-   model.pm-agent: haiku
-   model.code-reviewer-agent: opus
+   model.implementers: opus
+   effort.implementers: high
+   model.delivery: sonnet
+   effort.delivery: medium
    ```
-   It has three limits. It holds aliases only (`opus`, `sonnet`, `haiku`, `fable`), because the per-call parameter takes neither `inherit` nor a full model ID; a line with anything else is reported and ignored. It applies only to agents the orchestrator dispatches: `impact-assessment`, `bug-triage`, `pm`, `architect`, both implementers, `code-reviewer`, `security-reviewer`, `test-verifier`, `qa-plan`, `release-planner` and `documentation`. The orchestrator itself and the agents you start yourself (`context-extractor`, `retrospective`, `improvement-advisor`, `dependency-audit`) keep their frontmatter model. Since v9.5.0 the Layered Mode lead and layer agents are dispatched by the orchestrator, so a line such as `model.teammate-backend-agent: sonnet` applies to them too. And it is Claude Code only: OpenCode and Kimi Code ignore it (their own model settings are on their setup pages).
+   It has limits. Models are aliases only (`opus`, `sonnet`, `haiku`, `fable`), because the per-call parameter takes neither `inherit` nor a full model ID; a line with anything else is reported and ignored. An `effort.` line needs Claude Code 2.1.292 or later. The lines apply only to agents the orchestrator dispatches: the orchestrator itself and the agents you start yourself (`context-extractor`, `retrospective`, `improvement-advisor`, `dependency-audit`) keep their frontmatter values. A `model.<agent>` line, the form written before 10.2.0, is still read when the same file has no group line for that agent. And it is Claude Code only: OpenCode and Kimi Code ignore it (their own model settings are on their setup pages).
 2. **Edit the `model:` frontmatter** in your `.claude/agents/` copies. This is the way to get `inherit`, a full model ID (e.g. `claude-opus-5-5`), or a different model for the agents option 1 does not reach. Downside: your edits are local forks, so re-apply them after re-copying updated KAIROS agents.
 3. **Global subagent model** — `CLAUDE_CODE_SUBAGENT_MODEL` in `settings.json` is only the fallback for a subagent that has no `model:` of its own. Every KAIROS agent declares one, so by itself the variable changes nothing. Add `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` to make it override both the frontmatter and the per-call parameter (which also switches the model lines off):
    ```json
@@ -457,7 +470,7 @@ Claude Code picks a subagent's model in this order: the `model` parameter of the
 4. **Shadow copy (manual variant of option 2)** — a same-named agent file in your project's `.claude/agents/` outranks the plugin's copy for the **bare** name (project scope > plugin scope). Caveat: the plugin's orchestrator routes via scoped calls (`@kairos:pm-agent`, …), which keep resolving to the plugin's agents with shipped models, so a lone shadow copy only affects direct bare-name invocations. For pipeline-wide effect, copy all 17 core agents and rewrite the scoped `@kairos:` calls to bare names (this is what the advanced path of `/kairos:setup` automates).
 
 ::: info Two things called effort
-Claude Code's `effort:` agent-frontmatter field (`low`, `medium`, `high`, `xhigh`, `max`) sets how deeply that agent reasons. KAIROS's `effort` (`simple_fix`, `medium`, `significant_rework`) is the size of the change: `impact-assessment-agent` measures it and the orchestrator stamps it into every agent's prompt. The T-shirt `size` (`XS` to `XL`) is a finer label derived from the same facts; only `effort` decides how thorough an agent is. They are unrelated and live in different places. The shipped agents set no `effort:` in their frontmatter except `qa-plan-agent` (`medium`, since v9.10.0, Claude Code only), and the Agent call has no per-call effort parameter, so reasoning depth can only be set per agent file, not per run.
+Claude Code's `effort:` agent-frontmatter field (`low`, `medium`, `high`, `xhigh`, `max`) sets how deeply that agent reasons. KAIROS's `effort` (`simple_fix`, `medium`, `significant_rework`) is the size of the change: `impact-assessment-agent` measures it and the orchestrator stamps it into every agent's prompt. The T-shirt `size` (`XS` to `XL`) is a finer label derived from the same facts; only the KAIROS `effort` decides how thorough an agent is asked to be. The two are unrelated: an `effort.<group>` line in `config` sets the first and never the second. The OpenCode and Kimi Code mirrors carry no `effort:`.
 :::
 
 ---
@@ -468,37 +481,39 @@ Claude Code accepts short aliases that always resolve to the latest model in eac
 
 | Alias | Resolves to | Use for |
 |-------|------------|--------|
-| `sonnet` | Latest Sonnet | The 10 execution agents — good balance of quality and speed |
-| `opus` | Latest Opus | Orchestrator and the 6 other reasoning-heavy agents (architect, context extractor, impact assessment, security reviewer, improvement advisor, bug triage) |
-| `haiku` | Latest Haiku | Layered Mode layer agents — fast and cost-efficient |
+| `opus` | Latest Opus | Orchestrator, the `analysis` and `security` groups, the Layered Mode lead |
+| `sonnet` | Latest Sonnet | The `reviewers` and `implementers` groups |
+| `haiku` | Latest Haiku on the Anthropic API (Haiku 5.5 from Claude Code 2.1.293) | The `delivery` group |
+
+On Amazon Bedrock, Google Cloud and Microsoft Foundry `haiku` means Haiku 4.5 (200K context, no effort levels). To run the latest Haiku there, set the `ANTHROPIC_DEFAULT_HAIKU_MODEL` environment variable to your provider's ID for it; to avoid Haiku altogether, set `model.delivery: sonnet` with `effort.delivery: medium`.
 
 ### Per-agent defaults
 
-These are the tiers `agents/*.md` actually ships with — same split as "Customizing models" above.
+These are the values `agents/*.md` actually ships with.
 
-| Agent | Default | Upgrade trigger |
-|-------|---------|----------------|
-| `orchestrator-agent` | `opus` | Never downgrade — coordination requires full reasoning |
-| `architect-agent` | `opus` | Never downgrade — system design requires full reasoning |
-| `context-extractor-agent` | `opus` | Rarely needs downgrading — full-repo scans benefit from stronger reasoning |
-| `impact-assessment-agent` | `opus` | Never downgrade — its facts drive the orchestrator's derivation of every downstream agent |
-| `security-reviewer-agent` | `opus` | Never downgrade — adversarial security analysis requires full reasoning |
-| `improvement-advisor-agent` | `opus` | Rarely invoked; keep on `opus` for cross-feature pattern recognition |
-| `bug-triage-agent` | `opus` | Never downgrade — root-cause reasoning from partial evidence |
-| `pm-agent` | `sonnet` | Upgrade to `opus` for enterprise features with competing constraints (compliance, multi-region, strict SLAs) |
-| `implementer-tdd-agent` | `sonnet` | Upgrade to `opus` for complex TDD cycles spanning many files |
-| `implementer-coder-agent` | `sonnet` | Upgrade to `opus` for complex codebases; no test-first overhead |
-| `code-reviewer-agent` | `sonnet` | Upgrade to `opus` for deep security audits |
-| `test-verifier-agent` | `sonnet` | Sufficient for coverage analysis |
-| `qa-plan-agent` | `sonnet` | Sufficient for manual test design from real coverage gaps |
-| `release-planner-agent` | `sonnet` | Sufficient for deployment planning |
-| `documentation-agent` | `sonnet` | Sufficient for README/CHANGELOG/API-reference generation |
-| `retrospective-agent` | `sonnet` | Sufficient for lessons synthesis from existing artifacts |
-| `dependency-audit-agent` | `sonnet` | Scanning and tabulation; upgrade only for large monorepos with tangled transitive trees |
+| Agent | Model | Effort | Group | Note |
+|-------|-------|--------|-------|------|
+| `orchestrator-agent` | `opus` | session | — | Never downgrade — coordination requires full reasoning |
+| `pm-agent` | `opus` | `medium` | `analysis` | Often the only analysis phase of a run |
+| `architect-agent` | `opus` | `medium` | `analysis` | Never downgrade — system design requires full reasoning |
+| `impact-assessment-agent` | `opus` | `medium` | `analysis` | Never downgrade — its facts drive every downstream agent |
+| `bug-triage-agent` | `opus` | `medium` | `analysis` | Never downgrade — root-cause reasoning from partial evidence |
+| `context-extractor-agent` | `opus` | `medium` | — | Full-repo scans benefit from stronger reasoning |
+| `improvement-advisor-agent` | `opus` | `medium` | — | Rarely invoked; cross-feature pattern recognition |
+| `security-reviewer-agent` | `opus` | `medium` | `security` | Never downgrade — a missed vulnerability has no reliable net after it |
+| `code-reviewer-agent` | `sonnet` | `medium` | `reviewers` | Upgrade to `opus` for audits of sensitive code |
+| `test-verifier-agent` | `sonnet` | `medium` | `reviewers` | Sufficient for coverage analysis |
+| `implementer-tdd-agent` | `sonnet` | `medium` | `implementers` | Upgrade to `opus` for complex TDD cycles spanning many files |
+| `implementer-coder-agent` | `sonnet` | `medium` | `implementers` | Upgrade to `opus` for complex codebases |
+| `retrospective-agent` | `sonnet` | `medium` | — | Lessons synthesis from existing artifacts |
+| `dependency-audit-agent` | `sonnet` | `medium` | — | Upgrade only for large monorepos with tangled dependency trees |
+| `qa-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` if the plans miss its rules |
+| `release-planner-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` for a risky migration or rollback |
+| `documentation-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` for large API references |
 
 ### Layered Mode agents
 
 | Agent | Model | Notes |
 |-------|-------|-------|
-| `implementer-lead-agent` | `opus` | Writes the contracts, verifies each layer against them, closes the pass: three or more calls per run |
-| `teammate-*-agent` (×4) | `haiku` | Scoped, single-responsibility tasks — optimised for speed and cost |
+| `implementer-lead-agent` | `opus` | `medium`. Writes the contracts, verifies each layer against them, closes the pass: three or more calls per run |
+| `teammate-*-agent` (×4) | `sonnet` | `medium`, group `implementers`: they write code |

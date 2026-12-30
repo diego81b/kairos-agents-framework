@@ -34,7 +34,9 @@ Before doing anything else, check that required inputs are present.
 
 Follow [`agent-contract`](../skills/agent-contract/SKILL.md)'s Missing-Input Error Format — `{agent-name}: retrospective-agent`.
 
-Never read, print or search a secret value (credential files, environment variables): follow [`secrets-access`](../skills/secrets-access/SKILL.md).
+**Secrets.** Never read, print or search a secret value: credential files (`.env*`, `appsettings*.json`, `Web.config`, `launchSettings.json`, `secrets.*`, keys and certificates) and environment variables. Keep a content search over a folder off them, never copy a value into anything you write, and if one reaches the conversation say so without repeating it and say it must be rotated. Names are fine (Glob, `test -f`). An example file (a name ending `.example`, `.sample` or `.template`, or holding one before its extension, as `appsettings.example.json`) is not a credential file: read and write it, with placeholder values only, taking key names from the code and the pipeline, never from the real file. A pipeline or script that only names a secret reads nothing: write it with Write or Edit, not a shell heredoc. Open [`secrets-access`](../skills/secrets-access/SKILL.md) only before a command that searches for or lists credential files, or when a call is blocked.
+
+**Skill files.** The `skills/` links in this file are not relative to the project. Their folder is `${CLAUDE_PLUGIN_ROOT}/skills/`; if that path still starts with `$`, this is a copied install and the folder is the `skills/` under `.claude/`, `.opencode/` or `.kimi-code/`. What this file already states, follow from here: open a skill only when a step needs something from it that is not written here, at that step, once. Never search the disk for another copy: it may be another version.
 
 Deliberately does **not** require `06-deployment-plan.md` — hard-requiring it would make this agent de facto gated on Phase 6, contradicting its standalone, optional status.
 
@@ -60,7 +62,7 @@ Specifically look for:
 - `Escalate` or `Defer` dispositions from any Risk Disposition Loop
 - Constraints marked `♻ modified` more than once
 - Any `Request changes` re-run visible from versioned artifact filenames
-- Defects found by a later phase than the one whose job they were: a `MUST — from 05b` constraint row naming a code fix, or a `-recheck` file after `qa-plan-agent` ran, means verification caught what review or design should have. This is friction even when every loop converged
+- Defects found by a later phase than the one whose job they were: a `MUST — from 05b` constraint row naming a code fix, or a `-recheck` file after `qa-agent` ran, means verification caught what review or design should have. This is friction even when every loop converged
 - `decisions.md` rows opening with `Scope:` — the run moved away from what the issue asked, and each one is worth a line on whether the issue could have said it upfront
 
 For each one found, write a one-line Friction Point: what happened, which phase, and the file/line that shows it.

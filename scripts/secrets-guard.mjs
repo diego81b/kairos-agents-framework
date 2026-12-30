@@ -15,13 +15,18 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+// An example file carries one of these words at the end of its name (`.env.example`, `.env-sample`) or right
+// before a configuration extension (`appsettings.example.json`). `.env.example.local` stays blocked.
+const EXAMPLE_WORDS = ['example', 'sample', 'template']
+const EXAMPLE_EXTS = ['json', 'config', 'runsettings', 'pubxml', 'tfvars']
+
 const RULES = {
-  allowSuffixes: ['.example', '.sample', '.template'],
+  allowSuffixes: EXAMPLE_WORDS.flatMap((w) => ['.', '-', '_'].map((s) => s + w).concat(EXAMPLE_EXTS.map((e) => `.${w}.${e}`))),
   files: [
     { id: 'dotenv', re: /^\.env(\..+)?$/, globs: ['.env', '.env.*'], samples: ['.env', '.env.local', '.env.development', '.env.production', '.env.staging', '.env.test', '.env.development.local'] },
     { id: 'dotenv-dash', re: /^\.env[-_].+$/, globs: ['.env-*', '.env_*'], samples: ['.env-local', '.env_production'] },
     { id: 'appsettings', re: /^appsettings\.json$/, globs: ['appsettings.json'], samples: ['appsettings.json', 'appSettings.json'] },
-    { id: 'appsettings-env', re: /^appsettings\.[^.]+\.json$/, globs: ['appsettings.*.json'], samples: ['appsettings.Production.json', 'appsettings.production.json', 'appsettings.Development.json', 'appsettings.Staging.json'] },
+    { id: 'appsettings-env', re: /^appsettings\..+\.json$/, globs: ['appsettings.*.json'], samples: ['appsettings.Production.json', 'appsettings.production.json', 'appsettings.Development.json', 'appsettings.Staging.json', 'appsettings.Development.Local.json'] },
     { id: 'web-config', re: /^web\.config$/, globs: ['web.config'], samples: ['Web.config', 'web.config'] },
     { id: 'launch-settings', re: /^launchsettings\.json$/, globs: ['launchsettings.json'], samples: ['launchSettings.json', 'launchsettings.json'] },
     { id: 'runsettings', re: /\.runsettings$/, globs: ['*.runsettings'], samples: ['local.runsettings'] },
@@ -34,7 +39,7 @@ const RULES = {
     { id: 'pgpass', re: /^\.pgpass$/, globs: ['.pgpass'], samples: ['.pgpass'] },
     { id: 'envrc', re: /^\.envrc$/, globs: ['.envrc'], samples: ['.envrc'] },
     { id: 'local-settings', re: /^local\.settings\.json$/, globs: ['local.settings.json'], samples: ['local.settings.json'] },
-    { id: 'web-config-env', re: /^web\.[^.]+\.config$/, globs: ['web.*.config'], samples: ['Web.Release.config', 'web.release.config', 'Web.Debug.config'] },
+    { id: 'web-config-env', re: /^web\..+\.config$/, globs: ['web.*.config'], samples: ['Web.Release.config', 'web.release.config', 'Web.Debug.config', 'Web.Release.Local.config'] },
     { id: 'pubxml-user', re: /\.pubxml\.user$/, globs: ['*.pubxml.user'], samples: ['prod.pubxml.user'] },
     { id: 'pem', re: /\.pem$/, globs: ['*.pem'], samples: ['server.pem'] },
     { id: 'pfx', re: /\.pfx$/, globs: ['*.pfx'], samples: ['client.pfx'] },
@@ -75,7 +80,7 @@ const GIT_REFUSED = /^(--stdin|--error-unmatch|--file(=.*)?|--template(=.*)?|-[A
 const PIECE_SEP = /[\s=:,()<>'"`;&|{}]+/
 const PATHSPEC_EXCLUDE = /^:(\([^)]*\bexclude\b[^)]*\)|[!^])/i
 const VAR_RE = /\$\{?env:([A-Za-z_]\w{0,128})|\$\{([A-Za-z_]\w{0,128})([^}]{0,64})\}|\$([A-Za-z_]\w{0,128})|%([A-Za-z_]\w{0,128})%/gi
-const RAW_GUARD = /\$\(|`|<|\\["']/
+const RAW_GUARD = /\$\(|`|<|>\(|\\["']/
 const WILD_SEP = /[\s=:()<>'"`;&|]+/
 const GREP_VALUE_LETTERS = 'ABCmdDf'
 const RG_VALUE_LETTERS = 'ABCmdgtTjMErf'
@@ -700,7 +705,7 @@ function closeParen(raw, from, esc) {
   return raw.length
 }
 
-// The bodies of `$( )`, backtick pairs and `<( )` in a segment, outside single quotes (an apostrophe inside double
+// The bodies of `$( )`, backtick pairs, `<( )` and `>( )` in a segment, outside single quotes (an apostrophe inside double
 // quotes is literal). Nested ones stay inside their outer body and are found when that body is checked.
 function substitutionBodies(raw, esc) {
   const bodies = []
@@ -719,7 +724,7 @@ function substitutionBodies(raw, esc) {
         bodies.push(raw.slice(i + 1, j))
         i = j
       }
-    } else if ((c === '$' || c === '<') && raw[i + 1] === '(') {
+    } else if ((c === '$' || c === '<' || c === '>') && raw[i + 1] === '(') {
       const close = closeParen(raw, i + 2, esc)
       bodies.push(raw.slice(i + 2, close))
       i = close
@@ -730,7 +735,7 @@ function substitutionBodies(raw, esc) {
 }
 
 function substitutionHit(raw, depth) {
-  if (!/\$\(|<\(|`/.test(raw)) return null
+  if (!/\$\(|[<>]\(|`/.test(raw)) return null
   const bodies = substitutionBodies(raw, false)
   if (raw.includes('\\')) bodies.push(...substitutionBodies(raw, true))
   if (!bodies.length) return null
@@ -812,7 +817,59 @@ function checkVerb(verb, toks, raw, depth, inCmd) {
 const MAX_WORK = 600000
 let work = 0
 
-function decideShell(cmd, depth = 0, inCmd = false) {
+// The characters after which `#` opens a comment.
+const BEFORE_COMMENT = /[\s;&|()<>]/
+
+// The command without its comments, or null when none holds a quote. The segment scanner has no comments: a quote in one
+// opens a span that hides the lines after it (`git status # it's` and then a read).
+function withoutComments(cmd) {
+  if (!cmd.includes('#')) return null
+  let out = ''
+  let i = 0
+  let cut = false
+  // A quote that never closes is an ordinary character here, so it cannot swallow the lines after it; the flags keep
+  // the search for its end from running again.
+  let openAnsi = false
+  let openSingle = false
+  let openDouble = false
+  while (i < cmd.length) {
+    const c = cmd[i]
+    let j = i + 1
+    if (c === '\\') j = i + 2
+    else if (c === '$' && cmd[i + 1] === "'" && !openAnsi) {
+      const end = ansiEnd(cmd, i + 2)
+      if (end < 0) openAnsi = true
+      else j = end + 1
+    } else if (c === "'" && !openSingle) {
+      const end = cmd.indexOf("'", i + 1)
+      if (end < 0) openSingle = true
+      else j = end + 1
+    } else if (c === '"' && !openDouble) {
+      let end = i + 1
+      while (end < cmd.length && cmd[end] !== '"') end += cmd[end] === '\\' ? 2 : 1
+      if (end >= cmd.length) openDouble = true
+      else j = end + 1
+    } else if (c === '#' && (i === 0 || BEFORE_COMMENT.test(cmd[i - 1]))) {
+      const end = cmd.indexOf('\n', i)
+      j = end < 0 ? cmd.length : end
+      if (/['"]/.test(cmd.slice(i, j))) cut = true
+      i = j
+      continue
+    }
+    out += cmd.slice(i, j)
+    i = j
+  }
+  return cut ? out : null
+}
+
+function decideShell(cmd, depth = 0, inCmd = false, stripped = false) {
+  work += cmd.length
+  if (work > MAX_WORK) return hit('too-large', 'command too large to check', 'shell')
+  const bare = stripped ? null : withoutComments(cmd)
+  if (bare !== null) {
+    const h = decideShell(bare, depth, inCmd, true)
+    if (h) return h
+  }
   const readings = ['']
   if (/\\["';|&\n\r]/.test(cmd)) readings.push('bash')
   if (/`["';|&\n\r]/.test(cmd)) readings.push('ps')
