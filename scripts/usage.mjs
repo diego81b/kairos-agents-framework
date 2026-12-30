@@ -35,8 +35,22 @@ const value = (name) => {
 }
 
 const values = (name) => args.flatMap((a, i) => (a === `--${name}` && args[i + 1] !== undefined ? [args[i + 1]] : []))
-const features = values('feature')
+// The folder's own name, whatever form it was written in: bare, `.kairos/<folder>/`, `<epic>/<folder>`, an absolute path.
+const folderName = (p) => p.split(/[\\/]/).filter(Boolean).pop() || ''
+const features = values('feature').map(folderName).filter(Boolean)
 const feature = features[0]
+// The folder a dispatch prompt names. A path is read from its `.kairos/` on, since what comes before may hold spaces
+// (`C:\Client Name\repo\.kairos\issue-1_x`); a bare name ends at the first space, quote or closing punctuation.
+function promptFolder(prompt) {
+  const line = /feature[ _]folder\b[*_`]*\s*:[*_]*\s*([^\n]+)/i.exec(prompt)
+  if (!line) return null
+  const rest = line[1].replace(/^[`"'<]+/, '')
+  const first = /^[^\s`"'<>,;()]+/.exec(rest)?.[0] || ''
+  const inKairos = /^[^`"'<>,;()]*?\.kairos[\\/]+([^\s`"'<>,;()]+)/.exec(rest)
+  // A first word with no separator is the bare name, and a path later on the line is a comment.
+  const raw = inKairos && /[\\/]/.test(first) ? inKairos[1] : first
+  return folderName(raw.replace(/[.:]+$/, '')) || null
+}
 const sessionArg = value('session')
 const asJson = flag('json')
 const writeTo = value('write')
@@ -105,6 +119,10 @@ function readTranscript(file) {
     let o
     try { o = JSON.parse(line) } catch { continue }
     if (!agentSetting && typeof o.agentSetting === 'string') agentSetting = o.agentSetting
+    const m = o.message
+    // A subagent's transcript opens with attachments copied from the parent session, stamped when the parent got them:
+    // the call starts at its first message.
+    if (first === null && !m?.role) continue
     if (o.timestamp) {
       const t = Date.parse(o.timestamp)
       if (!Number.isNaN(t)) {
@@ -112,7 +130,6 @@ function readTranscript(file) {
         if (last === null || t > last) last = t
       }
     }
-    const m = o.message
     if (!m || typeof m !== 'object') continue
     if (m.role === 'user' && !firstUser) {
       firstUser = typeof m.content === 'string'
@@ -257,8 +274,7 @@ for (const s of chosen) {
     if (!/^kairos(-v10)?:/.test(agentType)) continue
     const t = readTranscript(file)
     if (!t || !t.turns) continue
-    const fm = /feature[ _]folder:\s*`?([^\s`]+)/i.exec(t.firstUser)
-    const featureFolder = fm ? fm[1] : null
+    const featureFolder = promptFolder(t.firstUser)
     if (feature && !features.includes(featureFolder)) continue
     if (since && !Number.isNaN(since) && t.first !== null && t.first < since) continue
     rows.push({ session: s.id, agent: agentType, description: meta.description || '', feature: featureFolder, ...summarize(t, agentType) })

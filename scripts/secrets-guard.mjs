@@ -837,6 +837,162 @@ function decideShell(cmd, depth = 0, inCmd = false) {
   return null
 }
 
+// ---- second look at a blocked Bash call ----
+// These run only on a call the checks above refuse, so they can let one through and never add a block.
+
+// Commands that handle names and print no file content. A filter counts only when it has no file operand.
+const NAME_WORDS = new Set(['for', 'do', 'done', 'if', 'then', 'else', 'elif', 'fi', 'while', 'read', 'true', 'false', ':', 'cd', 'echo', 'printf', 'test', '['])
+const NAME_FILTERS = new Set(['sort', 'uniq', 'wc', 'head', 'tail'])
+const KEYWORDS = new Set(['do', 'then', 'else', 'elif', 'if', 'while', '!'])
+const GIT_NAME_LISTS = new Set(['ls-files', 'check-ignore', 'status'])
+
+// True when every command of the call only lists, tests or prints names (`P=(<pathspecs>); git ls-files -- "${P[@]}"`,
+// `for f in <names>; do git check-ignore -q -- "$f"; done`): a blocked name in it cannot bring a value back.
+function handlesNamesOnly(cmd) {
+  if (/[<`\\]|\$\(|\$'/.test(cmd) || !/\bgit\b/.test(cmd)) return false
+  let inArray = false
+  for (const seg of segmentsOf(cmd, '')) {
+    // An array may span lines. Nothing may follow its closing parenthesis: `P=(x) cat .env` runs `cat`. The
+    // parentheses of a quoted pathspec are not the array's, so quoted text is taken out first.
+    const open = seg.raw.trim().replace(/'[^']*'|"[^"]*"/g, 'q')
+    if (inArray || /^[A-Za-z_]\w*=\(/.test(open)) {
+      const close = open.indexOf(')')
+      if (/['"]/.test(open) || (close >= 0 && close !== open.length - 1)) return false
+      inArray = close < 0
+      continue
+    }
+    let toks = seg.toks
+    while (toks.length && KEYWORDS.has(toks[0])) toks = toks.slice(1)
+    if (!toks.length) continue
+    if (toks.length === 1 && /^[A-Za-z_]\w*=/.test(toks[0])) continue
+    const verb = toks[0]
+    if (envChecks(verb, toks, seg.raw)) return false
+    if (verb === 'git') {
+      let i = 1
+      while (i < toks.length && toks[i].startsWith('-')) i += toks[i] === '-C' ? 2 : 1
+      if (!GIT_NAME_LISTS.has(toks[i]) || !gitNamesOnly(toks)) return false
+    } else if (NAME_FILTERS.has(verb)) {
+      if (!dropRedirs(toks.slice(1)).every((t) => /^-?[\w-]*$/.test(t) && (t.startsWith('-') || /^\d+$/.test(t)))) return false
+    } else if (verb === 'set') {
+      if (toks.slice(1).join(' ') !== '-f' && toks.slice(1).join(' ') !== '+f') return false
+    } else if (!NAME_WORDS.has(verb)) return false
+  }
+  return !inArray
+}
+
+// True when shell text ends outside every quote, comment and escape, so what follows is read as a new command.
+function endsNeutral(text) {
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]
+    if (c === '\\') {
+      if (i + 1 >= text.length) return false
+      i += 2
+      continue
+    }
+    if (c === "'") {
+      const j = text.indexOf("'", i + 1)
+      if (j < 0) return false
+      i = j
+    } else if (c === '"') {
+      let j = i + 1
+      while (j < text.length && text[j] !== '"') j += text[j] === '\\' ? 2 : 1
+      if (j >= text.length) return false
+      i = j
+    } else if (c === '#' && (i === 0 || /[\s;&|(]/.test(text[i - 1]))) {
+      const j = text.indexOf('\n', i)
+      if (j < 0) return false
+      i = j
+    }
+    i++
+  }
+  return true
+}
+
+const HEREDOC = /(?:^|&&|;)\s*(cat|python3?|py|node)((?:\s[^|;&<`()]*)?)<<(-?)\s*(?:'(\w+)'|"(\w+)"|(\w+))([^|<`()]*)$/
+const RUNS_SHELL = /(^|[\s;&|('"\/])(bash|sh|zsh|dash|ksh|source|eval|xargs|pwsh|powershell|cmd)(\.exe)?(?=[\s;&|)'"]|$)|(^|[\s;&|])\.\s/m
+const RUNS_CODE = /(^|[\s;&|('"\/])(node|python3?|py|perl|ruby|deno|bun|npx|tsx|ts-node|php)(\.exe)?(?=\s|$)/m
+const CODE_FILE = /\.(mjs|cjs|js|ts|tsx|jsx|vue|py|rb|php|cs|sql|json|ya?ml|toml|xml|md|txt|csv|html|css|scss|patch|diff)$/i
+
+// The call without the heredoc bodies that no shell executes. A body written to a file is text the model wrote, as with
+// the Write tool; one that an interpreter runs in the same call is returned in `code` for its own check. An unquoted
+// delimiter counts only when the body has nothing to expand. The first heredoc of any other kind stops the walk, since
+// the lines after it can no longer be told from commands.
+function dropHeredocs(cmd) {
+  const lines = cmd.replace(/\r\n/g, '\n').split('\n')
+  const kept = []
+  const bodies = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    kept.push(line)
+    if (!line.includes('<<')) continue
+    const m = HEREDOC.exec(line)
+    const word = m && (m[4] || m[5] || m[6])
+    const end = m ? lines.findIndex((l, k) => k > i && (m[3] ? l.replace(/^\t+/, '') : l) === word) : -1
+    if (end < 0 || bodies.length >= 32 || !endsNeutral([...kept.slice(0, -1), line.slice(0, m.index)].join('\n'))) return null
+    const body = lines.slice(i + 1, end).join('\n')
+    if (m[6] && /[$`]/.test(body)) return null
+    let target = null
+    if (m[1] === 'cat') {
+      const redirs = `${m[2]} ${m[7].split(/&&|;/)[0]}`.match(/>>?\s*(?:"[^"]*"|'[^']*'|[^\s;&>]+)/g) || []
+      target = redirs.length === 1 ? redirs[0].replace(/^>>?\s*/, '').replace(/^["']|["']$/g, '') : ''
+      if (!target || /^(&|\/dev\/|\/proc\/)/.test(target)) return null
+    }
+    bodies.push({ body, target })
+    i = end
+  }
+  if (!bodies.length) return null
+  const rest = kept.join('\n')
+  const code = []
+  for (const { body, target } of bodies) {
+    if (target === null) {
+      code.push(body)
+      continue
+    }
+    const base = target.split(/[\\/]/).pop()
+    if (!base || base.includes('$') || RUNS_SHELL.test(rest)) return null
+    const reused = rest.split(base).length > 2
+    if (reused && !CODE_FILE.test(base)) return null
+    if (reused || RUNS_CODE.test(rest)) code.push(body)
+  }
+  return { rest, code }
+}
+
+// Source text an interpreter runs: a blocked name or an environment access counts as in a command, a wildcard only when
+// it spells part of a name (`.env*`, `*.json`), because in code a bare `.*` or `[^"]*` is a regular expression.
+function codeHit(body) {
+  const env = envCode(body)
+  if (env) return env
+  for (const tok of body.split(/\s+/)) {
+    const bare = tok.replace(/[`\\]/g, '')
+    for (const form of bare === tok ? [tok] : [tok, bare]) {
+      for (const p of piecesOf(form)) {
+        const h = ruleFor(p)
+        if (h) return h
+      }
+      for (const piece of form.split(WILD_SEP)) {
+        const seg = piece.split(/[\\/]/).pop()
+        if (/[*?]/.test(seg) && /[a-z]{3}/i.test(seg) && wildMatches(seg)) return hit('wildcard', 'glob that can match a blocked name', 'file')
+      }
+    }
+  }
+  return null
+}
+
+function decideBash(cmd) {
+  const h = decideShell(cmd)
+  if (!h || h.rule === 'too-large') return h
+  if (handlesNamesOnly(cmd)) return null
+  const split = dropHeredocs(cmd)
+  if (!split) return h
+  for (const body of split.code) {
+    const c = codeHit(body)
+    if (c) return c
+  }
+  const again = decideShell(split.rest)
+  return again && !handlesNamesOnly(split.rest) ? again : null
+}
+
 // ---- per-tool dispatch ----
 
 function isFile(p, cwd) {
@@ -877,7 +1033,7 @@ function decide(input) {
     case 'Grep':
       return decideGrep(ti, cwd)
     case 'Bash':
-      return typeof ti.command === 'string' ? decideShell(ti.command) : null
+      return typeof ti.command === 'string' ? decideBash(ti.command) : null
     case 'PowerShell':
       return decideShell(allStrings(ti).join('\n'))
     default:
