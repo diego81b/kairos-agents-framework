@@ -817,22 +817,39 @@ function checkVerb(verb, toks, raw, depth, inCmd) {
 const MAX_WORK = 600000
 let work = 0
 
+// The characters after which `#` opens a comment; HIDES lists the same ones.
+const BEFORE_COMMENT = /[\s;&|()<>]/
+
 // The command without its comments, or null when none holds a quote. The segment scanner has no comments: a quote in one
 // opens a span that hides the lines after it (`git status # it's` and then a read).
 function withoutComments(cmd) {
-  if (!/#[^\n]*['"]/.test(cmd)) return null
+  if (!cmd.includes('#')) return null
   let out = ''
   let i = 0
   let cut = false
+  // A quote that never closes is an ordinary character here, so it cannot swallow the lines after it; the flags keep
+  // the search for its end from running again.
+  let openAnsi = false
+  let openSingle = false
+  let openDouble = false
   while (i < cmd.length) {
     const c = cmd[i]
     let j = i + 1
     if (c === '\\') j = i + 2
-    else if (c === "'") j = (cmd.indexOf("'", i + 1) + 1) || cmd.length
-    else if (c === '"') {
-      while (j < cmd.length && cmd[j] !== '"') j += cmd[j] === '\\' ? 2 : 1
-      j++
-    } else if (c === '#' && (i === 0 || /[\s;&|(]/.test(cmd[i - 1]))) {
+    else if (c === '$' && cmd[i + 1] === "'" && !openAnsi) {
+      const end = ansiEnd(cmd, i + 2)
+      if (end < 0) openAnsi = true
+      else j = end + 1
+    } else if (c === "'" && !openSingle) {
+      const end = cmd.indexOf("'", i + 1)
+      if (end < 0) openSingle = true
+      else j = end + 1
+    } else if (c === '"' && !openDouble) {
+      let end = i + 1
+      while (end < cmd.length && cmd[end] !== '"') end += cmd[end] === '\\' ? 2 : 1
+      if (end >= cmd.length) openDouble = true
+      else j = end + 1
+    } else if (c === '#' && (i === 0 || BEFORE_COMMENT.test(cmd[i - 1]))) {
       const end = cmd.indexOf('\n', i)
       j = end < 0 ? cmd.length : end
       if (/['"]/.test(cmd.slice(i, j))) cut = true
@@ -845,10 +862,12 @@ function withoutComments(cmd) {
   return cut ? out : null
 }
 
-function decideShell(cmd, depth = 0, inCmd = false) {
-  const bare = depth === 0 ? withoutComments(cmd) : null
+function decideShell(cmd, depth = 0, inCmd = false, stripped = false) {
+  work += cmd.length
+  if (work > MAX_WORK) return hit('too-large', 'command too large to check', 'shell')
+  const bare = stripped ? null : withoutComments(cmd)
   if (bare !== null) {
-    const h = decideShell(bare, 1, inCmd)
+    const h = decideShell(bare, depth, inCmd, true)
     if (h) return h
   }
   const readings = ['']
@@ -881,7 +900,7 @@ const KEYWORDS = new Set(['do', 'then', 'else', 'elif', 'if', 'while', '!'])
 const GIT_NAME_LISTS = new Set(['ls-files', 'check-ignore', 'status'])
 // Shell text that can hide a command from the segment scanner: substitutions of any kind, escapes, a carriage return,
 // and comments (a quote in one hides the lines after it).
-const HIDES = /[`\\\r]|\$\(|\$'|[<>]\(|(^|[\s;&|()])#/
+const HIDES = /[`\\\r]|\$\(|\$'|[<>]\(|(^|[\s;&|()<>])#/
 // Nothing in single quotes is read by the shell, so their text is emptied first. That pairing of quotes holds because
 // any escape left outside them, inside double quotes too, is refused.
 const ambiguous = (text) => HIDES.test(text.replace(/'[^']*'|"[^"]*"/g, (q) => (q[0] === "'" ? "'q'" : q)))
@@ -944,7 +963,7 @@ function endsNeutral(text) {
       while (j < text.length && text[j] !== '"') j += text[j] === '\\' ? 2 : 1
       if (j >= text.length) return false
       i = j
-    } else if (c === '#' && (i === 0 || /[\s;&|(]/.test(text[i - 1]))) {
+    } else if (c === '#' && (i === 0 || BEFORE_COMMENT.test(text[i - 1]))) {
       const j = text.indexOf('\n', i)
       if (j < 0) return false
       i = j
@@ -1022,6 +1041,8 @@ function dropHeredocs(cmd) {
   const code = []
   for (const { body, target } of bodies) {
     const base = target === null ? '' : target.split(/[\\/]/).pop()
+    // Git runs commands named in its own files, so a call that writes one keeps the block.
+    if (target !== null && (/(^|[\\/])\.git/i.test(target) || /^(config|attributes)/i.test(base))) return null
     if (target !== null && (!base || base.includes('$'))) return null
     // The file is used again in the same call: only source or text an interpreter or a reader takes.
     if (target !== null && rest.split(base).length > 2 && !CODE_FILE.test(base)) return null
