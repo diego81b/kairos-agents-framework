@@ -902,8 +902,9 @@ const GIT_NAME_LISTS = new Set(['ls-files', 'check-ignore', 'status'])
 // and comments (a quote in one hides the lines after it).
 const HIDES = /[`\\\r]|\$\(|\$'|[<>]\(|(^|[\s;&|()<>])#/
 // Nothing in single quotes is read by the shell, so their text is emptied first. That pairing of quotes holds because
-// any escape left outside them, inside double quotes too, is refused.
-const ambiguous = (text) => HIDES.test(text.replace(/'[^']*'|"[^"]*"/g, (q) => (q[0] === "'" ? "'q'" : q)))
+// any escape left outside them, inside double quotes too, is refused. A substitution is refused in single quotes as
+// well, and so is `${name@P}`: `test -v 'a[$( )]'` and that expansion evaluate their text a second time.
+const ambiguous = (text) => /\$\(|`|\$\{[^}]*@[A-Za-z]/.test(text) || HIDES.test(text.replace(/'[^']*'|"[^"]*"/g, (q) => (q[0] === "'" ? "'q'" : q)))
 const unquoted = (raw) => raw.trim().replace(/'[^']*'|"[^"]*"/g, 'q')
 
 // True when every command of the call only lists, tests or prints names (`P=(<pathspecs>); git ls-files -- "${P[@]}"`,
@@ -928,7 +929,7 @@ function handlesNamesOnly(cmd) {
     if (!toks.length) continue
     if (toks.length === 1 && /^[A-Za-z_]\w*=/.test(toks[0])) continue
     const verb = toks[0]
-    if (envChecks(verb, toks, seg.raw)) return false
+    if (envChecks(verb, toks, seg.raw) || evaluatesName(verb, toks)) return false
     if (verb === 'git') {
       let i = 1
       while (i < toks.length && toks[i].startsWith('-')) i += toks[i] === '-C' ? 2 : 1
@@ -979,6 +980,12 @@ const PLAIN_VERBS = new Set(['cat', 'echo', 'printf', 'ls', 'mkdir', 'cd', 'pwd'
 const PLAIN_GIT = new Set(['add', 'status', 'diff', 'log', 'ls-files', 'rev-parse', 'check-ignore'])
 const CODE_FILE = /\.(mjs|cjs|js|ts|tsx|jsx|vue|py|rb|php|cs|sql|json|ya?ml|toml|xml|md|txt|csv|html|css|scss|patch|diff)$/i
 
+// Builtins that evaluate a subscript in a variable name they are given (`test -v 'a[...]'`, `printf -v`, `read 'a[...]'`).
+function evaluatesName(verb, toks) {
+  if (['test', '[', 'printf'].includes(verb)) return toks.slice(1).some((t) => t.startsWith('-v'))
+  return verb === 'read' && toks.slice(1).some((t) => !/^(-[a-zA-Z]+|[A-Za-z_]\w*)$/.test(t))
+}
+
 // What the commands around the heredocs can do with a file: 'plain' cannot run one, 'code' runs a script with an
 // interpreter, null is anything else.
 function surroundings(rest) {
@@ -998,7 +1005,9 @@ function surroundings(rest) {
     } else if (verb === 'git') {
       const at = toks[1] === '-C' ? 3 : 1
       if (!PLAIN_GIT.has(toks[at]) || toks.some((t) => t.startsWith('--ext') || t.startsWith('--textconv'))) return null
-    } else if (!PLAIN_VERBS.has(verb)) return null
+      // Git can run a hook or a configured command the call has just written, wherever a variable or a `cd` put it.
+      kind = 'code'
+    } else if (!PLAIN_VERBS.has(verb) || evaluatesName(verb, toks)) return null
   }
   return kind
 }
