@@ -56,7 +56,7 @@ Reading a variable's value is never allowed: `echo $NAME`, `printenv NAME`, `$en
 - Read a diff with `git diff <range> -- . <diff pathspec>`.
 - To get the line numbers of a pattern in a file that is not blocked, use `rg -n -o -r '' -e '<pattern>' -- <file>`, or `grep -n -o -E '<pattern>' <file> | cut -d: -f1`. Both print the line number and no matched text.
 - A blocked file is cited by name alone: no line, no quote.
-- Checking whether a credential file is tracked: `git ls-files -- <tracked pathspec>` and `git ls-files --others --exclude-standard -- <tracked pathspec>`, then `git check-ignore --no-index -q -- <file>` for each. These print names only and pass the hook. To keep the list for a second command put it in an array, `P=(<tracked pathspec>)` then `git ls-files -- "${P[@]}"`, never in a string run by `eval`; and keep other commands, comments and `$( )` out of that call, or it is blocked.
+- Checking whether a credential file is tracked: `git ls-files -- <tracked pathspec>` and `git ls-files --others --exclude-standard -- <tracked pathspec>`, then `git check-ignore --no-index -q -- <file>` for each. These print names only and pass the hook. They pass only with the names written out in the command itself: an array, a variable or a `for` loop that holds them is blocked, so repeat the list, and run one `git check-ignore` per file. Write a file whose text names a blocked file with the Write tool, not with a heredoc.
 
 ## 5. If a value reached the conversation
 
