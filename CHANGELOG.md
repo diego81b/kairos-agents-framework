@@ -4,6 +4,12 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.2.1 — December 31, 2026
+
+### Fixed
+
+- **`skills/orchestrator-qa-browser/SKILL.md`**, **`docs/workflow.md`**, **`docs/skills-mcp.md`** — before the browser run, test data and other preparation get their own question, asked before the one about servers. It names the script, the tool and the database, and says that you run it. KAIROS no longer offers to run it, and an answer that covers only the servers is followed by a question about the data. In a real run the script was mentioned only inside option descriptions, one of which offered to run it for you.
+
 ## v10.2.0 — December 30, 2026
 
 ### Added
