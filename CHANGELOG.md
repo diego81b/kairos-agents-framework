@@ -8,7 +8,8 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Changed
 
-- **`docs/overview.md`**, **`docs/.vitepress/theme/`** — What is KAIROS? is rewritten for someone who has never seen the project: what you give it and what you get back, the problem it solves next to a plain AI chat, the five steps from top to bottom, and one request followed from start to end. The vocabulary moves to the bottom of the page. Before, the page explained its own terms without ever showing a case, and the last step of the diagram dropped alone to a second row.
+- **`docs/overview.md`** — What is KAIROS? is rewritten for someone who has never seen the project: what you give it and what you get back, the problem it solves next to a plain AI chat, the five steps from top to bottom, and one request followed from start to end. The vocabulary moves to the bottom of the page. Before, the page explained its own terms without ever showing a case.
+- **`docs/.vitepress/theme/`** — every step diagram on the site now reads from top to bottom, one step per line, with who acts on the right. Before, the boxes sat in rows of four, so a fifth step dropped alone to a second row after an arrow that pointed at nothing.
 
 ## v10.3.0 — January 1, 2027
 

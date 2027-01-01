@@ -17,7 +17,7 @@ Ask an AI chat for a feature and you usually get code that looks right. What you
 
 ## How it works
 
-<Flow stacked label="From issue to reviewed code" :steps="[
+<Flow label="From issue to reviewed code" :steps="[
   'run | Measure the change | An agent reads the code involved and estimates the size. A small fix gets a short path, a large feature the full one.',
   'you | Approve the path | You see which agents will run and why. Start, or change the list.',
   'run | Plan and build | Requirements and design come first when the change needs them. Then a plan, then the code and its tests.',
