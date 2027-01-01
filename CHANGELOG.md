@@ -9,6 +9,7 @@ All notable changes to KAIROS Framework are documented in this file.
 ### Fixed
 
 - **`skills/orchestrator-qa-browser/SKILL.md`**, **`docs/workflow.md`**, **`docs/skills-mcp.md`** — before the browser run, test data and other preparation get their own question, asked before the one about servers. It names the script, the tool and the database, and says that you run it. KAIROS no longer offers to run it, and an answer that covers only the servers is followed by a question about the data. In a real run the script was mentioned only inside option descriptions, one of which offered to run it for you.
+- **`agents/orchestrator-agent.md`**, **`skills/orchestrator-closeout/SKILL.md`**, **`docs/workflow.md`** — KAIROS says up front that it runs the browser checks, so you need not ask for them. The line that announces the QA agent states it, or why there is no browser run, and checks left for a later QA plan are listed as `To verify at QA` instead of as manual tests. In a real run both read as if everything would be done by hand.
 
 ## v10.2.0 — December 30, 2026
 

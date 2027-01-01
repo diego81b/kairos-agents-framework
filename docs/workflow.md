@@ -416,6 +416,8 @@ User reviews the plan before it goes to whoever will execute it. `NEEDS_ATTENTIO
 
 ### Browser run
 
+You do not have to ask for it. The line that announces the QA agent says that KAIROS runs the checks a browser can do after your yes, or why there is no browser run. Checks a run leaves for a later QA plan are listed as `To verify at QA`, because that plan decides who runs them.
+
 Checks a browser can do are not left to the tester. When the plan marks some, and **before** the QA gate, the Orchestrator lists what must be running, which role to sign in with and on which address, and asks you to start it. Something that is not up is asked for, never a reason to skip. When the checks need test data or another preparation, a separate question comes first: it names the script, the tool and the database, and you run it, because KAIROS never does. When you say it is ready, the QA agent runs those checks with Playwright MCP (or Chrome DevTools MCP) and the gate shows one table with the results.
 
 | Result | What happens |
