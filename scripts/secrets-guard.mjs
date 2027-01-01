@@ -78,7 +78,7 @@ const ENV_CODE = ['process.env', 'os.environ', 'getenv(', 'getenvironmentvariabl
 const GIT_NAMES_ONLY = new Set(['ls-files', 'check-ignore', 'status', 'commit'])
 const GIT_REFUSED = /^(--stdin|--error-unmatch|--file(=.*)?|--template(=.*)?|-[A-Za-z]*[cFt].*)$/
 const PIECE_SEP = /[\s=:,()<>'"`;&|{}]+/
-const PATHSPEC_EXCLUDE = /^:(\([^)]*\bexclude\b[^)]*\)|[!^])/i
+const PATHSPEC_EXCLUDE = /^:(\((?=[^)]*\))[^)]*\bexclude\b[^)]*\)|[!^])/i
 const VAR_RE = /\$\{?env:([A-Za-z_]\w{0,128})|\$\{([A-Za-z_]\w{0,128})([^}]{0,64})\}|\$([A-Za-z_]\w{0,128})|%([A-Za-z_]\w{0,128})%/gi
 const RAW_GUARD = /\$\(|`|<|>\(|\\["']/
 const WILD_SEP = /[\s=:()<>'"`;&|]+/
@@ -570,6 +570,8 @@ const piecesOf = (tok) => tok.split(PIECE_SEP).filter((p) => p && p[0] !== '!')
 const guarded = (raw) => RAW_GUARD.test(raw) || /[()]/.test(raw.replace(/"[^"]*"|'[^']*'/g, ''))
 
 const wildCache = new Map()
+// True only while the body of a file-writing heredoc is checked (see fileHeredocs): globs in it are text, not arguments.
+let inFileBody = false
 const MAX_WILD_PIECES = 200
 
 // True when a glob piece can match a blocked base name. A glob too complex to compile counts as a match;
@@ -590,6 +592,7 @@ function wildMatches(seg) {
 }
 
 function wildHit(tok) {
+  if (inFileBody) return null
   if (!/[*?[{]/.test(tok)) return null
   for (const piece of tok.split(WILD_SEP)) {
     if (!piece || piece[0] === '-' || !/[*?[{]/.test(piece)) continue
@@ -862,6 +865,118 @@ function withoutComments(cmd) {
   return cut ? out : null
 }
 
+// A glob in the body of a heredoc that only writes a file is text, not an argument (`**bold**`, a regex, an import path).
+// fileHeredocs returns the bodies and the rest of such a Bash command, or null, which keeps the block. It knows a few
+// plain commands (none that can put another program in the place of `cat`) and refuses everything else, because a list of dangerous forms was bypassed at every review:
+// - the opener ends its line: `cat > target <<'WORD'` (or `>>`, or the heredoc first), the word quoted, the terminator present;
+// - the target is a plain path with a known non-shell extension, not a device;
+// - every other line, and what precedes the opener on its own line, is made of plain commands (plainCommands);
+// - the body does not start processes or expand globs by itself.
+const DATA_EXT = /\.(?:mjs|cjs|js|jsx|ts|tsx|mts|cts|vue|py|cs|java|go|rs|php|css|scss|html|svg|md|mdx|txt|json|yml|yaml|toml|xml|csv|sql|diff|patch)$/i
+const TARGET = `("[\\w./:$ -]+"|'[\\w./: -]+'|[\\w./:$-]+)`
+const OPENERS = [
+  new RegExp(`^(.*(?:;|&&) *)?cat >>? ?${TARGET} <<(['"])([A-Za-z_]\\w*)\\3$`),
+  new RegExp(`^(.*(?:;|&&) *)?cat <<(['"])([A-Za-z_]\\w*)\\2 >>? ?${TARGET}$`),
+]
+const PLAIN_VERBS = new Set(['cd', 'mkdir', 'ls', 'pwd', 'echo', 'true', 'date', 'sleep', 'wc', 'cat', 'head', 'tail', 'grep', 'cut', 'tr', 'test', 'touch', 'file', 'diff', 'rm'])
+// A runner takes a file or a subcommand first, after these options only; sed only prints line ranges.
+const RUNNERS = { node: /^$/, python: /^-I$/, python3: /^-I$/, py: /^-(3|I)$/, git: /^-C$/ }
+const GIT_READS = new Set(['status', 'diff', 'log', 'show', 'rev-parse', 'ls-files'])
+const SED_PRINT = /^[\d,;p ]+$/
+// No alternative may overlap another: an unclosed quote would then take exponential time, and a timeout fails open.
+const PLAIN_TOKEN = /(?:[\w./:=,+@%~-]|\$[A-Za-z_]|"(?:[^"$`\\]|\\.|\$[A-Za-z_])*"|'[^']*'|\$\(date(?: [\w+:%-]+)*\))+/y
+const PLAIN_SEP = /(?:\|\||&&|;|\|)/y
+const PLAIN_REDIR = /(?:2>&1|[12]?> ?\/dev\/null)(?=[\s;|&]|$)/y
+const SHELL_VAR = /PATH|BASH|ENV|IFS|SHELL|POSIX|NODE|PYTHON|GIT|^PS\d/i
+const STARTS_PROCESS = /child_process|subprocess|execa|['"]zx['"]|\bos\.(?:system|popen|exec|spawn)|glob(?!al)|\b(?:popen|posix_spawn)|\bpty\b|(?:import|from|require)\b.{0,40}\bglob|\b(?:Bun|Deno)\.|Process\.Start|getRuntime|shell_exec|passthru|proc_open|\bsystem\(/i
+const MAX_HEREDOC_CMD = 200000
+
+// True when the line is only the commands above and assignments to ordinary names, with simple words, joined by
+// ; && || or a pipe. The one substitution it knows is $(date ...).
+function plainCommands(line) {
+  let i = 0
+  let words = []
+  const take = (re) => {
+    re.lastIndex = i
+    const m = re.exec(line)
+    if (m) i = re.lastIndex
+    return m?.[0]
+  }
+  const ok = () => {
+    if (!words.length) return true
+    if (words.every((w) => /^[A-Za-z_]\w*=/.test(w))) return words.every((w) => !SHELL_VAR.test(w.split('=')[0]))
+    const verb = words[0]
+    const args = words.slice(1).map((w) => w.replace(/["'\\]/g, ''))
+    if (PLAIN_VERBS.has(verb)) return true
+    // An expansion can hold an option that writes a file or runs a command (`git log -$V`).
+    if ((verb === 'sed' || verb === 'git') && args.some((w) => w.includes('$'))) return false
+    if (verb === 'sed') return args[0] === '-n' && SED_PRINT.test(args[1] ?? '') && args.slice(2).every((w) => !w.startsWith('-'))
+    if (!Object.hasOwn(RUNNERS, verb)) return false
+    while (args.length && RUNNERS[verb].test(args[0])) args.splice(0, verb === 'git' ? 2 : 1)
+    if (verb === 'git') return GIT_READS.has(args[0]) && !args.some((w) => /^--(o|ext)/.test(w))
+    return args.length > 0 && !/^(-|$)/.test(args[0])
+  }
+  while (i < line.length) {
+    if (line[i] === ' ' || line[i] === '\t') i++
+    else if (take(PLAIN_REDIR)) continue
+    else if (take(PLAIN_SEP)) {
+      if (!ok()) return false
+      words = []
+    } else {
+      const w = take(PLAIN_TOKEN)
+      if (!w) return false
+      words.push(w)
+    }
+  }
+  return ok()
+}
+
+function fileHeredocs(cmd) {
+  if (cmd.length > MAX_HEREDOC_CMD || !cmd.includes('<<') || /[^\n\t\x20-\x7e\u00a0-\uffff]/.test(cmd)) return null
+  const lines = cmd.split('\n')
+  const rest = []
+  const bodies = []
+  for (let i = 0; i < lines.length; i++) {
+    rest.push(lines[i])
+    const a = OPENERS[0].exec(lines[i])
+    const b = a ? null : OPENERS[1].exec(lines[i])
+    if (!a && !b) {
+      if (!plainCommands(lines[i])) return null
+      continue
+    }
+    const word = a ? a[4] : b[3]
+    const target = (a ? a[2] : b[4]).replace(/^['"]|['"]$/g, '')
+    const end = lines.indexOf(word, i + 1)
+    if (end < 0 || !DATA_EXT.test(target) || /^\/(dev|proc)\//i.test(target) || !plainCommands((a ?? b)[1] ?? '')) return null
+    const body = lines.slice(i + 1, end).join('\n')
+    if (STARTS_PROCESS.test(body)) return null
+    bodies.push(body)
+    rest.push(word)
+    i = end
+  }
+  return bodies.length ? { rest: rest.join('\n'), bodies } : null
+}
+
+// The ordinary check decides first. Only its wildcard block is looked at again, and it is lifted when the rest of the
+// command passes every test and the whole command, then each body alone, passes every test but the wildcard one.
+function decideBash(cmd) {
+  const h = decideShell(cmd)
+  const split = h?.rule === 'wildcard' ? fileHeredocs(cmd) : null
+  if (!split) return h
+  const again = decideShell(split.rest)
+  if (again) return again
+  inFileBody = true
+  try {
+    for (const text of [cmd, ...split.bodies]) {
+      const found = decideShell(text)
+      if (found) return found
+    }
+  } finally {
+    inFileBody = false
+  }
+  return null
+}
+
 function decideShell(cmd, depth = 0, inCmd = false, stripped = false) {
   work += cmd.length
   if (work > MAX_WORK) return hit('too-large', 'command too large to check', 'shell')
@@ -929,7 +1044,7 @@ function decide(input) {
     case 'Grep':
       return decideGrep(ti, cwd)
     case 'Bash':
-      return typeof ti.command === 'string' ? decideShell(ti.command) : null
+      return typeof ti.command === 'string' ? decideBash(ti.command) : null
     case 'PowerShell':
       return decideShell(allStrings(ti).join('\n'))
     default:

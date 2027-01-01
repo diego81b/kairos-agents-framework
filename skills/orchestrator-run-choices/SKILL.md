@@ -1,10 +1,10 @@
 ---
-description: "Run-setup choices for orchestrator-agent that fire in some runs only: the manual pipeline dialog, deciding agent by agent, and the once-per-project Manual QA and QA directory settings. Read at the point orchestrator-agent names each one."
+description: "Run-setup choices for orchestrator-agent that fire in some runs only: the manual pipeline dialog, deciding agent by agent, and the once-per-project Manual QA, QA directory and end-to-end tests settings. Read at the point orchestrator-agent names each one."
 ---
 
 # Orchestrator: run choices
 
-Text moved unchanged out of `orchestrator-agent`, which names the point where each section applies. Terms such as `derivation`, `areas`, `corrected` and `run.md` keep the meaning they have there.
+Text moved out of `orchestrator-agent`, which names the point where each section applies. Terms such as `derivation`, `areas`, `corrected` and `run.md` keep the meaning they have there.
 
 ## Manual pipeline
 
@@ -64,3 +64,33 @@ Write `yes` or `no` into `.kairos/.manual-qa`, then apply the row with it. If `A
   - **qa-plans/** — at the project root.
 
 A free-text reply is the path. Write it, relative to the project root, into `.kairos/.qa-dir`; refuse an absolute path and any path containing `..`, and ask again. If `AskUserQuestion` is not available, print the same two options as a menu and wait for a typed reply. The human changes the answer by editing or deleting the file, or shares it with the team by adding `qa-dir:` to the committed `.kairos-cfg/config`, which then wins.
+
+## End-to-end tests
+
+**End-to-end tests setting** (before the first implementer call, `3ab` included; once per project). A suite in the repository may be alive or abandoned, and a configuration file does not tell which. The answer decides whether this change writes end-to-end tests or has its flows checked once in a browser. Skip this section, and write no `e2e_tests`, when the project has no end-to-end suite (`git ls-files` lists no `playwright.config.*`, `cypress.config.*`, `cypress.json` or the like) or the change does not touch a user interface (`frontend` not in `domains`).
+
+**Read the setting** as the other ones: `e2e-tests` in `.kairos-cfg/config`, then `.kairos/.e2e-tests`. `suite` or `browser`: use it and do not ask. `ask`: ask at every run and store nothing in `.kairos/`. A resumed run keeps the `e2e_tests` of `run.md`.
+
+**When it cannot be a choice.** No browser check can follow when `qa-browser` is `off`, `delivery` is not in `areas` or `qa-agent` is in `overrides.skip`: with no setting, use `suite` and say so in one line. With `e2e-tests: browser` keep `browser`, and print `⚠️ No browser run in this run: <flows, or the changed screens> stay to verify`; the close-out lists them under `To verify at QA:`.
+
+**The facts**, each read with a command and never guessed (run nothing of the suite):
+1. CI: does a workflow file (`.github/workflows/`, `.gitlab-ci.yml`, `azure-pipelines*.yml`, `bitbucket-pipelines.yml`, `Jenkinsfile`) run the suite, directly or through the package script it calls?
+2. Dates: the last commit that touched the suite's test files (`git log -1 --format=%as -- <their folder>`) and the last commit of the repository.
+3. Coverage: does a test of the suite already open a screen this change touches? Search the test files for the route or the page's name.
+
+**The recommendation.** `suite` when CI runs it, or when the suite's last change is at most 60 days older than the last commit. Otherwise `browser`, even when fact 3 holds: a test added to a suite nobody runs protects nothing. The 60 days are a first cut from five projects.
+
+If `AskUserQuestion` is available, call it:
+- `question`: `"This project has <n> <Playwright> test files, last changed on <date> (code: <date>), <run by CI | not run by CI>. I have not run them, so I cannot say whether they pass. Where do the end-to-end tests of this change go? Asked once per project."` With `ask` leave the last sentence out.
+- `header`: `"E2E tests"`
+- `options`, the recommended one first, its description opening `Why this one:` with the fact that decided:
+  - **In the code**: the implementer writes them in the suite and the project keeps them. Somebody has to run them. Name the existing test of the changed screen when fact 3 found one.
+  - **Throwaway**: no new test in the repository. KAIROS checks the changed flows once in a browser at the QA step, with the application started by you. Nothing will catch a later regression.
+
+Otherwise print the same two options and wait for a typed reply. Under `autonomy: autopilot` do not ask and store nothing in `.kairos/`: take the recommended one and log it. Autopilot does not open a browser, so `browser` lists the flows in its black box.
+
+**Write the answer** (`suite` or `browser`) to `.kairos/.e2e-tests`, unless the setting is `ask`, and to `run.md` as `e2e_tests`. Log `<date> | 3 | e2e tests | <value> (<asked | config | .kairos/.e2e-tests | recommended, autopilot>)`. Then one line goes into every later prompt of an implementer (the layered lead and `teammate-tests-agent` included), `test-verifier-agent` and `qa-agent`:
+- `E2E tests: suite (write or extend the tests of the changed flows)`
+- `E2E tests: browser (write no new one; update an existing one this change breaks; the flows are checked in the browser run)`
+
+A person who changes their mind types it at the plan gate (`e2e in the code`, `e2e usa e getta`, `throwaway e2e`): rewrite both places and re-run 3a.

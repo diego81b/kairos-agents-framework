@@ -1,86 +1,190 @@
-# Use Cases
+# Use cases
 
-Five shapes of work, and what KAIROS does with each: which agents it derives, which gates ask you something, which continue on their own, and what the checks are for. Read it after [What is KAIROS?](/overview) and before the [Workflow walkthrough](/workflow) if you want the pipeline as a story rather than a table.
+Find your situation, copy what to type, see what happens.
 
-The first three are shaped after real runs of a downstream web and mobile project, described without names and without figures (see [Quality](/metrics) for why this site publishes no numbers). Some of those runs predate v9, when you picked the agents from a menu. What each case shows under **What gets derived** is what the current rules produce for that shape, not a transcript, and every claim about a finding comes from a real run.
+**In a run**
 
----
+| I have | Go to |
+|---|---|
+| a small bug | [Fix a small bug](#fix-a-small-bug) |
+| a bug where the right behaviour is not clear | [A bug that hides a decision](#a-bug-that-hides-a-decision) |
+| a normal feature | [Build a feature](#build-a-feature) |
+| an issue of two lines | [A vague issue](#a-vague-issue) |
+| something to analyse, not build yet | [Analyse now, build later](#analyse-now-build-later) |
+| a very large issue | [Split a large issue](#split-a-large-issue) |
+| no time to follow the run | [Leave it on autopilot](#leave-it-on-autopilot) |
+| a tester who checks by hand | [Hand over to a tester](#hand-over-to-a-tester) |
+| code already written | [Review a change already made](#review-a-change-already-made) |
+| a fix that needs its test first | [A small fix, test first](#a-small-fix-test-first) |
 
-## 1. A contained bug
+**Started by you, never by KAIROS**
 
-**Situation.** A backup script's prune step removes nothing when one of its folders is empty. The report says what was expected and what happened, with the command that shows it.
+| I want to | Go to |
+|---|---|
+| prepare a project before the first run | [A project KAIROS has never seen](#a-project-kairos-has-never-seen) |
+| plan a delicate release | [A release with a migration](#a-release-with-a-migration) |
+| write a changelog entry without a run | [A changelog entry, without a run](#a-changelog-entry-without-a-run) |
+| check a design or a migration of mine | [A second look at your own work](#a-second-look-at-your-own-work) |
+| learn from finished work | [Learn from finished features](#learn-from-finished-features) |
+| check dependencies and debt | [Check dependencies every few months](#check-dependencies-every-few-months) |
+| see costs and progress | [See status and token use](#see-status-and-token-use) |
 
-**What gets derived.** The report reads as a bug, so the Orchestrator offers the bug triage. You accept. The triage reproduces the defect, finds the cause at a `file:line`, and recommends `quick-fix`. The bug reproduced and is a defect, so that gate continues on its own and says so in one line. The impact assessment then reads the code the fix would touch and sizes it `S`, which means effort `simple_fix`.
+In the first group, start with `claude --agent kairos:orchestrator-agent` and type the request there.
 
-The Start Gate is the next question. It shows the pipeline the rules derived: no requirements, no architecture, the code-first implementer in one combined step with no plan gate, and the code reviewer. The test review and the security review are decided later, at the implementation gate, and the gate says so.
+## Fix a small bug
 
-**What you see.** After the Start Gate the implementer writes the fix and a regression test that fails without it (the implementer checks that by reverting the fix). If the tests pass, the files match the plan and nothing needs you, the implementation gate continues on its own and the review wave starts. The review gate is the next question.
-
-**What the checks are for.** In the real run that shaped this case, the review wave included a security reviewer chosen by hand, and it found a medium problem in the fix itself: a pattern that could have deleted the wrong file. No test had failed. The decision was **Mitigate now**, one fix pass followed, and a recheck confirmed it. A derived `simple_fix` does not run the security reviewer unless a rule fires or you ask for it. The code reviewer still reads every changed file. If a script that deletes things is worth an adversarial read in your project, say so once:
-
-```markdown
-## KAIROS Pipeline
-
-Add: security-reviewer-agent
+```
+#51 the backup script deletes nothing when a folder is empty
 ```
 
----
+<Flow label="Small bug" :steps="[
+  'auto | Bug triage | Reproduces it and finds the cause.',
+  'run | Measure | Size S.',
+  'you | Start Gate',
+  'auto | Fix | With a regression test, if the project has tests.',
+  'auto | Review'
+]" />
 
-## 2. A bug that hides a product decision
+**You are asked** whether to run the triage, then to start. After that, only what needs a decision.
 
-**Situation.** A flow that revokes a device leaves a secret in the wrong storage. The code involved is an authentication surface. Fixing the leak means choosing what the product does next: seal the secret again, or treat the device as not enrolled.
+**You end up with** the fix and a test that fails without it.
 
-**What gets derived.** The triage reproduces it and says `quick-fix`. The impact assessment, which read the code that would change, measures more: several layers and a test suite to extend. The rule is that a triage can raise the effort and never lower it, so the larger measurement stands, and the Start Gate prints the conflict and the effort it kept. Replying `Effort: simple_fix` takes the triage's word instead.
+::: tip Want a security review too?
+A small fix gets one only when a rule calls for it, for example when it touches sign-in or an external system. To force it, type `add security-reviewer-agent` at the Start Gate.
+:::
 
-At `medium`, the `auth` domain makes the architect's rule fire, and it makes the security reviewer's rule fire at the implementation gate too.
+## A bug that hides a decision
 
-**What you see.**
+A device is revoked but leaves a secret behind. Lock the secret again, or treat the device as new? The issue does not say.
 
-- **Architecture gate: asks.** The architect reports that the design is not ready to hand to an implementer, because two answers are possible and the issue does not say which. You answer through **Request changes**, the architect runs again with your answer as the constraint, and the second pass is approved.
-- **Plan gate: asks.** The plan is the last gate before source files change. It lists the files, the waves and the test decision.
-- **Waves.** The first wave of a two-wave plan continues on its own: nothing to decide, tests green, no file outside the plan.
-- **Review gate: asks.** All three reviewers came back ready or secure. The rows they left as `low` are what the Risk Disposition Loop accepts by default, and in this run you promoted three of them to **Mitigate now**: an error the user never saw, and a screen that kept showing the old state after a delete. A fix pass handled them. The recheck stopped on a `medium` row, which you accepted, and you promoted a `low` one: a second, test-only pass tightened the assertions of a test.
+```
+#63 revoking a device leaves its secret in storage
+```
 
-**What it shows.** The gates that keep asking are the ones where decisions change: the architecture, the plan, the review. No signal can predict a `low` row you will care about, which is why the review gate is never skipped. See [Gates that continue on their own](/workflow#gates-that-continue-on-their-own).
+<Flow label="Bug with a product decision" :steps="[
+  'auto | Bug triage | Suggests a quick fix.',
+  'run | Measure | Finds more: several layers, sign-in involved.',
+  'you | Start Gate | Shows both opinions. The larger size wins.',
+  'you | Design | Asks which behaviour is right.',
+  'auto | Plan and code',
+  'you | Review | Security included.'
+]" />
 
----
+**You are asked** the product question, with the alternatives.
 
-## 3. A feature of medium size
+**You end up with** a fix built on a decision that is written down, not guessed.
 
-**Situation.** A settings screen has to disable a feature when a related row is removed on the server. The issue is short, and the first impact assessment sizes it `S`.
+## Build a feature
 
-**What gets derived.** You read the Start Gate, find the scope too narrow (the issue also covers stale keys), and reply with that feedback. The impact assessment runs again and measures `M`. The rules then derive:
+```
+#42 turn off offline mode when the licence is removed
+```
 
-| Agent | Result | Rule that fired |
-|---|---|---|
-| `pm-agent` | runs | effort is `medium` |
-| `architect-agent` | skipped | `medium`, no `db` or `auth`, no contract change |
-| implementer | `implementer-tdd-agent` | the project has a suite and there is no architecture to say otherwise |
-| `code-reviewer-agent` | runs | an implementer runs |
-| `test-verifier-agent`, `security-reviewer-agent` | decided at the implementation gate | test files written (or code, in a project with a test suite), and a `SECURITY` constraint the requirements declared |
-| `qa-agent` | decided at the review gate | the project verifies features by hand and the change touches the frontend |
+<Flow label="Medium feature" :steps="[
+  'run | Measure | Size M.',
+  'you | Start Gate',
+  'auto | Requirements',
+  'opt | Design',
+  'auto | Plan',
+  'auto | Code',
+  'auto | Review',
+  'opt | QA plan, docs'
+]" />
 
-**What you see.** The requirements gate continues on its own if the analysis left no open question, no scope change and no blocking constraint. Otherwise it asks. The plan gate asks. If the implementation gate continues on its own, its line carries a `Decided here` block with the two reviewers it just added and the rule behind each. There is no question to correct them at, so interrupt the session if you want to change one, or reply `every gate` at the Start Gate to be asked there. The review wave runs, the review gate asks, a fix pass follows, and the QA plan gate ends the run with a plan written for a person who tests by hand.
+**You are asked** to start, then about the risks that matter. Steps with nothing to decide go on and tell you.
 
-**What it shows.** The pipeline was not chosen from a menu. Each agent ran because a rule fired on a fact, and the gate that decided it said which. `Add:` and `Skip:` lines, or a reply at any gate, change one decision without touching the others.
+**If the size looks wrong**, say what is missing at the Start Gate, for example `it also has to clear old keys`. KAIROS measures again.
 
----
+## A vague issue
 
-## 4. Analysis now, build later
+The issue says "improve the export" and nothing more.
 
-**Situation.** You want an issue sized and designed before anyone commits to building it, or the issue is a spike that should produce a decision and no code.
+<Flow label="Vague issue" :steps="[
+  'run | Measure | No clear result, no named screen.',
+  'you | Interview first? | Recommended. Or go on as it is.',
+  'you | A few questions | Up to 3 at a time, twice at most, with suggested answers.',
+  'you | Start Gate | Now with a clear scope.'
+]" />
 
-**What gets derived.** Say so at the start: write `analizziamo` (or `analyse`) in the prompt that starts the run, or type `analysis` at the first question. A phrase holds for that run only, which is what you want here: an `Areas: analysis` line in the issue is a saved pipeline, it wins over whatever you type later, and it would hold the build back too. Use the line only for an issue that should stay analysis-only. The run covers the analysis agents whose rules fire (`pm-agent`, `architect-agent`), plus the impact assessment, which reports the facts every run needs, and it ends at the last analysis gate with `01-requirements.md` and, when the architect ran, `02-architecture.md`. An issue the impact assessment reads as analysis-only (`change_kind: analysis`) derives no implementer and then no reviewer, unless you add one.
+**You end up with** a short agreement: the goal, the criteria and what is out of scope. If the work later drifts from it, KAIROS stops and asks.
 
-**Later.** Start the Orchestrator on the same issue. The folder holds a finished run that did not cover every area, so it offers **Run the remaining areas**: development, review and delivery, with the earlier artifacts read as facts instead of redone. To close a built change without more development, `finalizziamo` limits the run to the review. If the issue is large and was built slice by slice, **Start a new run** keeps one ledger across runs instead of splitting it.
+## Analyse now, build later
 
----
+| You write | You get |
+|---|---|
+| `analyse #42` | requirements and design, when the size calls for them |
+| `make ready #42` | requirements and design, always |
+| `write the issues for #42` | requirements always, ending in issue text to paste in your tracker |
 
-## 5. A short path with stronger tests
+<Flow label="Analysis only" :steps="[
+  'run | Measure',
+  'you | Start Gate',
+  'auto | Requirements',
+  'opt | Design',
+  'run | Issue text | In _issues.md. You paste it.'
+]" />
 
-**Situation.** A bug fix in a project that wants the regression test written first and reviewed, without paying for requirements, architecture and a plan gate.
+**Later**, run the same issue again and choose **Run the remaining areas**. The analysis is not repeated.
 
-**What gets derived.** The recipe is two lines in the issue (or pasted at the Start Gate):
+## Split a large issue
+
+When an issue measures `XL`, KAIROS asks before doing anything else.
+
+<Flow label="Large issue" :steps="[
+  'run | Measure | Size XL.',
+  'you | Split it? | Or run it whole, with every gate.',
+  'run | Analysis | One issue text for each part.',
+  'you | Create the issues | And group them under an epic.',
+  'run | One run per issue | Each starts from the shared analysis.'
+]" />
+
+The shared analysis is in your local `.kairos/` folder. On another computer, a colleague starts from the issue text, which holds the criteria and the design notes.
+
+## Leave it on autopilot
+
+```
+#42, autopilot
+```
+
+<Flow label="Autopilot" :steps="[
+  'run | Everything | No gates. Fixes what it finds.',
+  'opt | A question | Only for what would change the issue or upset the work.',
+  'you | Final recap | Every decision and doubt. Confirm or change them.'
+]" />
+
+**Nothing is committed or published** on its own. Start from a clean working tree, and try it on a small issue first. See [Autopilot](/autopilot).
+
+## Hand over to a tester
+
+Set `manual-qa: yes` in the [project settings](/customizing#qa-and-end-to-end-tests), or answer yes when asked.
+
+<Flow label="QA handover" :steps="[
+  'run | QA plan | At most 5 checks, in plain words.',
+  'you | Prepare | You run any script and start the site.',
+  'run | Browser checks | KAIROS does the ones a browser can do.',
+  'you | QA gate | Results, and where the plan will be sent.',
+  'run | Delivery | Comment, attachment or file.'
+]" />
+
+**The tester gets** only what is left to check by hand. **A developer gets** the preparation, such as scripts or configuration, as a separate task. See [QA and browser checks](/qa).
+
+## Review a change already made
+
+```
+wrap up #42
+```
+
+<Flow label="Review only" :steps="[
+  'run | Read the diff | Against the default branch.',
+  'you | Start Gate',
+  'auto | Review | Code, plus security and tests if their rules apply.'
+]" />
+
+Type `add delivery` at the Start Gate to include the QA plan and documentation too.
+
+## A small fix, test first
+
+On small fixes KAIROS writes the code first. To get the failing test first, put this in the issue, or paste it at the Start Gate:
 
 ```markdown
 ## KAIROS Pipeline
@@ -89,12 +193,87 @@ Effort: simple_fix
 Add: implementer-tdd-agent
 ```
 
-`Effort: simple_fix` keeps the short path. An implementer named in `Add:` beats the `simple_fix` rule, so `implementer-tdd-agent` runs test-first in its combined step. `test-verifier-agent` runs at the implementation gate whenever a test file was written, or code in a project with a test suite, `simple_fix` included. There is no acceptance-criteria list to map tests against, because no `pm-agent` ran. Without the `Add:` line the code-first implementer already requires a regression test that fails without the fix, so add it only when the order (test first) matters to you. The details are in [Pipeline Templates](/setup/templates#short-path-with-stronger-tests).
+The path stays short: no requirements, no design, no separate plan.
 
----
+## Things you start yourself
 
-## Reading a run afterwards
+KAIROS never starts what follows on its own. The complete list is in [What you start yourself](/on-demand).
 
-Every run keeps one file for you, `.kairos/<feature_folder>/_tracking.md`. Its `## Log` has one line per event: each gate and your answer, each wave and gate that continued on its own with the rows it accepted for you, each fix pass and each resume. Read it after a run to see what the Orchestrator decided in your place and on what evidence. In Claude Code, `/kairos:usage` shows which model each agent really used and how many tokens it spent.
+### A project KAIROS has never seen
 
-If a run felt slow, [the FAQ](/faq) says what to change without giving up the review wave.
+`context-extractor-agent` reads the whole project once and writes down its stack, patterns and conventions, so the other agents do not each have to find them.
+
+```bash
+claude --agent kairos:context-extractor-agent
+```
+
+```
+Scan this project for issue #42: <paste the issue>
+```
+
+Then start the orchestrator on the same issue: it finds the file and uses it. It pays off on a large or unusual project, not on every issue.
+
+### A release with a migration
+
+Ask for a release plan when someone must carry out steps by hand, or when a migration needs a way back.
+
+```
+#42 move orders to the new table, add release-planner-agent
+```
+
+Or put `Add: release-planner-agent` in the issue. If you forget, the review gate points out the file that suggests a plan and the line to add.
+
+**You end up with** the steps, the rollback and what to watch after the release. KAIROS does not run them.
+
+### A changelog entry, without a run
+
+Inside a run the entry is written with the code. For a change you made yourself, in any Claude Code session:
+
+```
+/kairos:changelog
+```
+
+It reads your diff, follows the format of your file and shows you the entry.
+
+### A second look at your own work
+
+Some of the checklists the agents use work on their own, in any Claude Code session:
+
+```
+/kairos:migration-safety look at the migration in this branch
+/kairos:threat-model check the design in docs/sharing.md
+```
+
+You get advice, with no gates and no files. See [the ones worth calling by hand](/on-demand#checklists-you-can-call-by-hand).
+
+### Learn from finished features
+
+<Flow label="From finished work to improvements" :steps="[
+  'you | After a feature | Run retrospective-agent: 3 to 8 lessons.',
+  'you | Every few features | Run improvement-advisor-agent: what keeps coming back.',
+  'you | Choose | It only proposes. Nothing changes by itself.'
+]" />
+
+```bash
+claude --agent kairos:retrospective-agent
+claude --agent kairos:improvement-advisor-agent
+```
+
+Run the retrospective before you delete the reports of the feature: it reads them.
+
+### Check dependencies every few months
+
+```bash
+claude --agent kairos:dependency-audit-agent
+```
+
+It lists known vulnerabilities, old versions, licence conflicts, unused packages and the areas with the most debt, by priority, in `.kairos/_tech-debt.md`. It upgrades nothing. Each row can become an issue for a normal run.
+
+### See status and token use
+
+| You want | Type |
+|---|---|
+| every issue on one page: status, tokens, open points | `/kairos:dashboard` |
+| the model and tokens of each agent in a run | `/kairos:usage --feature <folder>` |
+| one report as a readable page | `/kairos:view 04-review.md` |
+| fewer tokens from now on | `/kairos:setup`, then **Economy** |

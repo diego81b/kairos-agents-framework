@@ -1,73 +1,71 @@
-# Agentic Loop
+# Review and fixes
 
-Without the loop, every blocking review result stops the pipeline and asks you to approve the retry. The agentic loop lets KAIROS retry automatically a few times before bothering you. Nothing else about the gates changes.
+Up to three agents that did not write the code check it at the same time. You answer once for all of them.
 
-## The Problem It Solves
+<Flow label="Review and fixes" :steps="[
+  'run | Reviews | Code, security, tests.',
+  'opt | Automatic fix | Within the limit you set.',
+  'auto | One gate | All the findings together.',
+  'opt | One fix pass | What you chose to fix.',
+  'run | Recheck | Only what the fix concerns.'
+]" />
 
-An implementer writes code, the reviewers check it, find issues, send it back. Normally you'd approve that retry by hand every time, and for small issues that's a lot of clicking for no real decision. The loop automates just that retry step, within a limit you set.
+## Who checks what
 
-## One Review Loop
-
-Since v8.5.0 code review, security review and test verification run together as one **review wave**: the orchestrator starts the active reviewers on the same code, in parallel where the host allows it, and shows you one combined gate. There is one loop around that wave, not one per reviewer.
-
-| Who feeds the loop | Counts toward it |
-|---|---|
-| **code-reviewer-agent** | every `critical` or `high` issue, except rows marked `Pre-existing:` |
-| **test-verifier-agent** | every `critical` or `high` issue, plus every acceptance-criteria gap |
-| **security-reviewer-agent** | nothing: its findings always wait for you at the gate |
-
-The loop fires when that count is above zero and you gave it a budget. `simple_fix` and `medium` both preset one automatic retry, announced at the Step 0f Start Gate where you can still change it; the orchestrator does not ask. Only `significant_rework` gets the loop-policy question, asked at Step 0e once the pipeline is derived, because that is the one size where the retry budget is worth deciding before anyone has seen a finding.
-
-Coverage below target is not in the count either. Before v8.5.0 any `NEEDS_FIXES` from test verification restarted the implementer, including a coverage figure that could not be measured, which the implementer cannot fix and which only ends in a thrash. It still reaches you at the gate as a finding.
-
-A `Pre-existing:` row is a defect the change did not introduce. It still reaches you at the gate, where you can fix it now or defer it, but it never makes the implementer loop: fixing old code was never what the retry budget was for.
-
-## Worked Example
-
-Feature: *"Add rate limiting to the `/login` endpoint."* Budget: 2 automatic retries.
-
-1. **implementer-tdd-agent** writes the rate-limit middleware and its tests.
-2. The review wave starts: **code-reviewer-agent**, **security-reviewer-agent** and **test-verifier-agent** read the same code at the same time.
-3. Test verification finds the concurrent-request edge case uncovered (one `high`); code review finds nothing blocking; security review flags a `medium` on the error message.
-4. The count is 1, the budget is 2: KAIROS re-invokes the implementer with that finding, without asking you.
-5. **implementer-tdd-agent** adds the missing test case. The reviewers whose findings drove the retry check again: the count is 0.
-6. Because a retry ran, all three reviewers take one final pass on the code as it now stands. That pass replaces the separate regression checks older versions ran.
-7. You see one gate with three summaries. The security `medium` is still there, waiting for your decision. If you choose **Mitigate now**, it goes to the implementer in the same single fix pass as anything else you pick.
-
-That's the whole mechanism: the loop only skips the *retry-approval* step, never the gate.
-
-## How to Enable
-
-For `significant_rework`, the orchestrator asks at Step 0e, right after it derives the pipeline and before the Start Gate. It prints the cost estimate, then asks one question with four fixed choices: `Manual` *(recommended)* · `Auto — 1 retry` · `Auto — 2 retries` · `Auto — 3 retries`.
-
-No number to type. In IDEs without the checkbox prompt the orchestrator prints the same options as a typed menu and you reply `auto 2` (an empty reply keeps `manual`).
-
-For `simple_fix` and `medium` the question is skipped. The preset appears on the Step 0f Start Gate marked `(preset — reply to change)`; replying there with a different budget applies it before Phase 1. An issue can set it too, with an `Auto-fix: N` line in its `## KAIROS Pipeline` section.
-
-Works with any Phase-3 implementer: TDD, code-first, or Layered Mode's lead agent. If Layered Mode is confirmed later, right before the plan, a budget of 3 is lowered to 2: each retry there is a lead scope call, a call per layer in scope and a lead close, so the ceiling is 2.
-
-## Why It Can't Loop Forever
-
-Three independent exits, checked every iteration:
-
-| Guard | Condition | What happens |
+| Agent | Looks for | Runs when |
 |---|---|---|
-| **Max retries** | Hit the `N` you set | Stop, show remaining issues at the review gate |
-| **No progress** | Issue count isn't decreasing | Stop immediately with a thrash warning: retrying isn't helping |
-| **Clean pass** | Count reaches zero | Loop exits successfully |
+| `code-reviewer-agent` | defects, standards, contracts, performance, changelog | KAIROS wrote the code, or you asked for a review |
+| `security-reviewer-agent` | ways to break it: access to other people's data, injection, exposed secrets | the change touches sign-in or external systems, or a declared constraint or a design threat calls for it |
+| `test-verifier-agent` | missing or weak tests, criteria nobody tested. It is the one that runs the tests | tests were written, or code changed in a project that has a suite |
 
-Whichever way it exits, the review gate still runs. The loop never replaces it, only what happens *before* you see it.
+## Whose problem is it?
 
-## Where the State Lives
+Each finding starts with its cause, which tells you what kind of answer it needs.
 
-Loop progress (iteration count, current issue list) is written to `ledger/loops.md` under `## Loop State`, not passed around in prompts. The orchestrator deletes that section once the loop exits, so later agents never see stale retry data. A loop that did not converge leaves a `## Loop History` entry in the same file, which the retrospective reads as a friction signal, and a line in `_tracking.md`'s log. When a run is resumed, the orchestrator records a loop that was interrupted mid-run as `interrupted` instead of resuming it.
+| Cause | Meaning | What happens |
+|---|---|---|
+| `Work:` | the change does not do what was agreed | usually fixed now |
+| `Extra:` | the change does something nobody asked for | you are always asked |
+| `Issue:` | the issue does not say what should happen | you are always asked |
+| `Design:` | the design led here | you are always asked |
+| `Pre-existing:` | it was there before | usually postponed |
+| `Taste:` | a matter of style | usually accepted |
+| `Unsure:` | the reviewer could not verify it | you are always asked |
 
-## After the Gate: One Fix Pass
+Autopilot does not stop to ask: it sets those findings aside for its final recap.
 
-What you choose at the review gate also goes out as a unit. Every row you mark **Mitigate now**, across all three reports, plus any change you ask for, reaches the implementer as one fix pass, followed by one recheck scoped to that fix. Only the reviewers the fix calls for run again, chosen from the files the pass wrote and the reports its rows came from, never from how large the issue looked, and a recheck that finds nothing new continues without stopping. A code change you ask for later, at a recheck gate or at the QA plan gate, goes through the same fix pass. Older versions ran a separate fix pass and recheck after each review phase.
+When nothing is left to do after the review, the gate also offers **Approve and finish now**.
 
-`qa-agent` (Phase 5b) sits deliberately **outside** the loop: it runs only once the loop has exited and the review gate has resolved. Its own `NEEDS_ATTENTION` never re-invokes an implementer by itself. By that point the code is settled, and the status means you have a regression risk or an unverifiable acceptance criterion to decide on.
+## Automatic fixes
 
-## If You Never Touch This
+KAIROS can fix its own serious problems before it stops to ask you. You set how many attempts it gets.
 
-Leave the budget on `manual` and every blocking finding stops and asks you, one retry at a time. The review wave and the combined gate apply either way.
+| Change | Attempts |
+|---|---|
+| Small or medium | 1 |
+| Large | asks you |
+| Autopilot | 2 |
+
+Change it with `Auto-fix: 2` in the issue, or at the Start Gate. With `0` it always asks. The most you can set is 5, or 2 with Layered Mode and 3 in autopilot.
+
+**What it fixes:** critical and high findings about this work, and criteria with no test.
+
+**What it leaves to you:** security findings, unless you chose autopilot, and problems that were there before.
+
+It stops early when an attempt does not reduce the problems. Whatever is left reaches you at the gate.
+
+## An example
+
+*Add a limit to sign-in attempts, with 2 automatic fixes allowed.*
+
+1. The three reviews start together.
+2. The test review finds that two requests at the same moment are not tested. Serious.
+3. KAIROS adds the test without asking, then reviews again. Clean.
+4. You see one gate. A medium security finding about the error message waits for you.
+5. You choose to fix it. One fix, one recheck, done.
+
+## Findings that arrive later
+
+If a bot or another review reports something after the run is over, paste it in the session. KAIROS looks it up in the run's records, tells you whether it was already known and asks what to do.
+
+A test that was already failing before your change stops the run once. If you approve it, KAIROS does not stop for that test again.

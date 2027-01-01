@@ -26,7 +26,7 @@ Every core agent ships with a `model:` and an `effort:` in its frontmatter (the 
 | `security` | `security-reviewer-agent` | `opus` `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent`, the four `teammate-*` of Layered Mode | `sonnet` `medium` |
-| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` (`documentation-agent`: `medium`) |
 
 Not covered, frontmatter only: `orchestrator-agent` (the session's own model: its `opus` applies only when nothing sets one, because a `--model` flag on the command that started the session outranks it), the agents you start yourself (`context-extractor-agent`, `retrospective-agent`, `improvement-advisor-agent`, `dependency-audit-agent`), and `implementer-lead-agent` (`opus` `medium`). This command writes no line for them; a hand-written `model.implementer-lead-agent` line does apply to the lead.
 
@@ -44,13 +44,13 @@ Ask both in one `AskUserQuestion` call. First the scope:
 Then the strategy:
 
 1. **Default (Recommended)** — the shipped values of the group map, so nothing needs to be written: remove the `model.` and `effort.` lines from `config` at the chosen scope (the file itself only when nothing else is left in it), since these lines only exist to differ from the defaults, and go to Step 4.
-2. **Economy** — `analysis` and `security` = `sonnet` `medium`; `reviewers`, `implementers` and `delivery` = `haiku` `high`. The cheapest setup, with weaker review and implementation: more fix passes are possible.
+2. **Economy** — `analysis` and `security` = `sonnet` `medium`; `reviewers` and `implementers` = `haiku` `high`; `delivery` as shipped, with no line. The cheapest setup, with weaker review and implementation: more fix passes are possible.
 3. **Custom** — one question per group (five groups: two `AskUserQuestion` calls, four questions then one). Each option is a pair: **as shipped**, `opus medium`, `sonnet medium`, `haiku high`, leaving out the one that equals the shipped pair; the free field takes any other alias and level.
 4. **Advanced** — you need `inherit`, a full model ID, or a model for an agent the file does not cover. Go to the Advanced path at the end and skip Steps 3-4.
 
 ## Step 3 — Write the group lines
 
-Create `.kairos-cfg/` at the chosen scope if it is missing (the project root, or the home directory). Write one `model.<group>` line and one `effort.<group>` line for each of the five groups, always as a pair, into `.kairos-cfg/config` there: read the file if it exists, drop its `model.` and `effort.` lines, keep every other line as it is, add the new ones, and create the file when it is missing. Never write a key, token or password into this folder: it is committed, and no setting needs one. Never touch `.gitignore`: `.kairos-cfg/` is meant to be committed.
+Create `.kairos-cfg/` at the chosen scope if it is missing (the project root, or the home directory). Write one `model.<group>` line and one `effort.<group>` line for each group that does not keep its shipped values, always as a pair, into `.kairos-cfg/config` there: read the file if it exists, drop its `model.` and `effort.` lines, keep every other line as it is, add the new ones, and create the file when it is missing. Never write a key, token or password into this folder: it is committed, and no setting needs one. Never touch `.gitignore`: `.kairos-cfg/` is meant to be committed.
 
 ```
 # KAIROS settings: one "key: value" line each. The model and effort lines are written by /kairos:setup, safe to edit by hand.
@@ -124,7 +124,7 @@ The frontmatter groups cover all 17 core agents:
 | `security` | `security-reviewer-agent` | `opus` `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent` | `sonnet` `medium` |
-| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` (`documentation-agent`: `medium`) |
 | standalone (follows the `reviewers` choice) | `retrospective-agent`, `dependency-audit-agent` | `sonnet` `medium` |
 
 `orchestrator-agent` ships `opus` with no `effort:`: set its model with the `analysis` choice and leave its effort to the session.
@@ -132,7 +132,7 @@ The frontmatter groups cover all 17 core agents:
 Ask via `AskUserQuestion`:
 
 1. **Default (Recommended)** — the shipped values. If the copies are unmodified, no edits needed.
-2. **Economy** — `analysis` and `security` = `sonnet` `medium`; the other groups = `haiku` `high`.
+2. **Economy** — `analysis` and `security` = `sonnet` `medium`; `reviewers`, `implementers` and standalone = `haiku` `high`; `delivery` as shipped.
 3. **Inherit** — every agent `model: inherit` (follows the main conversation's model; simplest, single model for the whole pipeline). Leave the `effort:` lines.
 4. **Custom** — ask once per group; accept `opus`, `sonnet`, `haiku`, `inherit` or a full model ID (e.g. `claude-opus-5-5`), with an effort level.
 

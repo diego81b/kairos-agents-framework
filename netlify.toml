@@ -4,3 +4,14 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# docs/workflow.md was replaced in v10.3.0
+[[redirects]]
+  from = "/workflow"
+  to = "/how-it-works"
+  status = 301
+
+[[redirects]]
+  from = "/workflow.html"
+  to = "/how-it-works"
+  status = 301

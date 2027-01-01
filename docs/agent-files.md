@@ -41,31 +41,7 @@ No exceptions. A pull request that modifies an agent without a matching changelo
 | [Improvement Advisor](#improvement-advisor) | `agents/improvement-advisor-agent.md` | **You** |
 | [Dependency Audit](#dependency-audit) | `agents/dependency-audit-agent.md` | **You** |
 
-> Layered Mode agent files (the lead and four layer agents, called Team Mode until v9.5.0) are on a [separate page](/agent-files-team).
->
-> The shared [Contract Checklist](skills/contract-checklist/SKILL.md) used by Architect Agent and Implementer Lead is in `skills/contract-checklist/SKILL.md`.
->
-> The shared [Threat Model](skills/threat-model/SKILL.md) checklist — design-time trust boundaries, attack surface, authority, and blast radius, used by Architect Agent's Step 5b and emitting into that phase's own Risks table — is in `skills/threat-model/SKILL.md`.
->
-> The shared [Migration Safety](skills/migration-safety/SKILL.md) checklist — expand/contract sequencing, lock duration, backfill restartability, reversibility, and what a code rollback does to new-shaped data, used by Architect Agent when the data model changes and by Release Planner when it writes the rollback strategy — is in `skills/migration-safety/SKILL.md`.
->
-> The shared [Constraint Taxonomy](skills/constraint-taxonomy/SKILL.md) reference — the closed `Category` vocabulary of the ledger's `constraints.md`, plus the reader, writer, and gating rules that let Code Reviewer's Accessibility check and Security Reviewer's Compliance & Privacy check run only when that obligation was declared upstream — is in `skills/constraint-taxonomy/SKILL.md`.
->
-> The shared [Analysis Discipline](skills/analysis-discipline/SKILL.md) checklist — evidence-backed findings, restraint on low-value nitpicks, scope-bounded investigation, and a defect-class sweep of the enclosing unit before any finding is recorded, applied by every agent that reads, judges, or reports on someone else's requirement, design, or code — is in `skills/analysis-discipline/SKILL.md`.
->
-> The shared [Code Simplification](skills/code-simplification/SKILL.md) checklist used by the Implementer Agent (TDD and Code First) REFACTOR step is in `skills/code-simplification/SKILL.md`.
->
-> The shared [Artifact Bookkeeping](skills/artifact-bookkeeping/SKILL.md) reference — the recount and status-derivation rules used by PM, Architect, Impact Assessment, both Implementers, Code Reviewer, Security Reviewer, Test Verifier, Release Planner, and Documentation Agent, plus the per-phase required-frontmatter-fields table the Orchestrator's Artifact Contract Check validates against — is in `skills/artifact-bookkeeping/SKILL.md`.
->
-> The shared [Coding Discipline](skills/coding-discipline/SKILL.md) checklist — scope discipline, anti-speculative-abstraction, and verifiable success criteria, applied before implementation by both Implementer agents and (Layered Mode) Implementer Lead and all four layer agents — is in `skills/coding-discipline/SKILL.md`.
->
-> The shared [Agent Contract](skills/agent-contract/SKILL.md) (the missing-input error format every phase agent uses), [Artifact Template](skills/artifact-template/SKILL.md) (the `## Summary` head block and the table columns the Risk Disposition Loop parses) and [Issue Tracker Comment](skills/issue-tracker-comment/SKILL.md) (the optional post-to-tracker step) are read by most agents.
->
-> The shared [Test Scope](skills/test-scope/SKILL.md) skill — how much of the test suite to run at each stop, when the whole suite runs at all (only on a trigger), and the `test-changed` setting — is read by both Implementers, Test Verifier and the Layered Mode lead. The shared [Issue Text](skills/issue-text/SKILL.md) skill — the layout of `_issues.md`, the text PM and Architect write when a run stops after analysis — is read by those two agents.
->
-> Eleven `orchestrator-*` skills (`-resume`, `-run-choices`, `-writeback`, `-layered`, `-closeout`, `-autonomy`, `-readiness`, `-review`, `-profiles`, `-repro-patch`, `-qa-delivery`) hold the parts of the orchestrator that fire in some runs only, each left in the agent as a stub that says when to read the skill. Only the orchestrator reads them.
-
-> The shared [Secrets Access](skills/secrets-access/SKILL.md) skill — never read, print or search a credential file or an environment value, which names are blocked, what the Claude Code plugin hook enforces and what it cannot catch — is linked from every agent below with one line in each body.
+The Layered Mode agents are on a [separate page](/agent-files-team). The agents also read the files in `skills/`: copy that folder next to theirs. What each skill does is in [Skills and tools](/skills-mcp).
 
 ---
 

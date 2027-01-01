@@ -4,6 +4,42 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.3.0 — January 1, 2027
+
+### Added
+
+- **`skills/orchestrator-run-choices/SKILL.md`**, **`agents/orchestrator-agent.md`**, **`agents/implementer-*-agent.md`**, **`agents/test-verifier-agent.md`**, **`agents/qa-agent.md`**, **`docs/qa.md`**, **`docs/customizing.md`** — in a project that has a Playwright or Cypress suite, KAIROS asks before the implementation plan whether the end-to-end tests of a change go in the code or are throwaway, checked once in a browser. It recommends one from what it can read (CI, when the tests last changed, whether one covers the screen) and remembers the answer. The new `e2e-tests` setting (`suite`, `browser`, `ask`) settles it for the team. Before, a configuration file was enough to write into the suite and to skip the browser run, even when nobody ran that suite any more.
+- **`skills/qa-browser-run/SKILL.md`**, **`skills/orchestrator-qa-browser/SKILL.md`**, **`agents/implementer-*-agent.md`**, **`docs/qa.md`** — after a throwaway browser run KAIROS proposes up to three passed flows to keep as end-to-end tests, and recommends the ones an earlier feature already had checked. The implementer writes the ones you pick, from the steps that just worked, so the same flow is not checked by hand at every change. The `e2e-keep` setting (`ask`, `repeated`, `off`) fixes the answer for the team.
+- **`docs/quick-start.md`**, **`docs/how-it-works.md`**, **`docs/on-demand.md`** — a path for newcomers: install and first run in five steps, the whole run in diagrams, and one page with everything KAIROS never starts on its own (commands, agents, skills, words to type).
+- **`docs/qa.md`**, **`docs/tests-and-changelog.md`**, **`docs/run-files.md`**, **`docs/layered-mode.md`**, **`docs/secrets-guard.md`**, **`docs/token-use.md`** — one short page per topic, in place of sections spread over the longest pages.
+- **`docs/.vitepress/theme/`** — step diagrams that say who acts at each step, and cards, readable in light and dark and on a phone.
+
+### Changed
+
+- **`docs/`** — the documentation site is rewritten in plain words and aligned with everything new since 10.0. What's New is a page of short pills by version, the use cases start from your situation and say what to type, and the menu goes from first steps to reference.
+- **`docs/skills-mcp.md`** — every skill is listed with what it does and how it starts, and the ones you can call yourself come first.
+- **`docs/setup/`** — each tool has one short page: install, start, answer, models, problems. The setting lists and skill counts that had gone out of date are gone, and the OpenCode and Kimi Code mapping tables now cover the Outline and browser tools.
+- **`agents/documentation-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`** — `documentation-agent` runs at `medium` effort (was `high`). Two real drafts written again at `medium` were as good and used 31% and 37% fewer output tokens. `qa-agent` stays at `high`: at `medium` one of its plans lost a high risk. An `effort.delivery` line still sets all three delivery agents.
+- **`agents/orchestrator-agent.md`** — a session that starts as a chat becomes a normal run at the first change you ask for: settings, tracking file and start gate come before the first agent, and only KAIROS agents write project files. In a real session the work went on with no tracking file and with agents of other plugins.
+- **`scripts/secrets-guard.mjs`**, **`skills/secrets-access/hook.md`**, **`docs/secrets-guard.md`** — the secrets guard no longer takes `*` or `[..]` in the text of a file written with `cat > file.ext <<'EOF'` for a file search. Names of credential files and environment access in that text still block, and the exception holds only when the rest of the command is made of a few plain commands. About one in nine of the calls it blocked in real sessions now passes.
+
+### Removed
+
+- **`docs/workflow.md`** — replaced by the pages above. **`netlify.toml`** sends the old address to How a run works.
+
+### Fixed
+
+- **`docs/agents.md`** — no longer says Layered Mode is offered on its own. It runs only when you ask.
+- **`skills/qa-browser-run/SKILL.md`**, **`skills/orchestrator-qa-browser/SKILL.md`**, **`docs/qa.md`** — the browser run keeps at most three tabs open, closes each account's tabs after its last check and everything before it returns, and first closes what a cut-off run left. In a real run one tab per test account stayed open, 13 in all, and the browser took over 4 GB.
+- **`agents/qa-agent.md`** — a check is no longer left to a person because it needs a sign-in: the browser run finds or creates the account, or asks you to sign in. Replanning a real issue had given a fully manual plan for that reason.
+
+## v10.2.1 — December 31, 2026
+
+### Fixed
+
+- **`skills/orchestrator-qa-browser/SKILL.md`**, **`docs/workflow.md`**, **`docs/skills-mcp.md`** — before the browser run, test data and other preparation get their own question, asked before the one about servers. It names the script, the tool and the database, and says that you run it. KAIROS no longer offers to run it, and an answer that covers only the servers is followed by a question about the data. In a real run the script was mentioned only inside option descriptions, one of which offered to run it for you.
+- **`agents/orchestrator-agent.md`**, **`skills/orchestrator-closeout/SKILL.md`**, **`docs/workflow.md`** — KAIROS says up front that it runs the browser checks, so you need not ask for them. The line that announces the QA agent states it, or why there is no browser run, and checks left for a later QA plan are listed as `To verify at QA` instead of as manual tests. In a real run both read as if everything would be done by hand.
+
 ## v10.2.0 — December 30, 2026
 
 ### Added
@@ -1793,7 +1829,7 @@ This release is the outcome of a full PROOF↔KAIROS fit panorama (every PROOF C
   - Team cleanup is now explicit: the Lead shuts down teammates gracefully, then runs `"Clean up the team"`.
 - **`agents/team/implementer-lead-agent.md`** — removed `agent` from `tools:` (now `tools: [read, write]`); updated all spawn instructions, compliance monitoring, and REFACTOR phase to use Agent Teams API; added cleanup step and experimental-flag requirement note.
 - **[Claude Code Setup](/setup/claude-code)** — Team Mode section rewritten: replaces `agent`-tool verification with Agent Teams setup (`settings.json` env var, version check); updates cost warning, comparison table, and activation flow.
-- **[Workflow](/workflow)** — Team Mode warning block updated: replaces `agent`-tool description with Agent Teams feature explanation and updated compatibility table.
+- **[Workflow](/how-it-works)** — Team Mode warning block updated: replaces `agent`-tool description with Agent Teams feature explanation and updated compatibility table.
 - **[Agents](/agents)** — "Why Claude Code only?" paragraph updated to describe Agent Teams instead of the `agent` tool.
 - **Orchestrator cost warning** — now mentions `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` requirement and marks Team Mode as experimental.
 
@@ -1874,7 +1910,7 @@ This release is the outcome of a full PROOF↔KAIROS fit panorama (every PROOF C
   - **HITL test-plan gate** — user reviews and approves the test plan before backend/frontend/database are spawned
   - **GREEN phase** — `teammate-backend`, `teammate-frontend`, `teammate-database` spawn in parallel with the explicit goal of making the pre-existing tests pass
   - **REFACTOR phase** — quality improvements coordinated across all layers, tests must remain green
-- [Workflow](/workflow) and [Agents](/agents) documentation updated to reflect the three-phase TDD flow
+- [Workflow](/how-it-works) and [Agents](/agents) documentation updated to reflect the three-phase TDD flow
 
 ---
 
@@ -1883,7 +1919,7 @@ This release is the outcome of a full PROOF↔KAIROS fit panorama (every PROOF C
 ### Changed
 
 - **Team Mode documentation** — all references to “Claude Code only” now explain the technical reason: Claude Code’s `agent` tool allows an agent to spawn other agents programmatically at runtime; Cursor, VS Code, JetBrains, and Codex CLI only support user-triggered agent calls and cannot support Team Mode
-  - [Workflow](/workflow) — new tool compatibility table inside the Team Mode warning block
+  - [Workflow](/how-it-works) — new tool compatibility table inside the Team Mode warning block
   - [Agents](/agents) — explanation added to the Team Mode section intro
   - [Overview](/overview) — inline mention in the Team Mode paragraph
 - **Overview** — removed Claude-specific language from provider-agnostic sections: `"isolated Claude instances"` → `"isolated AI agent instances"`; model names removed from the file tree
@@ -1894,7 +1930,7 @@ This release is the outcome of a full PROOF↔KAIROS fit panorama (every PROOF C
 
 ### Added
 
-- **Pipeline diagram** in [Workflow](/workflow) — Mermaid flowchart showing all 6 phases with the Phase 3 biforcation between Single Agent and Team Mode, HITL gates on every transition
+- **Pipeline diagram** in [Workflow](/how-it-works) — Mermaid flowchart showing all 6 phases with the Phase 3 biforcation between Single Agent and Team Mode, HITL gates on every transition
 - Mermaid rendering support (`vitepress-plugin-mermaid`)
 
 ### Fixed
