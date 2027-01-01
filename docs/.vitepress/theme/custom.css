@@ -22,39 +22,22 @@
   --k-opt: #a9b2c0;
 }
 
-/* Flow: a row of steps that wraps, one column on a phone */
+/* Flow: one step per line along a vertical rail */
 .vp-doc ol.k-flow {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
-  gap: 12px 22px;
-  margin: 20px 0;
+  margin: 24px 0;
   padding: 0;
   list-style: none;
 }
 
 .vp-doc ol.k-flow > li.k-step {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  background: var(--vp-c-bg-soft);
-  font-size: 14px;
-  line-height: 1.4;
+  padding: 0 0 18px 30px;
+  line-height: 1.5;
 }
 
-.vp-doc .k-step:not(:last-child)::after {
-  content: '›';
-  position: absolute;
-  top: 50%;
-  right: -16px;
-  transform: translateY(-50%);
-  color: var(--vp-c-text-3);
-  font-size: 20px;
-  line-height: 1;
+.vp-doc ol.k-flow > li.k-step:last-child {
+  padding-bottom: 0;
 }
 
 .k-you { --k-color: var(--k-you); }
@@ -62,45 +45,52 @@
 .k-run { --k-color: var(--k-run); }
 .k-opt { --k-color: var(--k-opt); }
 
-.vp-doc ol.k-flow > li.k-opt {
-  border-style: dashed;
-}
-
-.k-kind {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--k-color);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.k-kind::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
+.vp-doc .k-step::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--k-color);
   border-radius: 50%;
+}
+
+.vp-doc .k-you::before {
   background: var(--k-color);
 }
 
-.k-detail {
-  color: var(--vp-c-text-2);
-  font-size: 13px;
+.vp-doc .k-opt::before {
+  border-style: dotted;
 }
 
-@media (max-width: 480px) {
-  .vp-doc ol.k-flow {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
+.vp-doc .k-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: -2px;
+  left: 5px;
+  width: 2px;
+  background: var(--vp-c-divider);
+}
 
-  .vp-doc .k-step:not(:last-child)::after {
-    top: auto;
-    right: 50%;
-    bottom: -20px;
-    transform: translateX(50%) rotate(90deg);
-  }
+.k-kind {
+  float: right;
+  margin-left: 12px;
+  color: var(--k-color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.k-detail {
+  display: block;
+  clear: right;
+  margin-top: 2px;
+  color: var(--vp-c-text-2);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 /* Cards written in Markdown, so search and anchors still see the text */

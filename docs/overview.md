@@ -1,84 +1,75 @@
 # What is KAIROS?
 
-KAIROS is a team of AI agents that takes a change from request to reviewed code. Each agent has one job, writes down what it did and hands over to the next. You stay in charge of the decisions.
+KAIROS turns an issue into reviewed code. You give it a feature request or a bug report, and separate AI agents analyse it, write the code and review the result. It stops when a decision is yours, and it never commits.
 
-<Flow label="The idea in five steps" :steps="[
-  'run | Analyse | How big is it? What must it do?',
-  'you | Agree | You confirm the path before anything is built.',
-  'run | Build | Code and tests, from a plan.',
-  'run | Review | By agents that did not write the code.',
-  'you | Decide | You settle the findings and review the diff.'
+It is not another AI tool or model. It is a set of agents you add to the tool you already use, such as Claude Code or Cursor.
+
+## The problem it solves
+
+Ask an AI chat for a feature and you usually get code that looks right. What you do not get is what it assumed, what it left out and whether anyone checked.
+
+| In one long chat | With KAIROS |
+|---|---|
+| The AI starts coding and fills the gaps in the request by guessing | The code is read first, and open points become questions for you |
+| The model that wrote the code also judges it | The reviewers are other agents, which see the code with fresh eyes |
+| The longer the chat, the more old ideas and corrections weigh on it | Each agent starts clean and reads only what it needs |
+| Decisions are lost when you close the window | Every decision is in a file, with who took it |
+
+## How it works
+
+<Flow label="From issue to reviewed code" :steps="[
+  'run | Measure the change | An agent reads the code involved and estimates the size. A small fix gets a short path, a large feature the full one.',
+  'you | Approve the path | You see which agents will run and why. Start, or change the list.',
+  'run | Plan and build | Requirements and design come first when the change needs them. Then a plan, then the code and its tests.',
+  'run | Review | Agents that did not write the code look for defects, weak tests and, when the change calls for it, security holes.',
+  'you | Settle the findings | Each problem comes with a proposed fix. Fix it, accept it or postpone it. The final diff is yours to commit.'
 ]" />
 
-## Why not one long chat?
+KAIROS may also stop along the way, when it meets a choice or a risk that needs you. You decide [how much it asks](/customizing#fewer-questions-the-autonomy-dial), down to a single confirmation at the end with [autopilot](/autopilot).
 
-A single conversation fills up. By the time it writes code it still carries the analysis, the discarded ideas and every correction. Then the same model that wrote the code judges it.
+## An example
 
-With KAIROS each agent starts with a clean context and reads only what it needs, and the reviewers see the code with fresh eyes. What passes from one to the next is a short file you can open.
+You type one line:
 
-## Six words to know
+```
+#42 add a "remember me" option to the login page
+```
 
-<div class="k-cards">
-<div>
+The change is small to describe, but it touches sign-in. So KAIROS does not treat it as a quick fix:
 
-### Run
+1. **It measures.** It finds the login page, the session code and their tests, and proposes a path with requirements, design and a security review.
+2. **It asks what the issue does not say.** For example: how long should the sign-in last? You get the alternatives, with one recommended and the reason.
+3. **It builds.** Your answer becomes a numbered criterion. The code and the tests are written against it.
+4. **It reviews.** Suppose the security reviewer notices that signing out leaves the long session valid. You see the problem, the file and the proposed fix, and choose to fix it now.
+5. **It hands over.** The code is in your working tree, and the story of the run is in `.kairos/`.
 
-One pass of the pipeline over one issue. It can stop and resume, and its files live in `.kairos/<issue>/`.
-
-</div>
-<div>
-
-### Gate
-
-A point where you choose: go on, ask for changes, skip or stop. Some gates continue on their own when there is nothing to decide.
-
-</div>
-<div>
-
-### Pipeline
-
-The agents that run, in order. You do not pick them: KAIROS measures the change, applies fixed rules and tells you why. You can correct it.
-
-</div>
-<div>
-
-### Risk
-
-One risk or finding, with a proposed fix. Each one gets its own answer: fix now, accept, postpone, or pass to someone else.
-
-</div>
-<div>
-
-### Ledger
-
-The run's memory: constraints, decisions and open questions. The agents read it, so a requirement does not get lost on the way.
-
-</div>
-<div>
-
-### Autonomy
-
-How much KAIROS settles without asking, from every question to one confirmation at the end ([autopilot](/autopilot)).
-
-</div>
-</div>
+More situations, with what to type, are in [Use cases](/use-cases).
 
 ## What you get
 
-- Code that follows your project's patterns, uncommitted, ready for your review
-- Tests sized to the change, when the project has a test suite
-- A code review, and a security review when the change calls for one
-- A changelog entry, when users can see the change
-- A record of every decision, in files you can read
+- **Code** that follows your project's patterns, uncommitted, ready for your review
+- **Tests** sized to the change, when the project has a test suite
+- **Independent reviews**, with the findings already settled by you
+- **A record** of requirements, decisions and open points, in files you can read
 
-Depending on the change, also requirements, a design, a QA plan and documentation. A release plan is written only [when you ask](/on-demand#agents-you-add-to-a-run).
+Depending on the change, also a design, a changelog entry, documentation and a [short plan for your testers](/qa).
 
 ## What it does not do
 
-- **Deploy.** It can write a release plan, then it stops.
-- **Commit, push or close issues.** Those stay yours.
+- **Commit, push, deploy or close issues.** Those stay yours.
+- **Replace your review.** The result is a strong draft, with a record of what was checked.
 - **Promise speed.** It is built for fewer unreviewed decisions, not fewer hours. See [Quality](/metrics).
+
+## Words you will meet
+
+| Word | Meaning |
+|---|---|
+| **Run** | One pass over one issue. It can stop and resume later. |
+| **Pipeline** | The agents that run, in order. KAIROS picks them by fixed rules and tells you why. |
+| **Orchestrator** | The one agent you talk to. It starts the others and asks you the questions. |
+| **Gate** | A point where you choose: go on, ask for changes, skip or stop. |
+| **Ledger** | The run's memory: constraints, decisions and open questions, read by every agent. |
 
 ## Next
 
-[Quick start](/quick-start) · [How a run works](/how-it-works) · [Use cases](/use-cases)
+Try it on something small with the [Quick start](/quick-start), or see [How a run works](/how-it-works) step by step.

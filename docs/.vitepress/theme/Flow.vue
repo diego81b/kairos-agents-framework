@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
-// A row of steps. Each step is "kind | title | detail", kind being one of:
+// A list of steps, one per line. Each step is "kind | title | detail", kind being one of:
 // you (a person decides), auto (asks only when needed), run (an agent works), opt (only in some runs).
 const props = defineProps({
   steps: { type: Array, required: true },
