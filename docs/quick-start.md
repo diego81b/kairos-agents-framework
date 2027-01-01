@@ -61,6 +61,6 @@ You can also type instead of choosing: a question, a correction such as `skip do
 
 ## Next
 
-- [Use cases](/use-cases): find your situation and what to type
+- [Use cases](/use-cases): made-up issues, and what could happen with each
 - [How a run works](/how-it-works): steps and gates, in diagrams
 - [What you start yourself](/on-demand): commands and agents that never run on their own
