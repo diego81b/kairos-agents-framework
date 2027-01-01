@@ -254,7 +254,7 @@ A block shows the model a message that starts `KAIROS secrets guard blocked this
 - A wildcard that can only match an uncommon credential name (`.env.q*` for `.env.qa`, `cat .e*.qa`): wildcards are tested against a fixed list of common names, and a Grep glob also against its literal last segment.
 - A PowerShell command written with typographic (curly) quotes, and an encoded one (`-EncodedCommand`). The reading of `cmd`'s caret and of `cmd /cset` comes from its documentation and was not run.
 
-Eight false positives are known: a `git commit -m` whose message contains `process.env`, `os.environ`, `getenv(` or `GetEnvironmentVariable`; a commit message written as a heredoc that names a blocked file; a `gh issue comment` or `glab issue note` body that names a blocked file in quotes; and a glob that can match a blocked name (`cat *.json`, `git add *`) in any command except a listing or `echo` with no parenthesis grouping and no substitution; a variable with a sensitive-looking name used as the argument of a reader, a listing, a search, `cd`, `basename` or a commit message (`cat "$SECRET_DIR/x"`); `set` with an operand under `cmd` (`cmd /c set /a 1+2`); a case label that is exactly `env`, `printenv` or `set` alone on its line; and a command string that costs more than 600,000 characters to scan across its nested shells and readings.
+Eight false positives are known: a `git commit -m` whose message contains `process.env`, `os.environ`, `getenv(` or `GetEnvironmentVariable`; a commit message written as a heredoc that names a blocked file; a `gh issue comment` or `glab issue note` body that names a blocked file in quotes; and a glob that can match a blocked name (`cat *.json`, `git add *`) in any command except a listing or `echo` with no parenthesis grouping and no substitution, and except the text of a file written with `cat > file.ext <<'EOF'` (quoted word, known non-script extension, only plain commands around it); a variable with a sensitive-looking name used as the argument of a reader, a listing, a search, `cd`, `basename` or a commit message (`cat "$SECRET_DIR/x"`); `set` with an operand under `cmd` (`cmd /c set /a 1+2`); a case label that is exactly `env`, `printenv` or `set` alone on its line; and a command string that costs more than 600,000 characters to scan across its nested shells and readings.
 
 **The plugin must be enabled.** The plugin ships with `defaultEnabled: false`, so run `claude plugin enable kairos`. Once enabled, the hook applies to every Claude Code session in that project, KAIROS or not.
 
@@ -509,7 +509,7 @@ These are the values `agents/*.md` actually ships with.
 | `dependency-audit-agent` | `sonnet` | `medium` | — | Upgrade only for large monorepos with tangled dependency trees |
 | `qa-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` if the plans miss its rules |
 | `release-planner-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` for a risky migration or rollback |
-| `documentation-agent` | `haiku` | `high` | `delivery` | Upgrade to `sonnet` for large API references |
+| `documentation-agent` | `haiku` | `medium` | `delivery` | Upgrade to `sonnet` for large API references |
 
 ### Layered Mode agents
 

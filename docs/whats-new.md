@@ -25,7 +25,7 @@ Because most answers are "take the recommended one", the recommendation has to c
 
 ## Models and effort by group (10.2)
 
-Agents doing the same kind of work now share a model and an effort, and you change them with one line per group (`model.reviewers: opus`, `effort.reviewers: high`). `pm-agent` moved to Opus, the three delivery agents to Haiku at `high`, and every agent but the orchestrator ships its effort, so what the agents spend no longer depends on the effort of your session. See [Models and effort](/customizing#models-and-effort).
+Agents doing the same kind of work now share a model and an effort, and you change them with one line per group (`model.reviewers: opus`, `effort.reviewers: high`). `pm-agent` moved to Opus, the three delivery agents to Haiku at `high` (`documentation-agent` at `medium` since v10.3.0), and every agent but the orchestrator ships its effort, so what the agents spend no longer depends on the effort of your session. See [Models and effort](/customizing#models-and-effort).
 
 ## Less loaded on every turn (10.2)
 

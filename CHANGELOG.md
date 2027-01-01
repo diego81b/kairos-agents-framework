@@ -4,6 +4,19 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.3.0 — January 1, 2027
+
+### Changed
+
+- **`agents/documentation-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`**, **`docs/setup/claude-code.md`** — `documentation-agent` runs at `medium` effort (was `high`). Two real drafts written again at `medium` were as good and used 31% and 37% fewer output tokens. `qa-agent` stays at `high`: at `medium` one of its plans lost a high risk. An `effort.delivery` line still sets all three delivery agents.
+- **`agents/orchestrator-agent.md`**, **`docs/workflow.md`** — a session that starts as a chat becomes a normal run at the first change you ask for: settings, tracking file and start gate come before the first agent, and only KAIROS agents write project files. In a real session the work went on with no tracking file and with agents of other plugins.
+- **`scripts/secrets-guard.mjs`**, **`skills/secrets-access/hook.md`**, **`docs/setup/claude-code.md`** — the secrets guard no longer takes `*` or `[..]` in the text of a file written with `cat > file.ext <<'EOF'` for a file search. Names of credential files and environment access in that text still block, and the exception holds only when the rest of the command is made of a few plain commands. About one in nine of the calls it blocked in real sessions now passes.
+
+### Fixed
+
+- **`skills/qa-browser-run/SKILL.md`**, **`skills/orchestrator-qa-browser/SKILL.md`**, **`docs/workflow.md`** — the browser run keeps at most three tabs open, closes each account's tabs after its last check and everything before it returns, and first closes what a cut-off run left. In a real run one tab per test account stayed open, 13 in all, and the browser took over 4 GB.
+- **`agents/qa-agent.md`** — a check is no longer left to a person because it needs a sign-in: the browser run finds or creates the account, or asks you to sign in. Replanning a real issue had given a fully manual plan for that reason.
+
 ## v10.2.1 — December 31, 2026
 
 ### Fixed
