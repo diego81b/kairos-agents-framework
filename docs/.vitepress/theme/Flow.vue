@@ -5,7 +5,9 @@ import { computed } from 'vue'
 // you (a person decides), auto (asks only when needed), run (an agent works), opt (only in some runs).
 const props = defineProps({
   steps: { type: Array, required: true },
-  label: { type: String, default: 'Steps, in order' }
+  label: { type: String, default: 'Steps, in order' },
+  // One step per line, for steps whose detail is a full sentence.
+  stacked: { type: Boolean, default: false }
 })
 
 const names = {
@@ -24,7 +26,7 @@ const items = computed(() =>
 </script>
 
 <template>
-  <ol class="k-flow" :aria-label="label">
+  <ol :class="['k-flow', { 'k-stacked': stacked }]" :aria-label="label">
     <li v-for="(item, i) in items" :key="i" :class="['k-step', `k-${item.kind}`]">
       <span class="k-kind">{{ names[item.kind] }}</span>
       <strong>{{ item.title }}</strong>

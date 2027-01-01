@@ -103,6 +103,71 @@
   }
 }
 
+/* Stacked flow: one step per line along a vertical rail */
+.vp-doc ol.k-flow.k-stacked {
+  display: block;
+  margin: 28px 0;
+}
+
+.vp-doc ol.k-flow.k-stacked > li.k-step {
+  display: block;
+  padding: 0 0 22px 30px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.vp-doc ol.k-flow.k-stacked > li.k-step:last-child {
+  padding-bottom: 0;
+}
+
+.vp-doc .k-stacked .k-step::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--k-color);
+  border-radius: 50%;
+}
+
+.vp-doc .k-stacked .k-you::before {
+  background: var(--k-color);
+}
+
+.vp-doc .k-stacked .k-step:not(:last-child)::after {
+  content: '';
+  top: 22px;
+  right: auto;
+  bottom: -2px;
+  left: 5px;
+  width: 2px;
+  background: var(--vp-c-divider);
+  transform: none;
+}
+
+.k-stacked .k-kind {
+  float: right;
+  margin-left: 12px;
+  line-height: 24px;
+}
+
+.k-stacked .k-kind::before {
+  content: none;
+}
+
+.k-stacked .k-detail {
+  display: block;
+  clear: right;
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
 /* Cards written in Markdown, so search and anchors still see the text */
 .vp-doc .k-cards {
   display: grid;
