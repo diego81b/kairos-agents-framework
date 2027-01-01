@@ -4,6 +4,12 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.3.2 — January 1, 2027
+
+### Changed
+
+- **`docs/use-cases.md`**, **`docs/.vitepress/theme/custom.css`** — the use cases are now eight made-up issues of one invented product, each with what KAIROS could ask, what you could answer and what you end up with. One of them is a bug report that turns out to be out of date. Before, each case repeated the step diagram of How a run works with little else. What you start yourself stays at the bottom of the page, unchanged.
+
 ## v10.3.1 — January 1, 2027
 
 ### Changed

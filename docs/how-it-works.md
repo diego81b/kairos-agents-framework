@@ -159,6 +159,6 @@ On a finished issue it offers to run the areas left out, or to start a new run t
 
 ## Next
 
-- [Use cases](/use-cases): the same steps, seen from real situations
+- [Use cases](/use-cases): eight made-up issues, and what could happen with each
 - [Files of a run](/run-files): what each file holds
 - [Settings](/customizing): what you can change, and where

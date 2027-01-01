@@ -43,7 +43,7 @@ The change is small to describe, but it touches sign-in. So KAIROS does not trea
 4. **It reviews.** Suppose the security reviewer notices that signing out leaves the long session valid. You see the problem, the file and the proposed fix, and choose to fix it now.
 5. **It hands over.** The code is in your working tree, and the story of the run is in `.kairos/`.
 
-More situations, with what to type, are in [Use cases](/use-cases).
+More issues like this one, with the questions and the answers, are in [Use cases](/use-cases).
 
 ## What you get
 

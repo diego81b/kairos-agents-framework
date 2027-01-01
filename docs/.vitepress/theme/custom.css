@@ -93,6 +93,63 @@
   line-height: 1.55;
 }
 
+/* Use cases: an invented issue, then what KAIROS says and (as a quote) what you answer */
+.vp-doc .k-issue {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc .k-issue p {
+  margin: 0;
+}
+
+.vp-doc .k-issue p + p {
+  margin-top: 6px;
+  color: var(--vp-c-text-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.vp-doc .k-talk {
+  margin: 20px 0;
+}
+
+.vp-doc .k-talk > p,
+.vp-doc .k-talk > ol {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.vp-doc .k-talk > ol {
+  margin-top: 6px;
+}
+
+.vp-doc .k-talk > p > strong:first-child {
+  margin-right: 4px;
+  color: var(--k-run);
+}
+
+.vp-doc .k-talk blockquote {
+  margin: 10px 0 0 28px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--k-you);
+}
+
+.vp-doc .k-talk blockquote > p {
+  color: var(--vp-c-text-1);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.vp-doc .k-talk blockquote strong {
+  margin-right: 4px;
+  color: var(--k-you);
+}
+
 /* Cards written in Markdown, so search and anchors still see the text */
 .vp-doc .k-cards {
   display: grid;
