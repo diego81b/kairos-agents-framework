@@ -15,6 +15,8 @@ Most people need one of these.
 | to stop answering the two questions at the end of every run | `cleanup: keep` and `project-summary: no` (or `yes`), in your home config or the project's |
 | KAIROS to stop asking where QA plans go | add `qa-delivery: comment` (or `attachment`, or `repository` with `qa-dir: docs/qa-plans/`) and `qa-prep: section` (or `task`) to the project config |
 | browser checks on a fixed address, or none at all | add `qa-url: http://localhost:3000`, or `qa-browser: off` |
+| end-to-end tests always in the code, or never | add `e2e-tests: suite` or `e2e-tests: browser`. See [End-to-end tests](/workflow#end-to-end-tests-in-the-code-or-throwaway) |
+| flows checked twice in a browser to become tests by themselves | add `e2e-keep: repeated` |
 | faster test runs | add `test-changed: npm test -- --findRelatedTests {files}` (your runner's command) |
 | KAIROS to leave your changelog alone | add `changelog: off`. See [Changelog](/workflow#changelog) |
 
@@ -30,6 +32,7 @@ qa-dir: docs/qa-plans/
 qa-prep: section
 qa-delivery: comment
 qa-url: http://localhost:3000
+e2e-tests: suite
 test-changed: npm test -- --findRelatedTests {files}
 changelog: on
 ```
@@ -75,6 +78,8 @@ There is a `.kairos-cfg/` in the project and one in your home directory (`~` on 
 | `qa-prep` | yes | no | `section`, `task` or `ask`: where the work a developer must do before QA goes, a section of the issue or a linked task. The QA gate says what will be written there and your approval confirms it. With `ask` the place is asked every time |
 | `qa-delivery` | yes | no | `comment`, `attachment` (GitLab), `repository` or `ask`: how the approved QA plan reaches the tester. The QA gate names it, and approving is the go-ahead; type `approve, write nothing` to send nothing |
 | `qa-browser` | yes | no | `on` (default) or `off`: whether KAIROS offers to run in a browser the checks a browser can do. See [Browser run](/workflow#browser-run) |
+| `e2e-tests` | yes | no | for a project that has a Playwright, Cypress or similar suite: `suite` writes the end-to-end tests of a change into it, `browser` writes none and has KAIROS check those flows once in a browser, `ask` asks at every run. Without it KAIROS asks once and remembers. See [End-to-end tests](/workflow#end-to-end-tests-in-the-code-or-throwaway) |
+| `e2e-keep` | yes | no | after a throwaway browser run, which passed flows become permanent end-to-end tests: `ask` (default) proposes up to three and you pick, `repeated` writes without asking the ones an earlier feature already had checked and proposes nothing else, `off` never proposes. Needs a suite in the project |
 | `qa-url` | yes | no | the address of the local or test site for the browser run, `http` or `https`, with no user name or password in it. Still confirmed before each run |
 | `qa-dir` | yes | no | where QA plans are written in the repository, relative to the project root, never absolute and never containing `..` |
 | `test-changed` | yes | no | the project's own command for running only the tests related to some files, with `{files}` standing for the changed files (`npm test -- --findRelatedTests {files}`); or `off`, which makes every check run the whole suite (the only setting that does, besides a trigger described in Test scope). See [Test scope](/workflow#test-scope) |
@@ -125,8 +130,10 @@ For each key the first match wins. Models and effort are looked up per agent: th
 | `qa-dir` | `.kairos-cfg/config`, then `.kairos/.qa-dir`, then the question |
 | `qa-prep` | `.kairos-cfg/config`, then `.kairos/.qa-prep`, then the question |
 | `qa-delivery` | `.kairos-cfg/config`, then `.kairos/.qa-delivery`, then the question |
+| `e2e-keep` | `.kairos-cfg/config`, then `ask` |
 | `qa-url` | `.kairos-cfg/config`, then `.kairos/.qa-url`, then the address the project's documentation gives, then the question |
 | `qa-browser` | `.kairos-cfg/config`, then `on`. It is never asked |
+| `e2e-tests` | `.kairos-cfg/config`, then `.kairos/.e2e-tests`, then the question, only in a project that has an end-to-end suite |
 | `test-changed` | `.kairos-cfg/config`, then the runner's own related-tests option (Jest, Vitest, pytest, Go), then the test files the change touches. It is never asked |
 | `changelog` | `.kairos-cfg/config`, then `on`. It is never asked |
 
@@ -140,7 +147,7 @@ The Start Gate prints what is in effect with the place each came from: the model
 
 ### Files from older versions
 
-Until 9.10 the model lines could also live in per-setting files (`.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa`, `.kairos-cfg/qa-dir`). Version 10 no longer reads them: move the lines into `config`. Answers KAIROS asks for itself (`manual-qa`, `qa-dir`, `qa-prep`, `qa-delivery`, `qa-url`) are still stored in `.kairos/`, which is local to the machine; to share one with the team, add it to `.kairos-cfg/config` and the question stops being asked.
+Until 9.10 the model lines could also live in per-setting files (`.kairos-cfg/models`, `.kairos/.models`, `~/.kairos-cfg/models`, `.kairos-cfg/manual-qa`, `.kairos-cfg/qa-dir`). Version 10 no longer reads them: move the lines into `config`. Answers KAIROS asks for itself (`manual-qa`, `qa-dir`, `qa-prep`, `qa-delivery`, `qa-url`, `e2e-tests`) are still stored in `.kairos/`, which is local to the machine; to share one with the team, add it to `.kairos-cfg/config` and the question stops being asked.
 
 ## Fewer questions: the autonomy dial
 

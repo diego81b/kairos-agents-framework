@@ -888,7 +888,7 @@ const PLAIN_TOKEN = /(?:[\w./:=,+@%~-]|\$[A-Za-z_]|"(?:[^"$`\\]|\\.|\$[A-Za-z_])
 const PLAIN_SEP = /(?:\|\||&&|;|\|)/y
 const PLAIN_REDIR = /(?:2>&1|[12]?> ?\/dev\/null)(?=[\s;|&]|$)/y
 const SHELL_VAR = /PATH|BASH|ENV|IFS|SHELL|POSIX|NODE|PYTHON|GIT|^PS\d/i
-const STARTS_PROCESS = /child_process|subprocess|execa|['"]zx['"]|\bos\.(?:system|popen|exec|spawn)|glob\w{0,20}\s{0,9}\(|\b(?:popen|posix_spawn\w{0,9})\s{0,9}\(|\bpty\b|(?:import|from|require)\b.{0,40}\bglob|\b(?:Bun|Deno)\.|Process\.Start|getRuntime|shell_exec|passthru|proc_open|\bsystem\(/i
+const STARTS_PROCESS = /child_process|subprocess|execa|['"]zx['"]|\bos\.(?:system|popen|exec|spawn)|glob(?!al)|\b(?:popen|posix_spawn)|\bpty\b|(?:import|from|require)\b.{0,40}\bglob|\b(?:Bun|Deno)\.|Process\.Start|getRuntime|shell_exec|passthru|proc_open|\bsystem\(/i
 const MAX_HEREDOC_CMD = 200000
 
 // True when the line is only the commands above and assignments to ordinary names, with simple words, joined by

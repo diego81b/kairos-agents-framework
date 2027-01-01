@@ -397,7 +397,7 @@ With branches worked in parallel, two entries under `Unreleased` can conflict at
 - Write one short list for the tester: at most 5 checks in all (3 in a `simple_fix`). New checks, regression retests, cases from earlier features and one exploration compete for the same places, and what does not fit is named at the gate
 - Write it as a person reads it: what changed, what is needed before starting, the numbered checks, and what looks like a bug but is wanted. Each check says who is signed in, what to press, and right under the step what must be on screen. No tables, no `AC-n`, no code names, all in the issue's language, titles included
 - Keep SQL, scripts, configuration and test data no screen can create out of the tester's plan. They become a developer's preparation, at most 4 tasks, each with the state to reach, how, which checks need it and what to tell the tester
-- Mark who runs each check: a browser, when every step is in a web page of the product, one person at a time, with nothing paid, deleted or sent; a person otherwise. In a project with an end-to-end suite the implementer writes those tests and Test Verifier makes sure they are there; the QA agent only looks again, and a flow nothing covers goes back to the implementer as a risk row
+- Mark who runs each check: a browser, when every step is in a web page of the product, one person at a time, with nothing paid, deleted or sent; a person otherwise. When end-to-end tests go in the code ([your choice](#end-to-end-tests-in-the-code-or-throwaway)) the implementer writes them and Test Verifier makes sure they are there; the QA agent only looks again, and a flow nothing covers goes back to the implementer as a risk row
 - Keep the evidence for the gate: the check map (which check verifies which `AC-n`), the coverage complement, the risks and the sign-off
 - Answer any `VERIFICATION` constraint declared upstream: which check covers it, or a `high` risk row when none does; `N/A` when none was declared, which is the normal case
 - Select retests by grepping real callers of every changed symbol, and keep one only when no existing test exercises that caller. Select earlier cases from `.kairos/_qa-regression.md` only when the change can alter what they look at
@@ -414,6 +414,21 @@ User reviews the plan before it goes to whoever will execute it. `NEEDS_ATTENTIO
 
 `✅ Approve` · `✏️ Request changes` · `⏭️ Skip next` · `⛔ Stop`
 :::
+
+### End-to-end tests: in the code or throwaway
+
+A Playwright or Cypress configuration in the repository does not say whether anybody still runs that suite. So when a change touches the frontend of a project that has one, the Orchestrator asks before the implementation plan, once per project:
+
+| Answer | What happens |
+|--------|--------------|
+| **In the code** | the implementer writes or extends the end-to-end tests of the changed flows, Test Verifier makes sure they are there, and there is no browser run |
+| **Throwaway** | no new end-to-end test is written. KAIROS checks those flows once in a browser at the QA step, after your yes, and leaves nothing in the repository. An existing test the change breaks is still updated |
+
+One answer is recommended, with the facts behind it: whether a CI file runs the suite, when its tests last changed compared with the code, and whether a test already covers the screen being changed. A suite nobody has touched for more than two months while the code went on gets **Throwaway**. The question also says what those facts cannot tell: whether the suite passes today, because KAIROS has not run it.
+
+Set `e2e-tests: suite` or `e2e-tests: browser` in the project config to settle it for the whole team, or `ask` to be asked at every run. A project without such a suite is never asked: its flows go to the browser run, and KAIROS does not introduce a framework.
+
+**Throwaway does not mean forever.** A flow checked in a browser at every change costs time each time and never runs twice in the same way. So when the browser run ends, the QA agent names up to three passed flows that are worth a permanent test: one an earlier feature already had checked, the one a fixed bug broke, or one that must always hold. Before the QA gate KAIROS asks which to write, `None` included. The ones you pick go to the implementer, which writes them into the suite from the steps that just worked, and Test Verifier runs them. A flow checked before comes recommended, since it is the second time it costs work. The `e2e-keep` setting fixes the answer: `repeated` writes those without asking and proposes nothing else, `off` never proposes. In a project without a suite nothing is asked: one line names the flows that would be the first to write if you add one.
 
 ### Browser run
 

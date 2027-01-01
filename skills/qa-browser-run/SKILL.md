@@ -49,7 +49,7 @@ You judge what is on screen, never the code: do not open the source to explain a
 
 ## 4. Writing it back
 
-**`_qa-run.md`** in the feature folder: `# QA browser run`, `## To restore`, `## Open tabs`, `## Left behind`.
+**`_qa-run.md`** in the feature folder: `# QA browser run`, `## To restore`, `## Open tabs`, `## Left behind`, `## Steps that worked` (only for the flows of point 6: the steps, the visible names of the controls used, the data, and what proved the result; no account, password or token).
 
 **`05b-qa-plan.md`**, by `Edit`:
 1. `## Browser Run`, its table and its two lines:
@@ -68,5 +68,18 @@ You judge what is on screen, never the code: do not open the source to explain a
 3. **Risks.** One row per `failed` check, `Impact: high` (`critical` when it is a Must-hold behaviour): what was expected, what the page showed, and in `Mitigation/Fix` the behaviour to restore. On a second run that passes, delete the row only if its Disposition is empty; else add `verified in the browser` to it.
 4. **Frontmatter.** `browser_run: done` when no row is blocked, else `blocked`. Recount `risk_counts` and `status`. No check left for a person: `delivery: none`, and delete `_qa-file.md`, `_qa-comment.md` and `_qa-prep.md`.
 5. **Summary.** The **What** line gains `<n> checked in the browser, <m> left for a person`. Write the delivery files again with the commands of Step 2d.
+6. **`## Worth Keeping`**, for flows that should not be checked this way forever. At most three, and none is a good answer: leave the section out. A flow enters only when its check passed, no unit, component or integration test could see its outcome, and **one** of these facts holds, named in `Why`:
+   - `repeated`: the check comes from a `QA-n` case an earlier feature wrote in `.kairos/_qa-regression.md`.
+   - `bug`: it verifies the defect `00c-bug-triage.md` describes.
+   - `must hold`: its criterion is a Must-hold behaviour.
+
+   Leave out a flow a test could not repeat with the same result: it depends on today's date, on a service outside the product, or on data the suite cannot create itself.
+   ```markdown
+   ## Worth Keeping
+   | Flow | Checks | Why | What the test asserts |
+   |------|--------|-----|-----------------------|
+   | Saving a category returns to the filtered list | AC-3, QA-12 | repeated: also checked for issue-58 | the filter is still set after Salva |
+   ```
+   You propose and write no test: the person picks and the implementer writes.
 
 Before you return, for any reason (`done`, `blocked`, an error, no room left to go on), close every tab you opened, then the browser. On `sign-in` keep one tab only, the sign-in page. Delete `.playwright-mcp/` at the project root only if it was not there when you started.

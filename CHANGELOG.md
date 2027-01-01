@@ -6,6 +6,11 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ## v10.3.0 — January 1, 2027
 
+### Added
+
+- **`skills/orchestrator-run-choices/SKILL.md`**, **`agents/orchestrator-agent.md`**, **`agents/implementer-*-agent.md`**, **`agents/test-verifier-agent.md`**, **`agents/qa-agent.md`**, **`docs/workflow.md`**, **`docs/customizing.md`** — in a project that has a Playwright or Cypress suite, KAIROS asks before the implementation plan whether the end-to-end tests of a change go in the code or are throwaway, checked once in a browser. It recommends one from what it can read (CI, when the tests last changed, whether one covers the screen) and remembers the answer. The new `e2e-tests` setting (`suite`, `browser`, `ask`) settles it for the team. Before, a configuration file was enough to write into the suite and to skip the browser run, even when nobody ran that suite any more.
+- **`skills/qa-browser-run/SKILL.md`**, **`skills/orchestrator-qa-browser/SKILL.md`**, **`agents/implementer-*-agent.md`**, **`docs/workflow.md`** — after a throwaway browser run KAIROS proposes up to three passed flows to keep as end-to-end tests, and recommends the ones an earlier feature already had checked. The implementer writes the ones you pick, from the steps that just worked, so the same flow is not checked by hand at every change. The `e2e-keep` setting (`ask`, `repeated`, `off`) fixes the answer for the team.
+
 ### Changed
 
 - **`agents/documentation-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`**, **`docs/setup/claude-code.md`** — `documentation-agent` runs at `medium` effort (was `high`). Two real drafts written again at `medium` were as good and used 31% and 37% fewer output tokens. `qa-agent` stays at `high`: at `medium` one of its plans lost a high risk. An `effort.delivery` line still sets all three delivery agents.
