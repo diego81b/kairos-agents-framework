@@ -80,16 +80,18 @@ any change to `docs/`, `agents/`, or `skills/` (agent files are embedded in the 
 - `agents/` — 17 core pipeline agents (canonical source) + `team/` (5 Layered Mode agents, Claude Code only).
 - `.opencode/agents/` — OpenCode mirror of the 17 core agents (derived, kept in sync by hand).
 - `.kimi-code/agents/` — Kimi Code mirror of the 17 core agents (derived, kept in sync by hand).
-- `docs/` — VitePress site. Config: `docs/.vitepress/config.js` (nav, sidebar, `srcDir: '..'`).
+- `docs/` — VitePress site. Config: `docs/.vitepress/config.js` (nav, sidebar, `srcDir: '..'`); theme additions
+  (the `<Flow>` step diagram and the cards) in `docs/.vitepress/theme/`.
 - `docs/setup/` — per-tool setup guides (Claude Code, Cursor, VS Code, JetBrains, Codex, OpenCode, Kimi Code, templates).
-- `skills/` — shared reference skills published with the plugin: `agent-contract`,
-  `analysis-discipline`, `artifact-bookkeeping`, `artifact-template`, `code-simplification`,
-  `coding-discipline`, `constraint-taxonomy`, `contract-checklist`, `issue-tracker-comment`,
-  `migration-safety`, `secrets-access`, `threat-model`.
+- `skills/` — shared reference skills published with the plugin: 16 read by the agents (`agent-contract`,
+  `analysis-discipline`, `artifact-bookkeeping`, `artifact-template`, `changelog`, `code-simplification`,
+  `coding-discipline`, `constraint-taxonomy`, `contract-checklist`, `issue-text`, `issue-tracker-comment`,
+  `migration-safety`, `qa-browser-run`, `secrets-access`, `test-scope`, `threat-model`) and 13
+  `orchestrator-*` read by the orchestrator alone. `docs/skills-mcp.md` says what each one does.
 - `.claude-plugin/` — Claude Code plugin metadata (`plugin.json`, `marketplace.json`).
-- `commands/` — Claude Code plugin slash commands: `/kairos:setup` (guided model
-  configuration) and `/kairos:view` (render one `.kairos/` phase artifact as a synthetic
-  HTML page via the Artifact tool). Plugin root is the repo root, so these are
+- `commands/` — Claude Code plugin slash commands: `/kairos:setup` (models, effort, profiles),
+  `/kairos:view` (one `.kairos/` phase artifact as an HTML page), `/kairos:usage` (tokens per agent)
+  and `/kairos:dashboard` (every issue on one page). Plugin root is the repo root, so these are
   auto-discovered.
 - `hooks/` — `hooks.json`, the Claude Code plugin hook that runs `scripts/secrets-guard.mjs` (the secrets read block). Claude Code only, no counterpart for other tools.
 - `.claude/CLAUDE.md`, `.github/copilot-instructions.md` — copies of the commit/versioning

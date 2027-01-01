@@ -139,7 +139,7 @@ KAIROS covers planning through verification. It does **not** cover deployment ex
 
 ## VitePress Site (`docs/`)
 
-Config in `docs/.vitepress/config.js` (reads `version` from `package.json`, injects it site-wide; sidebar and nav defined there). `srcDir` is `..` (repo root), so Markdown comes from the whole repo; `CHANGELOG.md` is rewritten to `changelog.md` via `rewrites`. `docs/agent-files.md` and `docs/agent-files-team.md` embed raw agent Markdown and must stay in sync. `internal/` is gitignored and not published.
+Config in `docs/.vitepress/config.js` (reads `version` from `package.json`, injects it site-wide; sidebar and nav defined there). `srcDir` is `..` (repo root), so Markdown comes from the whole repo; `CHANGELOG.md` is rewritten to `changelog.md` via `rewrites`. `docs/agent-files.md` and `docs/agent-files-team.md` embed raw agent Markdown and must stay in sync. `docs/.vitepress/theme/` holds the `<Flow>` step diagram (each step is `kind | title | detail`, kind `you`, `auto`, `run` or `opt`) and the `.k-cards` grid. The site is for people new to KAIROS: short pages in plain words, one topic each, no internal step names and no "not measured" notes. A new feature gets a pill in `docs/whats-new.md`, its setting a row in `docs/customizing.md`; a new skill gets a row in `docs/skills-mcp.md` and a sidebar entry, and anything a person must start themselves a row in `docs/on-demand.md` and a case in `docs/use-cases.md`. VitePress reports dead pages, not dead anchors: check the anchors when a heading changes. `internal/` is gitignored and not published.
 
 ## Skills (`skills/`) and Commands (`commands/`)
 
@@ -147,7 +147,7 @@ Skills ship in the plugin. Shared references: `contract-checklist`, `threat-mode
 
 Commands (Claude Code only, not mirrored): `/kairos:setup` (model and effort per agent group into `.kairos-cfg/config`), `/kairos:view` (renders one phase artifact as HTML via the Artifact tool, one file per call; `orchestrator-agent` lists `Skill` and `Artifact` so it runs inside `--agent` sessions), `/kairos:usage` (model and token buckets per dispatched agent, measured from the host's subagent transcripts by `scripts/usage.mjs`; best effort since the transcript format is undocumented; response counted once, four token buckets kept apart).
 
-Token-cost levers are documented in `docs/customizing.md` ("Keeping token use down"); the user's constraint is token volume, not price.
+Token-cost levers are documented in `docs/token-use.md`; the user's constraint is token volume, not price.
 
 ## Plugin (`.claude-plugin/`)
 

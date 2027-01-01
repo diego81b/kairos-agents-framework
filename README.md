@@ -18,11 +18,11 @@ KAIROS agents declare optional enhancements via skills and MCP tools. The framew
 
 KAIROS does not depend on or recommend any third-party skill plugin — the coding-discipline, analysis-discipline and threat-model checklists, and the security review itself (`security-reviewer-agent`), ship natively as part of this plugin, installed automatically with KAIROS itself.
 
-**Recommended installs:**
-- [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) — behavioral verification for test agents (42.8k stars)
-- [Playwright MCP](https://github.com/microsoft/playwright-mcp) — E2E automation for test agents (33.3k stars)
+**Optional browser tools:**
+- [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) — console, network and performance checks
+- [Playwright MCP](https://github.com/microsoft/playwright-mcp) — browser checks of the QA step
 
-See [Skills & MCP Enhancements](docs/skills-mcp.md) for the full map and install commands.
+See [Skills and tools](docs/skills-mcp.md) for the full map and install commands.
 
 ## Quick Start
 
@@ -30,16 +30,19 @@ See [Skills & MCP Enhancements](docs/skills-mcp.md) for the full map and install
    ```bash
    claude plugin marketplace add diego81b/kairos-agents-framework
    claude plugin install kairos@kairos-agents-framework
+   claude plugin enable kairos
    ```
    Or copy `agents/` into `.claude/agents/` manually — see [Claude Code setup](docs/setup/claude-code.md) for both paths and other tools.
 2. Start Claude Code with the orchestrator as the session's **primary** agent — not by naming it inside an already-open chat: `claude --agent kairos:orchestrator-agent` (plugin install) or `claude --agent orchestrator-agent` (manual copy)
 3. Describe the feature you want — the Orchestrator measures the change, derives which agents run, and asks you to confirm at its Start Gate
 
+New here? Read the [quick start](docs/quick-start.md), [how a run works](docs/how-it-works.md) and the [use cases](docs/use-cases.md).
+
 ## Invocation Contract
 
 When starting a KAIROS run, invoke the orchestrator with the **feature request, and no agent list**:
 
-- **Never pre-select agents in the invocation prompt.** The orchestrator derives every agent from facts and you confirm or correct the result at its Start Gate — a caller-supplied list is shown there as an unconfirmed proposal and applied only if you say so, never treated as authorization. The prompt may carry what the run is for (`analizziamo`, `implementiamo`, `scrivi le issue`, `quick fix`, which narrow the areas of the pipeline, not its agents) and an issue's own `## KAIROS Pipeline` section; a pipeline already saved in the issue or in an unfinished run wins over both. See [Pipeline Templates](docs/setup/templates.md).
+- **Never pre-select agents in the invocation prompt.** The orchestrator derives every agent from facts and you confirm or correct the result at its Start Gate — a caller-supplied list is shown there as an unconfirmed proposal and applied only if you say so, never treated as authorization. The prompt may carry what the run is for (`analizziamo`, `implementiamo`, `scrivi le issue`, `quick fix`, which narrow the areas of the pipeline, not its agents) and an issue's own `## KAIROS Pipeline` section; a pipeline already saved in the issue or in an unfinished run wins over both. See [Pipeline options](docs/setup/templates.md).
 - **Never launch the orchestrator backgrounded or detached — and never invoke it by name inside an existing conversation.** Every phase ends at a HITL gate that needs a live human. In Claude Code, a spawned subagent has no `AskUserQuestion`, so gates degrade to the text-menu fallback — and this applies just as much to `@kairos:orchestrator-agent`/"use the orchestrator agent" typed mid-chat as to an explicit background launch, since both dispatch through the same `Agent` tool as a subagent. Start the session with the orchestrator as its **primary** agent instead — `claude --agent kairos:orchestrator-agent` (plugin install) or `claude --agent orchestrator-agent` (copied into `.claude/agents/`) — never as something you call from within another session. `--agent` is a startup flag only; to switch mid-session, exit (`Ctrl+D` / `/exit`) and relaunch with it.
 - **Run `context-extractor-agent` yourself if you want it.** It is invoked directly by you, before the orchestrator — the orchestrator never auto-invokes it. `impact-assessment-agent` is dispatched by the orchestrator whenever the run covers analysis or development, because the derivation reads its facts; if you already ran it standalone, its `00b-impact.md` is reused.
 
@@ -80,7 +83,7 @@ A release means: bump `package.json` and `.claude-plugin/plugin.json` together, 
 | Mode | Cost | Works on | When to use |
 | --- | --- | --- | --- |
 | Single Agent (default) | Baseline (read `_usage.md`) | Everywhere | All features |
-| Layered Mode (optional) | Not measured (read `_usage.md`) | Claude Code only | Opt-in: never offered, runs when you ask for it |
+| Layered Mode (optional) | About the same tokens, slower ([numbers](docs/layered-mode.md)) | Claude Code only | Opt-in: never offered, runs when you ask for it |
 
 Layered Mode (called Team Mode until v9.5.0) runs a Lead plus layer agents in stages that the Orchestrator coordinates as plain subagent calls: Tests first and alone, then Backend, Frontend and Database in parallel for the layers in scope, then one verification against the contracts. It needs no flag (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is no longer needed). It is opt-in: the Orchestrator never offers it, and runs it only when you ask (`layered mode` in the launch prompt, or `Add: implementer-lead-agent`) on Claude Code, after a confirmation. On the runs measured so far it was slower than a single implementer for about the same tokens.
 

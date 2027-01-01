@@ -1,82 +1,88 @@
 # Autopilot
 
-**Start a run, walk away, confirm once at the end.** Autopilot takes a run from the first phase to a final confirmation without gates. It stops only for what would change the issue or upset the work, writes no commit, label or comment, and shows you every decision it took before anything counts as done. New in 10.2.
+**Start a run, walk away, confirm once at the end.** Autopilot skips the gates, fixes what it finds and stops only for what would change the issue or upset the work.
+
+<Flow label="Autopilot" :steps="[
+  'you | Start | Type autopilot, or choose it when asked.',
+  'run | Everything | Analysis, code, review, fixes. No gates.',
+  'opt | A question | Only for the cases below.',
+  'you | Final recap | Every decision and doubt, then you confirm.'
+]" />
 
 ## Start it
 
-Say it in the launch prompt, as a clause of its own:
-
 ```
-PROJ-42, pilota automatico
+#42, autopilot
 ```
 
-`autopilot` works too. Without the phrase, a new run asks `With gates` or `Autopilot` before it starts. The choice holds for that run only: no config or profile line turns it on, so a project never ends up on autopilot by accident.
+`pilota automatico` works too. Without the word, a new run asks **With gates** or **Autopilot**.
 
-The agents it runs are the same as always: derived from the facts of the issue, taken from the issue's `## KAIROS Pipeline` section, or picked by you with `Choose the pipeline myself`. `Decide each step` is the one choice it cannot be combined with.
+It holds for that run only. No setting turns it on, so a project never ends up on autopilot by accident. To turn it off midway, type `ask all` when it asks you something.
 
-## What you still get asked
+Before you walk away:
 
-At the start, before anything is built: the questions about a thin issue, the split of an `XL` one, and uncommitted changes already in your working tree.
+- **Commit your own changes first**, so the diff holds only the work of the run.
+- **Allow the tools you trust** in Claude Code. Its permission prompts still stop the run, and KAIROS cannot answer them.
+- **Try it on a small issue**, and read the recap closely the first few times.
 
-During the run, only these:
+## What still stops it
 
-- a premise or a bug that does not hold
-- an acceptance criterion that would change or be dropped, work outside the scope, a contract change nobody announced
-- a clash with an earlier decision or constraint
-- a check only you can run before the build
-- a risky data migration or a destructive step
-- a serious security choice before any code exists
-- a failure the run cannot get past
+**At the start:** an issue that says too little, a very large one that should be split, or uncommitted changes in your working tree.
+
+**During the run:**
+
+- the problem described does not hold, or a bug cannot be reproduced
+- a criterion would change, or the work would go beyond the scope or break a contract
+- something contradicts an earlier decision
+- a check only you can do before building
+- a risky data migration, or anything that cannot be undone
+- a serious security choice, before any code exists
+- a failure it cannot get past
 
 After your answer it goes on by itself.
 
 ## What it decides for you
 
-| What comes up | What autopilot does |
-|---------------|---------------------|
-| A gate or a finished wave | continues |
-| A `high` or `critical` finding, a review finding, a criterion with no test, with a concrete fix | fixes it |
-| A security finding of `medium` or more with a concrete fix | fixes it, never accepts it |
-| Another finding with a concrete fix, and `low` ones | accepts it |
-| A fix that offers a choice | takes the preferred alternative and lists it as an assumption |
-| Extra behaviour, a gap in the issue, a design doubt, something the reviewer is unsure of | changes nothing and lists it |
+| What comes up | What it does |
+|---|---|
+| A serious finding, a review finding or a criterion with no test, with a clear fix | fixes it |
+| A security finding, medium or higher, with a clear fix | fixes it, never accepts it |
+| Smaller risks | accepts them |
+| A fix with more than one option | takes the preferred one and lists it as an assumption |
+| Extra behaviour, a gap in the issue, a doubt | changes nothing, and lists it for you |
 
-Review and fix run two rounds without asking (`Auto-fix:` sets the number, three at most), plus a fix pass after the review when one is still owed.
+It fixes and reviews again up to two times. `Auto-fix: 3` in the issue allows one more.
 
 ## What it never writes
 
-No commit, no push, no label, no comment, no issue update, no QA delivery, no documentation file. Code, tests and the changelog entry stay uncommitted in your working tree, so you review the diff and decide what happens to it.
+No commit, no push, no label, no comment, no change to the issue, no documentation file, no QA plan sent. It does not run [browser checks](/qa#the-browser-run) either. Code, tests and changelog entry wait uncommitted in your working tree.
 
-## The black box
-
-The run ends on a recap, saved in the run's `_tracking.md`:
+## The final recap
 
 ```
 🛬 Autopilot finished: <Clean | Not clean: what is still open>
-Decided for you:   each row, the option taken and why
-Uncertain:         assumptions, rows left open, reviews skipped, what could not be verified
-Not written:       documentation draft, QA plan delivery, issue pipeline block, size label
+Decided for you:   each point, the option taken and why
+Uncertain:         assumptions, points left open, what could not be verified
+Not written:       documentation, QA plan, browser checks, issue updates
 Changed, not committed: the files
 To set by hand:    variables and secrets the change needs, by name
 ```
 
-Then it asks you to confirm. You can:
+Then you choose:
 
-- **Confirm**, and the decisions stand
-- **Go through the uncertainties** one at a time
-- **Change a decision**, and it fixes the code accordingly
-- **Stop here** and leave the run unconfirmed
+- **Confirm**: the decisions stand
+- **Go through the uncertainties**, one at a time
+- **Change a decision**: it updates the code
+- **Stop here**: leave it unconfirmed, and come back later
 
-Only after you confirm does KAIROS offer the writes it held back, each with its usual question.
-
-## Before you walk away
-
-- Claude Code's own permission prompts still stop a run, and KAIROS cannot answer them. Allow the tools you trust first.
-- Start from a clean working tree, so the run's diff holds only the run's changes.
-- Try it on a small issue first, and read the black box closely the first few times.
+After you confirm, KAIROS offers what it held back, each with its usual question.
 
 ## Autopilot or the autonomy dial?
 
-The [autonomy dial](/customizing#fewer-questions-the-autonomy-dial) saves you some questions and still keeps you at the Start Gate, on security findings and on scope. Autopilot moves your review to the end. Use the dial for a run you follow, autopilot for one you leave alone.
+| | [Autonomy dial](/customizing#fewer-questions-the-autonomy-dial) | Autopilot |
+|---|---|---|
+| You review | along the way | at the end |
+| You are asked about | scope, security, large risks | only what would change the issue |
+| Good for | a run you follow | a run you leave alone |
 
 The exact rules are in the [autopilot skill](/skills/orchestrator-autopilot/SKILL).

@@ -3,40 +3,50 @@ layout: home
 
 hero:
   name: "KAIROS"
-  text: "The Right Moment for Development"
-  tagline: Multi-agent SDLC orchestration with a human at every gate that holds a decision. Built for the quality of what ships, not for the speed of getting there.
+  text: "The right moment for development"
+  tagline: AI agents that analyse, build, review and test your change, and stop to ask you when there is a real decision to make.
   actions:
     - theme: brand
-      text: Get Started
-      link: /overview
+      text: Quick start
+      link: /quick-start
     - theme: alt
-      text: "New: Autopilot"
-      link: /autopilot
+      text: Use cases
+      link: /use-cases
     - theme: alt
-      text: View on GitHub
-      link: https://github.com/diego81b/kairos-agents-framework
+      text: What's new in v10
+      link: /whats-new
 
 features:
+  - icon: 🧭
+    title: The right steps for each change
+    details: A small fix takes a short path, a large feature the full one. KAIROS measures the change and shows you the pipeline before it starts.
+    link: /how-it-works
+    linkText: How a run works
+  - icon: ✋
+    title: You decide what matters
+    details: Risks and findings reach you with a recommended answer. Small ones are settled for you, always logged and reversible.
+    link: /customizing#fewer-questions-the-autonomy-dial
+    linkText: Choose how much it asks
   - icon: 🛫
-    title: "New: Autopilot"
-    details: "Start a run, walk away, confirm once at the end. It stops only for what would change the issue, fixes concrete findings on its own, writes no commit, label or comment, and shows every decision it took before anything counts as done."
+    title: Autopilot
+    details: Start a run, walk away, confirm once at the end. No commit, label or comment is written along the way.
     link: /autopilot
-    linkText: How it works
-  - icon: 🤖
-    title: 17 Core Agents + Layered Mode
-    details: "Entry points (Context Extractor, Impact Assessment, Bug Triage) plus the Orchestrator, PM Agent, Architect, two Implementers (TDD and code-first), Code Reviewer, Security Reviewer, Test Verifier, QA Agent, Release Planner, and an optional Documentation Agent — plus three standalone agents outside the sequence (Retrospective, Improvement Advisor, Dependency Audit). Optional Layered Mode adds 5 agents, a lead and four layer agents run in stages (Claude Code only)."
-  - icon: ⚡
-    title: Gates That Hold a Decision
-    details: "Each phase ends at a gate you approve, and only gates with nothing left to decide continue on their own, within a limit you set with the autonomy dial. Every risk and finding is dispositioned one row at a time, and real TDD is enforced — tests first, RED observed, coverage and assertion strength re-checked afterwards by a separate agent."
-  - icon: 🔧
-    title: Any Tool, Any Stack
-    details: Works with Claude Code, Cursor IDE, GitHub Copilot, JetBrains, VS Code, Codex CLI, OpenCode, and Kimi Code.
-  - icon: ✅
-    title: Reviewable Output, Not a Black Box
-    details: "Every run produces code plus a written trail of what was checked, on disk in .kairos/ and reviewable like any other file. With the TDD implementer: tests sized to the acceptance criteria and a deployment plan. With the code-first implementer: code, plus the tests the project already calls for."
-  - icon: 🌍
-    title: Open Source (AGPL-3.0)
-    details: Fork it, customize agents for your team's patterns and standards.
+    linkText: When to use it
+  - icon: 🔎
+    title: Independent reviews
+    details: Code, security and tests are checked by separate agents that did not write the code, with one answer from you.
+    link: /agentic-loop
+    linkText: Review and fixes
+  - icon: 🧪
+    title: Checks for your testers
+    details: A short plan in plain words for the person who tests by hand. What a browser can check, KAIROS runs for them.
+    link: /qa
+    linkText: QA and browser checks
+  - icon: 🧰
+    title: Works in your tool
+    details: Claude Code, Cursor, VS Code, JetBrains, Codex CLI, OpenCode and Kimi Code. Open source, AGPL-3.0.
+    link: /setup/
+    linkText: Pick your tool
 ---
 
-> **καιρός** (*kairos*): the right or opportune moment, a moment within an indeterminate span of time in which something special happens. Where *chronos* is quantitative, *kairos* is qualitative. It belongs to actions that must be taken at the right time, and tolerate neither delay, nor hasty anticipation, nor hesitation.
+> **καιρός** (*kairos*): the right or opportune moment. Where *chronos* is quantitative, *kairos* is qualitative. It belongs to actions that must be taken at the right time, without delay and without haste.

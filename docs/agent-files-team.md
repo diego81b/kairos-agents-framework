@@ -1,7 +1,7 @@
 # Layered Mode Agent Files: Copy & Use
 
 ::: info Claude Code only
-These five agents are the **Layered Mode** agents (called Team Mode until v9.5.0; the `agents/team/` folder and the agent ids keep their old names on purpose). The Orchestrator dispatches them only when you ask for the mode, after you confirm; it never offers it. They are not meant to be started on their own. See [how to ask for Layered Mode](/setup/claude-code#how-to-ask-for-layered-mode) for details.
+These five agents are the **Layered Mode** agents (called Team Mode until v9.5.0; the `agents/team/` folder and the agent ids keep their old names on purpose). The Orchestrator dispatches them only when you ask for the mode, after you confirm; it never offers it. They are not meant to be started on their own. See [Layered Mode](/layered-mode) for details.
 :::
 
 > **How this stays in sync** — Each block is imported directly from the source file in the repository at build time. Any edit to the source agent file is automatically reflected here on the next build. No manual copy-paste between source and documentation is needed.
