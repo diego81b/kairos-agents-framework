@@ -10,8 +10,11 @@ All notable changes to KAIROS Framework are documented in this file.
 
 - **`agents/qa-agent.md`**, **`docs/qa.md`** — a QA plan that needs more than one device or site, or has more than five checks, is split into sessions that never mix environments: one device at a time, then the checks that need two together, then the ones that need a developer present. It opens with a table of all the checks with room for the result, and each check starts where the one before ends. Before, a 16-check plan for a whole version was one flat list that jumped between phone and PC.
 
+- **`agents/qa-agent.md`** — before it delivers a plan, the agent runs a check over its own text that lists steps with more than one action, steps with an "if", labels not in bold and checks with no heading, and fixes them. For every message a check expects, it names the line of code that shows it and the condition, so a check cannot expect a message its steps never reach.
+
 ### Changed
 
+- **`skills/orchestrator-qa-delivery/SKILL.md`**, **`agents/qa-agent.md`**, **`docs/qa.md`** — a QA plan written into the repository carries the developer's preparation in the same file, before the checks. Before, a run without an issue left the preparation in `.kairos/`, where nobody reading the plan would find it. Plans sent to an issue keep it apart.
 - **`agents/qa-agent.md`**, **`agents/impact-assessment-agent.md`** — the most checks a person can get follows the size of the change (3 for `XS` and `S`, 5 for `M`, 8 for `L`, 12 for `XL`), and the checks a browser can do are counted apart. Before, the limit was 5 whatever the size.
 - **`agents/qa-agent.md`**, **`docs/qa.md`** — the tester's plan is written to be scanned: lists and tables instead of paragraphs, a table of the checks with room for the result from two checks up, and a table of values when the same steps run with different data.
 - **`agents/qa-agent.md`** — steps are one action each and never say "if"; a sequence used many times gets a name explained once. The preparation is split between developer and tester, and each developer task says when it is ready and how to undo it.

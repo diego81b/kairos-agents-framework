@@ -151,10 +151,11 @@ A check that traces to no `AC-n`, no bug, no complement item, no caller and no c
 **How a check is written.** Copy the shape in Output Format:
 - **Title:** the behaviour, as a sentence that is true when the check passes (`A locked user can be unlocked`), never a topic (`Unlock button`).
 - **Start from:** one line: who is signed in, where, and the state things are in (`the phone app, signed in as the operator, notifications off`). Name an account only as the tester knows it. Leave it out when "Before you start", the session (step 2.1) or the end of the check before already gives it.
-- **Steps:** numbered, one action each, at most 20 words. `Press Save and reopen the order` is two steps. More than twelve steps is two checks, or a setup that belongs to the preparation. **No step says `if`**: a state that could differ is fixed by the preparation, and an outcome that could differ is a check of its own. Each starts with a verb and names the screen or button as it reads on screen. Quote a label only when you read it in the code; one you could not confirm is described (`the button that adds a payment`), never guessed.
+- **Steps:** numbered, one action each, at most 20 words. `Press Save and reopen the order` is two steps, and so is `Enter the password and press Continue`. In a check on two devices a step names one device only. More than twelve steps is two checks, or a setup that belongs to the preparation. **No step says `if`**: a state that could differ is fixed by the preparation, and an outcome that could differ is a check of its own. Each starts with a verb and names the screen or button as it reads on screen. Quote a label only when you read it in the code; one you could not confirm is described (`the button that adds a payment`), never guessed.
 - **You should see:** right after the step that causes it, on its own line opened by ✅, at most 25 words (a message quoted in full may pass it). Every check has at least one. Two outcomes that could pass or fail separately, from steps that do not depend on each other, are two checks. It states what is on screen, exactly enough to say yes or no: `the message "User unlocked"`, never `it works correctly`.
 - **Repeat with:** only when the same steps must hold elsewhere, at most three short values. A fourth shares the code this check already proves: drop it. When each value has its own outcome, write a table after the steps, `Try with | You should see`, in place of this line.
 
+- **A message you quote is traced to the line that shows it.** Open the code that prints it and read the condition around it, back to the state the check starts from: these steps, with this preparation, must reach that line and no other message first. Write it in `## Expected Messages`. A state prepared by hand needs this most: altering a record can be caught by an earlier guard, which shows something else. When the steps do not reach the line, change the steps or the preparation, never only the message.
 - **Back to the start:** when a check leaves something the next one cannot start from (a setting off, a record behind), its last steps put it right, under a bold line that says so.
 
 A sequence of actions that three or more checks repeat gets a name, explained once in a two-column table under `## Words used in the steps` (`Lock | Press the padlock in the top bar`), and the steps then use the name.
@@ -175,7 +176,7 @@ Never rewrite, split or drop an `AC-n` because its verification needs a setup. T
 
 ### 2.1 Sessions: One Environment at a Time
 
-An environment is a device and a site: a PC browser on the local site, the same browser on the test site, the phone app. Two people on the same kind of device and site are one environment. Never mix them in a flat list: a tester who changes device at every check loses the thread and the state. With one environment and at most five checks for a person, skip this step: the plan stays the short form of Output Format.
+An environment is a device and a site: a PC browser on the local site, the same browser on the test site or on a build served at another address, the phone app. Two people on the same kind of device and site are one environment. Never mix them in a flat list: a tester who changes device at every check loses the thread and the state. With one environment and at most five checks for a person, skip this step: the plan stays the short form of Output Format.
 
 Otherwise the plan takes the long form, and `## Checks` becomes one `## Session A: <devices>, <site>` per environment:
 
@@ -325,6 +326,7 @@ risk_counts: { critical: 0, high: 1, medium: 1, low: 0, total: 2 }
 
 **If a step fails:** write the check number, the step number and what you saw.
 
+<!-- prep:here Preparation for the developer -->
 ## Before you start
 - Use the test site, in a desktop browser.
 - You need two accounts: an operator and a supervisor.
@@ -384,6 +386,12 @@ risk_counts: { critical: 0, high: 1, medium: 1, low: 0, total: 2 }
 | 2 | CC2 | new | P1 | person: presses Refund |
 | 3 | RR1 | retest | none | browser |
 
+## Expected Messages
+| Check | Message | Shown at | When, and how the check gets there |
+|-------|---------|----------|------------------------------------|
+| 1 | This order was changed by someone else | `src/orders/EditOrder.vue:88` | the save answers 409: PC A saved first, so PC B holds an old version |
+| 2 | Refund failed | `src/payments/Refund.vue:41` | the provider declines: P1 pays with the card that declines refunds |
+
 ## Browser Run
 **Site:** http://localhost:3000 (README, "Local setup")
 **Needs:** backend and frontend running (`npm run dev`), signed in as an operator
@@ -441,6 +449,7 @@ Run the checks in this order.
 
 **If a step fails:** write the check number, the step number and what you saw.
 
+<!-- prep:here Preparation for the developer -->
 ## Before you start
 - [ ] A PC with a browser.
 - [ ] An Android phone with the test app installed.
@@ -478,7 +487,7 @@ Run the checks in this order.
 <!-- tester:end -->
 ```
 
-**The labels are translated too.** The template above is in English because this file is. When the issue is not, no English label may be left in the two marked parts: `Start from`, `You should see`, `Repeat with`, `Result`, `How`, `Ready when`, `Undo`, `Needed by` and `Tell the tester` as much as the titles. In Italian: `Verifiche QA — <titolo>`, `Cosa è cambiato`, `Prima di iniziare`, `Verifiche`, `Non è un bug`, `Riepilogo`, `Parole usate nei passi`, `Sessione A`, `**Parti da:**`, `**Devi vedere:**`, `**Ripeti con:**`, and in the preparation `**Risultato:**`, `**Come si fa:**`, `**È pronto quando:**`, `**Come si annulla:**`, `**Serve a:** verifica 2`, `**Da comunicare al tester:**`. Any other language gets its own plain equivalent. The four marker comments and the `{P1a}` tokens are never translated: a command reads them. The gate's headings stay in English.
+**The labels are translated too.** The template above is in English because this file is. When the issue is not, no English label may be left in the two marked parts: `Start from`, `You should see`, `Repeat with`, `Result`, `How`, `Ready when`, `Undo`, `Needed by` and `Tell the tester` as much as the titles. In Italian: `Verifiche QA — <titolo>`, `Cosa è cambiato`, `Prima di iniziare`, `Verifiche`, `Non è un bug`, `Riepilogo`, `Parole usate nei passi`, `Sessione A`, `**Parti da:**`, `**Devi vedere:**`, `**Ripeti con:**`, and in the preparation `**Risultato:**`, `**Come si fa:**`, `**È pronto quando:**`, `**Come si annulla:**`, `**Serve a:** verifica 2`, `**Da comunicare al tester:**`. Any other language gets its own plain equivalent. The marker comments and the `{P1a}` tokens are never translated: a command reads them. Only the title inside `prep:here` is (`<!-- prep:here Preparazione per lo sviluppatore -->`): it becomes the heading of the preparation when the plan goes into the repository. With no preparation leave that line out. The gate's headings stay in English.
 
 Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic.
 
@@ -568,18 +577,54 @@ In Lean Mode this step still runs, appends and stamps included. With `delivery: 
 
 ### 2d. Delivery Files (mandatory unless `delivery: none`)
 
-With `delivery: none` write none of them: the tester has nothing to receive, and the orchestrator skips the delivery on that value. All three are extracts of `05b-qa-plan.md` by command, never retyped. Before extracting, when the plan is not in English, run `grep -nE '^ *(- |✅ )?\*\*(Start from|You should see|Repeat with|Result|How|Ready when|Undo|Needed by|Tell the tester):|^## (What changed|Overview|Before you start|Words used|Checks|Session|Not a bug)' 05b-qa-plan.md`: every line it prints is a label to translate.
+With `delivery: none` write none of them: the tester has nothing to receive, and the orchestrator skips the delivery on that value. All are extracts of `05b-qa-plan.md` by command, never retyped.
+
+**Check the writing**, before any extract. Run this on the plan, fix every line it prints, and run it again until it prints nothing. A step with two actions becomes two steps: never reword it to hide the second one from the command.
+
+```bash
+cd ".kairos/$feature_folder" && awk '
+/^<!-- tester:start -->/ { t = 1 }
+/^<!-- tester:end -->/ { t = 0 }
+!t { next }
+/^\| *[0-9]+[ |(]/ { split($0, c, "|"); row[c[2] + 0] = 1 }
+/^### [0-9]+\./ { n = $2 + 0; head[n] = 1; if (n != last + 1) print NR ": check " n " comes after " last; last = n }
+/^[0-9]+\. / {
+  s = $0; gsub(/"[^"]*"/, "Q", s); sub(/^[0-9]+\. +/, "", s)
+  if (s ~ /[.;!?] +[^ ]/ || s ~ /,? (and|then|e|poi) (then |poi )?(press|open|read|confirm|paste|enter|wait|close|save|go|scan|sign|reload|choose|select|type|click|scroll|switch|copy|write|lock|unlock|cancel|tick|premi|apri|leggi|conferma|incolla|inserisci|attendi|aspetta|chiudi|salva|vai|ricarica|scegli|seleziona|scrivi|scorri|copia|annulla|spunta|accedi|esci) /) print NR ": more than one action: " $0
+  if (s ~ /(^|[ ,(])([Ii]f|[Ss]e) /) print NR ": a step with if: " $0
+}
+/✅ [^*]/ { print NR ": label not in bold: " $0 }
+END {
+  for (n in row) { any = 1; if (!(n in head)) print "check " n " is in the overview and has no heading" }
+  if (any) for (n in head) if (!(n in row)) print "check " n " is not in the overview"
+}' 05b-qa-plan.md
+```
+
+**The extracts.** When the plan is not in English, run `grep -nE '^ *(- |✅ )?\*\*(Start from|You should see|Repeat with|Result|How|Ready when|Undo|Needed by|Tell the tester):|^## (What changed|Overview|Before you start|Words used|Checks|Session|Not a bug)' 05b-qa-plan.md`: every line it prints is a label to translate.
 
 **`_qa-file.md`** — always. The tester's plan, as it is posted, attached or written into the repository.
 - One issue:
   ```bash
-  cd ".kairos/$feature_folder" && awk '/^<!-- tester:start -->/{p=1;next} /^<!-- tester:end -->/{p=0} p' 05b-qa-plan.md > _qa-file.md
+  cd ".kairos/$feature_folder" && awk '/^<!-- tester:start -->/{p=1;next} /^<!-- tester:end -->/{p=0} /^<!-- prep:here /{next} p' 05b-qa-plan.md > _qa-file.md
   ```
 - An epic (`qa_file` given): one file for the whole epic. Read `qa_file` if it exists. The shape is `# QA Plan — <epic key>`, an `## Issues` table (`| Issue | Size | Title |`, one row per issue, `—` where `size` is unknown), then one `## <issue ref> — <title>` section per issue: the same extract with every heading one level down (`sed 's/^#/##/'`) and its title line replaced by that one. Replace only this run's section and its row in the table, matched by issue ref (by `feature_folder` when there is none), or append them when absent, and copy every other line as it is. A file that does not have this shape is not yours to reshape: append your section at the end and leave the rest.
 
 **`_qa-comment.md`** — always. The comment used when the plan travels as a file: the title and "What changed" (`awk '/^## /{n++} n<2' _qa-file.md`; on an epic, take them from this issue's extract), then a blank line and one line, `{qa_pointer}`. Write that token literally: the orchestrator replaces the whole line with the sentence that fits how the file was delivered.
 
 **`_qa-prep.md`** — only when the `prep` markers hold a task (same `awk`, with `prep` in place of `tester`). The orchestrator publishes it on the tracker, apart from the plan.
+
+**`_qa-full.md`** — only when `_qa-prep.md` exists and no `epic` was given. Plan and preparation in one file, for a plan that goes into the repository, where whoever prepares and whoever tests open the same page:
+```bash
+cd ".kairos/$feature_folder" && awk '
+/^<!-- prep:start -->/ { k = 1; next }
+/^<!-- prep:end -->/ { k = 0 }
+NR == FNR { if (k) q = q $0 "\n"; next }
+/^<!-- tester:start -->/ { p = 1; next }
+/^<!-- tester:end -->/ { p = 0 }
+p && /^<!-- prep:here / { sub(/^<!-- prep:here /, ""); sub(/ *-->.*/, ""); print "## " $0 "\n\n" q; next }
+p' 05b-qa-plan.md 05b-qa-plan.md | sed 's/{\(P[0-9][0-9]*[a-z]\)}/\1/g' > _qa-full.md
+```
+There a value stays as its name (`P1a`), which the reader finds under **Tell the tester**. Read the file once: the preparation must sit before "Before you start".
 
 ### 3. Open in Editor
 When the orchestrator invoked you, skip this step — its gate prints the `## Summary` block and offers the full file on request, so force-opening it here puts the whole document in front of a human who only needed four lines. Open it on a standalone run, where no gate does that for you.
@@ -597,7 +642,7 @@ With `delivery: none` skip this step, and on a standalone run print `📋 Nothin
 
 Standalone, when an issue reference was provided, after your own gate:
 1. **Preparation first.** When `_qa-prep.md` exists, print it and say that a developer must do it before the tester starts. You do not publish it. Ask for the value of each `{P1a}` token and put it in `_qa-file.md`; with no answer, replace the token with `(ask the developer)` in the plan's language. A token never reaches a tester.
-2. **`delivery: comment`** posts `_qa-file.md`. **`delivery: file`** is not in the repository yet: print `📄 Copy .kairos/<feature_folder>/_qa-file.md to <qa-dir>/<name>.md` (the directory is the `qa-dir` line of `.kairos-cfg/config` when it exists, else the content of `.kairos/.qa-dir`, else `docs/qa-plans/`; the name is `qa_file`'s, else `<feature_folder>.md`), replace the `{qa_pointer}` line of `_qa-comment.md` with `Full plan (in the repository once the merge request merges): <that path>`, and post that comment.
+2. **`delivery: comment`** posts `_qa-file.md`. **`delivery: file`** is not in the repository yet: print `📄 Copy .kairos/<feature_folder>/_qa-file.md` (`_qa-full.md` when it exists) `to <qa-dir>/<name>.md` (the directory is the `qa-dir` line of `.kairos-cfg/config` when it exists, else the content of `.kairos/.qa-dir`, else `docs/qa-plans/`; the name is `qa_file`'s, else `<feature_folder>.md`), replace the `{qa_pointer}` line of `_qa-comment.md` with `Full plan (in the repository once the merge request merges): <that path>`, and post that comment.
 
 Follow [`issue-tracker-comment`](../skills/issue-tracker-comment/SKILL.md)'s **Extract body** variant. The body is `_qa-file.md` or `_qa-comment.md`, never a `cat` of `05b-qa-plan.md`.
 

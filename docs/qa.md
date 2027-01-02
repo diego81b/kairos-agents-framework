@@ -108,7 +108,7 @@ You approve the plan at the QA gate. Nothing is sent before that.
 
 Without the setting KAIROS asks. Type `approve, write nothing` to keep the plan in `.kairos/`.
 
-**The preparation** goes to a section of the issue or to a linked task (`qa-prep: section` or `task`). The plan then waits until you say the preparation is done. The linked task is the only issue KAIROS ever creates.
+**The preparation** goes to a section of the issue or to a linked task (`qa-prep: section` or `task`). The plan then waits until you say the preparation is done. When the plan is a file in the repository, the preparation is in the same file, before the checks, unless `qa-prep` says otherwise. The linked task is the only issue KAIROS ever creates.
 
 **Issues in an epic** share one file, with a section for each issue.
 
