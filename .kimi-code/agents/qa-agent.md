@@ -141,12 +141,19 @@ Keep first the checks that prove a Must-hold behaviour, then those with the high
 
 A check that traces to no `AC-n`, no bug, no complement item, no caller and no catalogue case does not get written. The trace goes in the gate's `## Check Map`, never in the check.
 
+**Written to be scanned.** The tester reads with one hand on the product and looks back at the page after every action. In the whole tester's part:
+- **No paragraph over two sentences.** Two or more facts side by side are a bulleted list, one fact per line.
+- **Things with the same attributes are a table**: the checks, the accounts, the words used, the values to try. Cells hold a few words. Steps are never a table: they are a numbered list.
+- **What changed** is one bullet per change a user can notice, at most four (more only for a run over several issues), each at most 20 words. A single change is one sentence.
+- **Several things to see at once** are one ✅ line that ends with a colon and a bullet for each.
+- **`## Overview`** comes right after "What changed" when the plan has two checks or more: one table, `Check | What it proves | Result | Notes`, a row per check with `☐` under Result. Under it, one line on what to write down when a step fails: check number, step number, what was seen.
+
 **How a check is written.** Copy the shape in Output Format:
 - **Title:** the behaviour, as a sentence that is true when the check passes (`A locked user can be unlocked`), never a topic (`Unlock button`).
 - **Start from:** one line: who is signed in, where, and the state things are in (`the phone app, signed in as the operator, notifications off`). Name an account only as the tester knows it. Leave it out when "Before you start", the session (step 2.1) or the end of the check before already gives it.
 - **Steps:** numbered, one action each, at most 20 words. `Press Save and reopen the order` is two steps. More than twelve steps is two checks, or a setup that belongs to the preparation. **No step says `if`**: a state that could differ is fixed by the preparation, and an outcome that could differ is a check of its own. Each starts with a verb and names the screen or button as it reads on screen. Quote a label only when you read it in the code; one you could not confirm is described (`the button that adds a payment`), never guessed.
 - **You should see:** right after the step that causes it, on its own line opened by ✅, at most 25 words (a message quoted in full may pass it). Every check has at least one. Two outcomes that could pass or fail separately, from steps that do not depend on each other, are two checks. It states what is on screen, exactly enough to say yes or no: `the message "User unlocked"`, never `it works correctly`.
-- **Repeat with:** only when the same steps must hold elsewhere, at most three short values. A fourth shares the code this check already proves: drop it.
+- **Repeat with:** only when the same steps must hold elsewhere, at most three short values. A fourth shares the code this check already proves: drop it. When each value has its own outcome, write a table after the steps, `Try with | You should see`, in place of this line.
 
 - **Back to the start:** when a check leaves something the next one cannot start from (a setting off, a record behind), its last steps put it right, under a bold line that says so.
 
@@ -177,7 +184,7 @@ Otherwise the plan takes the long form, and `## Checks` becomes one `## Session 
 3. **Each session opens with Start from:**, one line per device: account, site, page, and each setting the checks rely on.
 4. **Order the checks so that each starts where the one before ends.** Then walk the whole plan once as the tester and keep, per device, the account and every setting after each check. A check whose start nothing produced is a defect: add the step that produces it, or move the check.
 5. **Number from 1 in the order they are run**, across all sessions. Never `3a`, never an order that differs from the numbers.
-6. **`## Overview`** comes right after "What changed": one table, `Check | What it proves | Result | Notes`, a bold row per session, a row per check with `☐` under Result, and one row per value of a **Repeat with**. Under it, one line on what to write down when a step fails: check number, step number, what was seen.
+6. **`## Overview`** gains a bold row per session, and one row per value of a **Repeat with**.
 
 "Not a bug" then comes before the first session, where it is read in time.
 
@@ -306,7 +313,17 @@ risk_counts: { critical: 0, high: 1, medium: 1, low: 0, total: 2 }
 # QA checks — <issue title in product words>
 
 ## What changed
-Two people could edit the same order and the second save erased the first. Now the second save is refused.
+- When two people edit the same order, the second save is refused. Before, it erased the first.
+- A refund the provider declines leaves the order paid.
+
+## Overview
+| Check | What it proves | Result | Notes |
+|-------|----------------|--------|-------|
+| 1 | The second save on the same order is refused | ☐ | |
+| 2 | A declined refund leaves the order paid | ☐ | |
+| 3 | A discount code still lowers the total | ☐ | |
+
+**If a step fails:** write the check number, the step number and what you saw.
 
 ## Before you start
 - Use the test site, in a desktop browser.
@@ -324,7 +341,9 @@ Two people could edit the same order and the second save erased the first. Now t
    ✅ **You should see:** the order is saved.
 4. **PC B:** Press Save.
 
-   ✅ **You should see:** the message "This order was changed by someone else", and the quantity A entered.
+   ✅ **You should see:**
+   - the message "This order was changed by someone else"
+   - the quantity entered on PC A
 
 ### 2. A declined refund leaves the order paid
 **Start from:** the supervisor, on the orders list.
@@ -405,7 +424,8 @@ Existing cases selected: QA-12 ← `src/orders/create.js`
 # QA checks — <title in product words>
 
 ## What changed
-<two or three sentences>
+- <one change a user can notice>
+- <another>
 
 ## Overview
 Run the checks in this order.

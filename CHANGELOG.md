@@ -13,6 +13,7 @@ All notable changes to KAIROS Framework are documented in this file.
 ### Changed
 
 - **`agents/qa-agent.md`**, **`agents/impact-assessment-agent.md`** — the most checks a person can get follows the size of the change (3 for `XS` and `S`, 5 for `M`, 8 for `L`, 12 for `XL`), and the checks a browser can do are counted apart. Before, the limit was 5 whatever the size.
+- **`agents/qa-agent.md`**, **`docs/qa.md`** — the tester's plan is written to be scanned: lists and tables instead of paragraphs, a table of the checks with room for the result from two checks up, and a table of values when the same steps run with different data.
 - **`agents/qa-agent.md`** — steps are one action each and never say "if"; a sequence used many times gets a name explained once. The preparation is split between developer and tester, and each developer task says when it is ready and how to undo it.
 - **`skills/qa-browser-run/SKILL.md`**, **`skills/orchestrator-qa-delivery/SKILL.md`** — when the browser run takes checks off a plan with sessions, the table and the starting states are corrected too. A plan with sessions or more than five checks is recommended as a file instead of a comment.
 

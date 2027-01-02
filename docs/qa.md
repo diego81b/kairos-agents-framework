@@ -42,6 +42,15 @@ The size of the change sets the most checks a person can get:
 
 It is a limit, not a target: many plans have two checks. Checks a browser can do are counted apart. What does not fit is listed at the QA gate. A plan for several issues, such as a whole version, adds up their limits.
 
+## How it reads
+
+A plan is made to be followed with the product open, not read from top to bottom:
+
+- **Lists and tables**, never long paragraphs.
+- **A table of the checks** at the top, with room for the result and notes, as soon as there are two.
+- **One action per step**, with what must appear on its own line, marked ✅.
+- **A table of values** when the same steps are tried with different data.
+
 ## How a longer plan is organised
 
 A plan that needs more than one device or site, or has more than five checks, is split into **sessions**:
@@ -50,7 +59,7 @@ A plan that needs more than one device or site, or has more than five checks, is
 2. **Then two devices together**, only for the checks that really need both.
 3. **Last, the checks that need a developer present.** The plan says where to stop and whom to ask.
 
-It opens with a table of all the checks, with room for the result. Each session says what state to start from, and each check starts where the one before ends.
+The table at the top groups the checks by session. Each session says what state to start from, and each check starts where the one before ends.
 
 The **preparation** comes before everything and is split by who does it. Each developer task says how to do it, how to tell it is ready, how to undo it and which checks need it. The tester gets the list of devices and accounts to have ready.
 
