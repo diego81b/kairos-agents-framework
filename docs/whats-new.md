@@ -4,6 +4,25 @@ Version 10 in short pills, newest first. Every detail is in the [changelog](/cha
 
 **If you read only three:** [fewer questions](#fewer-questions), [autopilot](#autopilot), [browser checks](#kairos-does-the-browser-checks).
 
+## 10.4
+
+<div class="k-cards">
+<div>
+
+### QA plans as long as the change
+
+The limit on manual checks follows the size: 3 for a small fix, 12 for the largest. [More](/qa#how-long-the-plan-is)
+
+</div>
+<div>
+
+### One device at a time
+
+Longer QA plans are split into sessions that never mix web and phone, with a table for the results and a full preparation list. [More](/qa#how-a-longer-plan-is-organised)
+
+</div>
+</div>
+
 ## 10.3
 
 <div class="k-cards">
@@ -58,7 +77,7 @@ The QA step runs in a real browser what a browser can check. Your tester gets on
 
 ### QA plans people can follow
 
-At most five checks, in product words. Scripts and setup go to a developer, in a separate task. [More](/qa#three-readers-three-texts)
+A few checks, in product words. Scripts and setup go to a developer, in a separate task. [More](/qa#three-readers-three-texts)
 
 </div>
 <div>

@@ -3,7 +3,7 @@
 Automated tests cannot see everything: a layout that breaks, a message nobody understands, two applications talking to each other. The QA step finds what is left for a person, and does as much of it as it can.
 
 <Flow label="The QA step" :steps="[
-  'run | Plan | At most 5 checks. 3 in a small fix.',
+  'run | Plan | Few checks, in proportion to the change.',
   'you | Preparation | You run the scripts and start the site.',
   'run | Browser run | KAIROS does the checks a browser can do.',
   'you | QA gate | You approve the plan and where it goes.',
@@ -28,6 +28,31 @@ If a requirement names a check that no developer machine can do, it runs in any 
 | **You, at the gate** | which check covers which criterion, what stays uncovered, the risks |
 
 If nothing is left to check by hand, KAIROS says so and sends nothing.
+
+## How long the plan is
+
+The size of the change sets the most checks a person can get:
+
+| Size | At most |
+|---|---|
+| `XS`, `S` | 3 |
+| `M` | 5 |
+| `L` | 8 |
+| `XL` | 12 |
+
+It is a limit, not a target: many plans have two checks. Checks a browser can do are counted apart. What does not fit is listed at the QA gate. A plan for several issues, such as a whole version, adds up their limits.
+
+## How a longer plan is organised
+
+A plan that needs more than one device or site, or has more than five checks, is split into **sessions**:
+
+1. **One device at a time.** Web checks in one session, phone checks in another.
+2. **Then two devices together**, only for the checks that really need both.
+3. **Last, the checks that need a developer present.** The plan says where to stop and whom to ask.
+
+It opens with a table of all the checks, with room for the result. Each session says what state to start from, and each check starts where the one before ends.
+
+The **preparation** comes before everything and is split by who does it. Each developer task says how to do it, how to tell it is ready, how to undo it and which checks need it. The tester gets the list of devices and accounts to have ready.
 
 ## The browser run
 

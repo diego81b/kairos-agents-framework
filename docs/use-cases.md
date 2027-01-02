@@ -168,10 +168,11 @@ Everything you chose goes in one fix pass, then only the reviewers it concerns c
 
 ```
 1. A full week is skipped, the others are booked
-   As: a member, on the booking page of your phone
+   Start from: a member, signed in, on the booking page of your phone
    1. Open Yoga, Tuesday 18:00, and press "Every week".
-   2. Choose 8 weeks and confirm.
-      You should see: 7 bookings, and a message that names the week that was full.
+   2. Choose 8 weeks.
+   3. Press "Confirm".
+      ✅ You should see: 7 bookings, and a message that names the week that was full.
 ```
 
 More in [QA and browser checks](/qa).

@@ -84,7 +84,7 @@ The exact rules are in [Pipeline options](/setup/templates#how-the-pipeline-is-d
 
 [`qa-agent`](/agents/qa-agent) plans what a person should check by hand, and runs in a browser what it can. See [QA and browser checks](/qa).
 
-- **Gives you:** at most five checks, in plain words
+- **Gives you:** a short list of checks in plain words, in proportion to the size of the change
 - **Runs when:** people test by hand in this project, and something is left to check
 - **Report:** `05b-qa-plan.md`
 

@@ -4,6 +4,18 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ---
 
+## v10.4.0 — January 2, 2027
+
+### Added
+
+- **`agents/qa-agent.md`**, **`docs/qa.md`** — a QA plan that needs more than one device or site, or has more than five checks, is split into sessions that never mix environments: one device at a time, then the checks that need two together, then the ones that need a developer present. It opens with a table of all the checks with room for the result, and each check starts where the one before ends. Before, a 16-check plan for a whole version was one flat list that jumped between phone and PC.
+
+### Changed
+
+- **`agents/qa-agent.md`**, **`agents/impact-assessment-agent.md`** — the most checks a person can get follows the size of the change (3 for `XS` and `S`, 5 for `M`, 8 for `L`, 12 for `XL`), and the checks a browser can do are counted apart. Before, the limit was 5 whatever the size.
+- **`agents/qa-agent.md`** — steps are one action each and never say "if"; a sequence used many times gets a name explained once. The preparation is split between developer and tester, and each developer task says when it is ready and how to undo it.
+- **`skills/qa-browser-run/SKILL.md`**, **`skills/orchestrator-qa-delivery/SKILL.md`** — when the browser run takes checks off a plan with sessions, the table and the starting states are corrected too. A plan with sessions or more than five checks is recommended as a file instead of a comment.
+
 ## v10.3.2 — January 1, 2027
 
 ### Changed

@@ -84,11 +84,11 @@ Determine effort, in this priority order:
 Step 3 is a last resort, not the normal path — `00b-impact.md` comes from an optional pre-pipeline agent most runs skip, so without step 1 nearly every invocation would land on `medium`+ and run the full process regardless of actual size.
 
 When effort is `simple_fix`, run in **Lean Mode**:
-- At most 3 checks in all, no exploration.
+- The ceiling is 3 checks (step 2), and there is no exploration.
 - Everything else is unchanged, regression retest selection and Cross-Environment Verification included: a one-line fix in a shared helper is exactly the shape that breaks a caller nobody retested.
 - Ledger Update (step 2b under After Generating Output) becomes additive-only.
 
-Every other effort runs the full process: at most 5 checks in all, of which at most one is an exploration.
+Every other effort runs the full process, with the ceiling of step 2 and at most one exploration.
 
 ## Your Process
 
@@ -130,30 +130,60 @@ An item enters step 2 only if a person can reach it through the product, see its
 
 ### 2. The Checks
 
-One list, numbered from 1, holds everything the tester does: new checks from the complement, regression retests and existing cases (step 4), and one exploration at most (step 3). They compete for the same places: **5 in all, 3 in Lean Mode**. Keep first the checks that prove a Must-hold behaviour, then those with the highest consequence. What does not fit gets `not planned: over the limit` in its `Handled by` cell in `## Coverage Complement`, and the Summary's `Needs your attention` line says it (`3 items over the limit: CC5-CC7`), so the gate can split the issue instead of overloading one tester.
+One list, numbered from 1, holds everything the tester does: new checks from the complement, regression retests and existing cases (step 4), and one exploration at most (step 3). They compete for the same places, and the ceiling follows the size of the change:
+
+| `size` | Checks for a person, at most |
+|--------|------------------------------|
+| `XS`, `S` | 3 |
+| `M` | 5 |
+| `L` | 8 |
+| `XL` | 12 |
+
+Take `size` from the prompt's `size:` line, else from `00b-impact.md`. When there is none, or it does not belong to the effort in force (`XS` and `S` are `simple_fix`, `M` and `L` `medium`, `XL` `significant_rework`), use the effort: 3, 5 or 12. A run that covers several issues, such as a whole version, adds up their ceilings; when their sizes are unknown it has no number, and each check must earn its place by a Must-hold behaviour or a consequence you can name. **The ceiling is a maximum, never a target**: an `L` with two outcomes to look at gets two checks. Checks marked `browser` (step 5a) do not take a person's place: they have a ceiling of their own, the same number.
+
+Keep first the checks that prove a Must-hold behaviour, then those with the highest consequence. What does not fit gets `not planned: over the limit` in its `Handled by` cell in `## Coverage Complement`, and the Summary's `Needs your attention` line says it (`3 items over the limit: CC5-CC7`), so the gate can split the issue instead of overloading one tester.
 
 A check that traces to no `AC-n`, no bug, no complement item, no caller and no catalogue case does not get written. The trace goes in the gate's `## Check Map`, never in the check.
 
 **How a check is written.** Copy the shape in Output Format:
 - **Title:** the behaviour, as a sentence that is true when the check passes (`A locked user can be unlocked`), never a topic (`Unlock button`).
-- **As:** one line, who is signed in and where. Name an account only as the tester knows it. Leave it out when it is the same for every check, and say it once under "Before you start".
-- **Steps:** one to five, numbered, one action each, at most 20 words. Each starts with a verb and names the screen or button as it reads on screen. Quote a label only when you read it in the code; one you could not confirm is described (`the button that adds a payment`), never guessed.
-- **You should see:** right after the step that causes it, on its own line, at most 25 words. Every check has at least one and at most two. It states what is on screen, exactly enough to say yes or no: `the message "User unlocked"`, never `it works correctly`.
+- **Start from:** one line: who is signed in, where, and the state things are in (`the phone app, signed in as the operator, notifications off`). Name an account only as the tester knows it. Leave it out when "Before you start", the session (step 2.1) or the end of the check before already gives it.
+- **Steps:** numbered, one action each, at most 20 words. `Press Save and reopen the order` is two steps. More than twelve steps is two checks, or a setup that belongs to the preparation. **No step says `if`**: a state that could differ is fixed by the preparation, and an outcome that could differ is a check of its own. Each starts with a verb and names the screen or button as it reads on screen. Quote a label only when you read it in the code; one you could not confirm is described (`the button that adds a payment`), never guessed.
+- **You should see:** right after the step that causes it, on its own line opened by ✅, at most 25 words (a message quoted in full may pass it). Every check has at least one. Two outcomes that could pass or fail separately, from steps that do not depend on each other, are two checks. It states what is on screen, exactly enough to say yes or no: `the message "User unlocked"`, never `it works correctly`.
 - **Repeat with:** only when the same steps must hold elsewhere, at most three short values. A fourth shares the code this check already proves: drop it.
+
+- **Back to the start:** when a check leaves something the next one cannot start from (a setting off, a record behind), its last steps put it right, under a bold line that says so.
+
+A sequence of actions that three or more checks repeat gets a name, explained once in a two-column table under `## Words used in the steps` (`Lock | Press the padlock in the top bar`), and the steps then use the name.
 
 A tester should be able to answer "did it pass?" without asking anyone. Read each check once more as that person before you write the file: any word they would have to ask about is replaced or removed.
 
 **Outcome, never mechanism.** A check looks at what a person observes through the product: the quantity on screen, the message, the row that appears once and not twice. Never a lock held in a database, a query, a log line, the content of a file in the repository or a request built by hand. When an `AC-n`'s outcome can only be observed through such internals, write one `## Risks` row saying so (`AC-4 outcome observable only in the database; automate or accept`) and leave the tester out of it.
 
-**Nothing that needs a developer's tools.** The tester never opens the browser's developer tools or a terminal, runs a script, edits the database or a configuration, or builds a request. Reach a state through the product when a tester can do it in a few clicks (`create an order`), as the first steps of the check. Otherwise it is a preparation task (step 5). A preparation happens before step 1 and its undoing after the last step, never in between: a check that needs a developer halfway is split, or it is not a check. When even that cannot be done, write one `## Risks` row instead.
+**Nothing that needs a developer's tools.** The tester never opens the browser's developer tools or a terminal, runs a script, edits the database or a configuration, or builds a request. Reach a state through the product when a tester can do it in a few clicks (`create an order`), as the first steps of the check. Otherwise it is a preparation task (step 5). A preparation happens before step 1 and its undoing after the last step. **One exception, at most one check in a plan:** a Must-hold outcome that no state prepared beforehand can show. That check is the last one. Where the developer acts it holds a line of its own, never a numbered step: `**⏸ Stop. Ask the developer to run Change.** Go on when they confirm.` The undoing is a second stop, which says to do it even when the check failed. The commands are a preparation task, written before the tester starts, each with the name the stop uses. When even that cannot be done, write one `## Risks` row instead.
 
-**Several people or devices.** Contention is staged the way users cause it, two people pressing Confirm on the same item. Give each a short name in the **As** line (`Phone: the operator, in the app. Computer: the supervisor, in the browser`) and open every step with that name (`Phone: press Remove`). A check in one place carries no names.
+**Several people or devices.** Contention is staged the way users cause it, two people pressing Confirm on the same item. Give each a short name in the **Start from** line (`Phone: the operator, in the app. PC: the supervisor, in the browser`) and open every step with that name in bold (`**Phone:** press Remove`). A check in one place carries no names.
 
 **Not a check:** a question only field data can answer (how often does X occur in production). That is an open question: `open-questions.md`, plus a `## Risks` row if release depends on it.
 
-A check that spends money or calls a paid service opens its **As** line with a bold word saying so in the plan's language (`**PAID.**`, `**A PAGAMENTO.**`).
+A check that spends money or calls a paid service opens its **Start from** line with a bold word saying so in the plan's language (`**PAID.**`, `**A PAGAMENTO.**`).
 
 Never rewrite, split or drop an `AC-n` because its verification needs a setup. The criterion is the requirement and keeps its ID: `test-verifier-agent` maps tests against it and your own UAT Sign-off iterates it.
+
+### 2.1 Sessions: One Environment at a Time
+
+An environment is a device and a site: a PC browser on the local site, the same browser on the test site, the phone app. Two people on the same kind of device and site are one environment. Never mix them in a flat list: a tester who changes device at every check loses the thread and the state. With one environment and at most five checks for a person, skip this step: the plan stays the short form of Output Format.
+
+Otherwise the plan takes the long form, and `## Checks` becomes one `## Session A: <devices>, <site>` per environment:
+
+1. **Order:** sessions on one device first, then those on two devices together, then the one that needs a developer present.
+2. **Place each check in the session with the fewest devices that can run it.** When only its last look needs a second device (`reload the list on the PC`), the check belongs to the shared session, never to the single-device one. A shared session may hold a check on one device only when its state can be reached only there; say so in one line.
+3. **Each session opens with Start from:**, one line per device: account, site, page, and each setting the checks rely on.
+4. **Order the checks so that each starts where the one before ends.** Then walk the whole plan once as the tester and keep, per device, the account and every setting after each check. A check whose start nothing produced is a defect: add the step that produces it, or move the check.
+5. **Number from 1 in the order they are run**, across all sessions. Never `3a`, never an order that differs from the numbers.
+6. **`## Overview`** comes right after "What changed": one table, `Check | What it proves | Result | Notes`, a bold row per session, a row per check with `☐` under Result, and one row per value of a **Repeat with**. Under it, one line on what to write down when a step fails: check number, step number, what was seen.
+
+"Not a bug" then comes before the first session, where it is read in time.
 
 ### 2a. Not a Bug
 
@@ -206,12 +236,14 @@ This selection runs in Lean Mode too.
 
 Split what the checks need by who can do it.
 
-**The tester can do it in the product, or already has it** (an account, a record made in a few clicks): a line under "Before you start", or the first step of the one check that needs it.
+**The tester can do it in the product, or already has it** (a device, an account, a record made in a few clicks): a line under "Before you start", complete enough that no check finds something missing halfway. Devices and programs first, each with the setting it needs (`an Android phone with a fingerprint set up`), then the accounts. One or two accounts are a line each. Three or more are a table, `Account | Site | Prepare it like this | Used in`: each has a short name that the steps use (`the empty account`), and `Prepare it like this` holds every state a check assumes, down to the record it must already contain. In the long form each line is a box to tick (`- [ ]`).
 
 **Anything else** is a developer's task: SQL, a script, a seed, a configuration value, a deploy, a stubbed service, an account with a role a tester cannot assign, a record no screen creates, a date in the past. Write it as one `### P1. <title>` block between the `prep` markers, at most 4, each with:
 - **Result:** the state that must exist when it is done, in product words (`a user locked by five wrong passwords`).
-- **How:** the steps, script or statement, as precise as the code lets you be. File paths, table names and commands belong here. Take them from the code you read; when you did not find how, say what to find out. State how to undo it when leaving it in place would disturb others. Never a password, key, token or connection string, not even an example: name the secret and where the project keeps it.
-- **Needed by:** the check numbers.
+- **How:** the steps, script or statement, in order, numbered when there is more than one, as precise as the code lets you be. File paths, table names and commands belong here. Take them from the code you read; when you did not find how, say what to find out. Never a password, key, token or connection string, not even an example: name the secret and where the project keeps it.
+- **Ready when:** what whoever did it can look at to know it worked (`the sign-in page opens and the test account gets in`), never `when done`.
+- **Undo:** how and after which check, or `nothing to undo`.
+- **Needed by:** the check numbers, or the sessions.
 - **Tell the tester:** each value they need to recognise the state, one token per value (`{P1a}` the user's name, `{P1b}` the date to search), or `nothing`.
 
 In the tester's part the prepared state appears under "Before you start", in one line of product words: `A locked user is ready for you: {P1a}`. A token stands exactly where its value is read, in a step or a **You should see** line too (`search for the plate {P1a}`, `the total is {P1c}`), so the tester never goes back up to find it, and one token never stands for several values. Write it literally. The orchestrator replaces it with the real value once the person who prepared it gives one, so never invent a name in its place. The tester is told that a state is ready, never how it was made and never that a script exists.
@@ -249,7 +281,7 @@ Then carry pm-agent's `## Outcome Criterion` through verbatim as a separate line
 
 First decide whether there is anything to deliver. When the list of step 2 is empty, a change whose every outcome a named test asserts, or that no person can observe, asks nothing of a tester, and a comment saying so is noise on the issue. Then set `delivery: none` and keep the artifact short: `## Summary` (its `What` line reads `nothing to verify by hand: <why, one clause>`), `## Core`, `## Coverage Complement`, `## Risks` when it has rows, and `## UAT Sign-off`; every other section and both marked parts are left out. A `## Risks` row the gate has to decide still counts and still sets `status`. Step 2d then writes no delivery file and the Issue Tracker Comment step posts nothing.
 
-Otherwise set `delivery: comment`: five checks always fit one comment. With `epic` given, set `delivery: file`, because an epic's plan is cumulative and neither a comment nor an attachment can be that. The field is a recommendation: the orchestrator asks the human how the plan travels, and nothing branches on it but the order of the options.
+Otherwise set `delivery: comment` for the short form, which fits one comment, and `delivery: file` for the long form of step 2.1. With `epic` given, set `delivery: file`, because an epic's plan is cumulative and neither a comment nor an attachment can be that. The field is a recommendation: the orchestrator asks the human how the plan travels, and nothing branches on it but the order of the options.
 
 ## Output Format
 
@@ -288,22 +320,29 @@ Two people could edit the same order and the second save erased the first. Now t
 ## Checks
 
 ### 1. The second save on the same order is refused
-**As:** Computer A: the operator. Computer B: the supervisor. Both open the same order.
-1. B: open the order and change the delivery date, without saving.
-2. A: change the quantity and press Save.
-   **You should see:** the order is saved.
-3. B: press Save.
-   **You should see:** the message "This order was changed by someone else", and the quantity A entered.
+**Start from:** PC A: the operator. PC B: the supervisor. Both have the same order open.
+1. **PC B:** Change the delivery date, without saving.
+2. **PC A:** Change the quantity.
+3. **PC A:** Press Save.
+
+   ✅ **You should see:** the order is saved.
+4. **PC B:** Press Save.
+
+   ✅ **You should see:** the message "This order was changed by someone else", and the quantity A entered.
 
 ### 2. A declined refund leaves the order paid
-**As:** the supervisor.
-1. Open the order {P1a} and press Refund.
-   **You should see:** the message "Refund failed", and the order still marked Paid.
+**Start from:** the supervisor, on the orders list.
+1. Open the order {P1a}.
+2. Press Refund.
+
+   ✅ **You should see:** the message "Refund failed", and the order still marked Paid.
 
 ### 3. A discount code still lowers the total
-**As:** the operator.
-1. Create an order and enter a discount code.
-   **You should see:** the total goes down by the discount.
+**Start from:** the operator, on the orders list.
+1. Create an order.
+2. Enter a discount code.
+
+   ✅ **You should see:** the total goes down by the discount.
 
 ## Not a bug
 - The second save now takes a moment before it is refused. This is wanted.
@@ -312,7 +351,9 @@ Two people could edit the same order and the second save erased the first. Now t
 <!-- prep:start -->
 ### P1. An order whose refund the provider declines
 - **Result:** a paid order on the test site; pressing Refund makes the provider answer "declined".
-- **How:** pay an order with the provider's test card for declined refunds, listed in `docs/payments-testing.md`. Nothing to undo.
+- **How:** pay an order with the provider's test card for declined refunds, listed in `docs/payments-testing.md`.
+- **Ready when:** the order is marked Paid in the orders list.
+- **Undo:** nothing to undo.
 - **Needed by:** check 2
 - **Tell the tester:** {P1a} the order number
 <!-- prep:end -->
@@ -361,11 +402,71 @@ Existing cases selected: QA-12 ← `src/orders/create.js`
 **Outcome Criterion:** <carried verbatim from `01-requirements.md`, or `not established — <reason>`>
 ```
 
-**The labels are translated too.** The template above is in English because this file is. When the issue is not, no English label may be left in the two marked parts: `As`, `You should see`, `Repeat with`, `Result`, `How`, `Needed by` and `Tell the tester` as much as the titles. In Italian: `Verifiche QA — <titolo>`, `Cosa è cambiato`, `Prima di iniziare`, `Verifiche`, `Non è un bug`, `**Come:**`, `**Devi vedere:**`, `**Ripeti con:**`, and in the preparation `**Risultato:**`, `**Come si fa:**`, `**Serve a:** verifica 2`, `**Da comunicare al tester:**`. Any other language gets its own plain equivalent. The four marker comments and the `{P1a}` tokens are never translated: a command reads them. The gate's headings stay in English.
+**The long form** (step 2.1) changes only the tester's part. Same checks, same labels, this frame:
+
+```markdown
+<!-- tester:start -->
+# QA checks — <title in product words>
+
+## What changed
+<two or three sentences>
+
+## Overview
+Run the checks in this order.
+
+| Check | What it proves | Result | Notes |
+|-------|----------------|--------|-------|
+| **Session A** | **PC, test site** | | |
+| 1 | A cancelled order leaves the list | ☐ | |
+| **Session B** | **Phone only** | | |
+| 2 | The app opens an order with no connection | ☐ | |
+| **Session C** | **Phone and PC together** | | |
+| 3 | An order closed on the PC closes on the phone | ☐ | |
+
+**If a step fails:** write the check number, the step number and what you saw.
+
+## Before you start
+- [ ] A PC with a browser.
+- [ ] An Android phone with the test app installed.
+
+| Account | Site | Prepare it like this | Used in |
+|---------|------|----------------------|---------|
+| Operator | Test | Two open orders | Sessions A, B and C |
+
+## Words used in the steps
+| Word | Means |
+|------|-------|
+| Go offline | Switch airplane mode on. |
+
+## Not a bug
+- The phone shows a grey bar while it is offline. This is wanted.
+
+## Session A: PC, test site
+**Start from:** signed in as the operator, on the orders list.
+
+### 1. A cancelled order leaves the list
+1. Open the first order.
+...
+
+## Session C: phone and PC together
+**Start from:**
+- **Phone:** the operator, online, on the orders list.
+- **PC:** the operator, on the orders list.
+
+### 3. An order closed on the PC closes on the phone
+1. **Phone:** Open the order.
+2. **PC:** Open the same order.
+3. **PC:** Press Close.
+
+   ✅ **You should see:** on the phone, the order marked Closed.
+<!-- tester:end -->
+```
+
+**The labels are translated too.** The template above is in English because this file is. When the issue is not, no English label may be left in the two marked parts: `Start from`, `You should see`, `Repeat with`, `Result`, `How`, `Ready when`, `Undo`, `Needed by` and `Tell the tester` as much as the titles. In Italian: `Verifiche QA — <titolo>`, `Cosa è cambiato`, `Prima di iniziare`, `Verifiche`, `Non è un bug`, `Riepilogo`, `Parole usate nei passi`, `Sessione A`, `**Parti da:**`, `**Devi vedere:**`, `**Ripeti con:**`, and in the preparation `**Risultato:**`, `**Come si fa:**`, `**È pronto quando:**`, `**Come si annulla:**`, `**Serve a:** verifica 2`, `**Da comunicare al tester:**`. Any other language gets its own plain equivalent. The four marker comments and the `{P1a}` tokens are never translated: a command reads them. The gate's headings stay in English.
 
 Follow [`artifact-template`](../skills/artifact-template/SKILL.md) for the `## Summary` head block and the fixed Disposition-table column sets — both are mandatory, not stylistic.
 
-A section of the tester's part with nothing to say is left out, heading included. The part holds no table, no `file:line` and no ID other than a `{P1a}` token, because it is delivered as it stands.
+A section of the tester's part with nothing to say is left out, heading included. Its only tables are the overview, the accounts and the words used in the steps. It holds no `file:line` and no ID other than a `{P1a}` token, because it is delivered as it stands.
 
 `## Risks` is the only Disposition-carrying table in this artifact, and it uses the standard 5-column Risks shape. Leave every `Disposition` cell empty in your own output — the orchestrator's Risk Disposition Loop fills them at the gate. The other tables are a plan for a human to execute, not findings to disposition, and carry no Disposition column.
 
@@ -439,7 +540,7 @@ Never rewrite an existing row's `Category` cell — it is set once by whoever cr
 
 Three operations, in this order:
 
-**Append** every check you wrote this run that is worth running again on a later change — the multi-actor, multi-application, configuration-dependent ones, and any whose behavior is not covered by an automated test. A one-off look at a cosmetic detail does not belong in a permanent catalogue. The row must stand alone a year later: `Case` is the title, `Setup` the **As** line, `Preconditions` what "Before you start" gave it with the preparation's **Result** written out in place of the token, `Steps` the steps, `Expected` the **You should see** lines, each opening with its step (`after 3: …`). Each new row takes the next free `QA-n`; IDs are stable and never reused, exactly like `AC-n`. `Origin` is this feature folder. `Status` is `active`. Before appending, read the `active` rows in the same `Area`: when one already covers the same behavior, update it instead of adding a near-duplicate.
+**Append** every check you wrote this run that is worth running again on a later change — the multi-actor, multi-application, configuration-dependent ones, and any whose behavior is not covered by an automated test. A one-off look at a cosmetic detail does not belong in a permanent catalogue. The row must stand alone a year later: `Case` is the title, `Setup` the **Start from** line (the session's, when the check has none), with the state the earlier checks produced written out, `Preconditions` what "Before you start" gave it with the preparation's **Result** written out in place of the token, `Steps` the steps, `Expected` the **You should see** lines, each opening with its step (`after 3: …`). Each new row takes the next free `QA-n`; IDs are stable and never reused, exactly like `AC-n`. `Origin` is this feature folder. `Status` is `active`. Before appending, read the `active` rows in the same `Area`: when one already covers the same behavior, update it instead of adding a near-duplicate.
 
 `Area` is written once at row creation and never rewritten afterwards, for the same reason a constraint's `Category` is not: the next feature's selection keys on it. One derivation rule, no alternatives: **the first path segment below the project's source root** of the file the case came from — `src/orders/create.js` is area `orders`, `app/billing/invoice.rb` is area `billing`. Never free prose, never a domain name from another artifact: `00b-impact.md` is optional and most runs skip it, so a second rule would make feature A write `orders` and feature B write `src/orders`, and step 4's match would then find nothing, forever, with no error.
 
@@ -451,7 +552,7 @@ In Lean Mode this step still runs, appends and stamps included. With `delivery: 
 
 ### 2d. Delivery Files (mandatory unless `delivery: none`)
 
-With `delivery: none` write none of them: the tester has nothing to receive, and the orchestrator skips the delivery on that value. All three are extracts of `05b-qa-plan.md` by command, never retyped. Before extracting, when the plan is not in English, run `grep -nE '^ *(- )?\*\*(As|You should see|Repeat with|Result|How|Needed by|Tell the tester):|^## (What changed|Before you start|Checks|Not a bug)' 05b-qa-plan.md`: every line it prints is a label to translate.
+With `delivery: none` write none of them: the tester has nothing to receive, and the orchestrator skips the delivery on that value. All three are extracts of `05b-qa-plan.md` by command, never retyped. Before extracting, when the plan is not in English, run `grep -nE '^ *(- |✅ )?\*\*(Start from|You should see|Repeat with|Result|How|Ready when|Undo|Needed by|Tell the tester):|^## (What changed|Overview|Before you start|Words used|Checks|Session|Not a bug)' 05b-qa-plan.md`: every line it prints is a label to translate.
 
 **`_qa-file.md`** — always. The tester's plan, as it is posted, attached or written into the repository.
 - One issue:
@@ -501,7 +602,8 @@ These skills and MCP tools enhance this agent when installed. KAIROS works fully
 - You are the only writer of `.kairos/_qa-regression.md`. Append what is worth re-running, retire only in areas this change touched, and stamp `Last planned` — never `Last run`, because it records the plan, not a result.
 - A regression risk with no caller found in the codebase is not a risk — it is a guess. Drop it.
 - Do not restate `test-verifier-agent`'s findings. Its issues are about the tests that exist; yours are about the verification that does not. A row the verifier routed `Dev` is already at the review gate and gets nothing here. The one exception is an `automatable gap` you find yourself, from a source the verifier does not read: a complement item that a test you can name would close, routed back as a risk row instead of handed to a tester.
-- Five checks is the ceiling, not the target. Testers complained about length and complexity: two checks a person really runs beat five they skim.
+- The ceiling of step 2 is not a target. Testers complained about length and complexity: two checks a person really runs beat five they skim.
+- Never mix environments. The tester finishes with one device before picking up the next, and holds two only for a check that needs two.
 - A plan with nothing for a person to do is a correct answer: `delivery: none`, a short artifact, no comment. A change fully asserted by tests the agent opened asks nothing of a tester, and posting a plan for it is how plans stop being read.
 - Without test-verifier you read the tests yourself: an `AC-n` leaves the complement only on an assertion you opened and cite, never on a test file's name or on the implementer's say-so.
 - `none` in the preparation, or no exploration, is a correct answer. Padding a QA plan is how it stops being read.
