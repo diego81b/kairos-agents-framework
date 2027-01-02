@@ -59,18 +59,17 @@ Agents that do the same kind of work share a group. These are the shipped values
 | `security` | `security-reviewer-agent` | `opus` | `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` | `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent`, the four `teammate-*` agents | `sonnet` | `medium` |
-| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` | `high` (`documentation-agent`: `medium`) |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` (`qa-agent`: `sonnet`) | `high` (`documentation-agent`: `medium`) |
 
-- **Set model and effort together.** A `model.` line alone keeps the shipped effort: `model.delivery: sonnet` would run Sonnet at `high`, which used about 2.5 times the tokens of `medium` in our measurements.
+- **Set model and effort together.** A `model.` line alone keeps the shipped effort: `model.security: sonnet` would run Sonnet at the `medium` chosen for Opus. Sonnet at `high` used about 2.5 times the tokens of `medium` in our measurements.
 - **Claude Code only.** `effort.` needs version 2.1.292 or later, and the `CLAUDE_CODE_EFFORT_LEVEL` variable wins over it.
 - **Agents outside the groups** keep their own values: the orchestrator (`opus`, effort of your session), the Layered Mode lead and the agents you start by hand. For those, ask in your request: "run the retrospective with opus".
 
 ::: warning On Amazon Bedrock, Google Cloud and Microsoft Foundry
-There `haiku` means Haiku 4.5, with a smaller context. Long delivery calls may not fit. Add these two lines:
+There `haiku` means Haiku 4.5, with a smaller context. Long delivery calls may not fit. Add this line, and leave the effort as shipped:
 
 ```
 model.delivery: sonnet
-effort.delivery: medium
 ```
 :::
 

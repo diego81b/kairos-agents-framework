@@ -14,6 +14,8 @@ All notable changes to KAIROS Framework are documented in this file.
 
 ### Changed
 
+- **`agents/qa-agent.md`**, **`commands/setup.md`**, **`docs/customizing.md`** — the QA agent runs on Sonnet instead of Haiku. On the same real plan, Haiku wrote three checks that could not pass as written; Sonnet got all three right with fewer output tokens. A `model.delivery` line in your settings still wins: remove it, or set it to `sonnet`, to get the new default.
+- **`agents/qa-agent.md`** — the tester's plan no longer repeats which issue a check covers or why a browser cannot run it: both are in the part read at the gate. "Repeat with" names only what is left to try, and the developer's preparation uses the project's own commands before any helper script.
 - **`skills/orchestrator-qa-delivery/SKILL.md`**, **`agents/qa-agent.md`**, **`docs/qa.md`** — a QA plan written into the repository carries the developer's preparation in the same file, before the checks. Before, a run without an issue left the preparation in `.kairos/`, where nobody reading the plan would find it. Plans sent to an issue keep it apart.
 - **`agents/qa-agent.md`**, **`agents/impact-assessment-agent.md`** — the most checks a person can get follows the size of the change (3 for `XS` and `S`, 5 for `M`, 8 for `L`, 12 for `XL`), and the checks a browser can do are counted apart. Before, the limit was 5 whatever the size.
 - **`agents/qa-agent.md`**, **`docs/qa.md`** — the tester's plan is written to be scanned: lists and tables instead of paragraphs, a table of the checks with room for the result from two checks up, and a table of values when the same steps run with different data.

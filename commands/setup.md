@@ -26,7 +26,7 @@ Every core agent ships with a `model:` and an `effort:` in its frontmatter (the 
 | `security` | `security-reviewer-agent` | `opus` `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent`, the four `teammate-*` of Layered Mode | `sonnet` `medium` |
-| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` (`documentation-agent`: `medium`) |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` (`documentation-agent`: `haiku` `medium`; `qa-agent`: `sonnet` `high`) |
 
 Not covered, frontmatter only: `orchestrator-agent` (the session's own model: its `opus` applies only when nothing sets one, because a `--model` flag on the command that started the session outranks it), the agents you start yourself (`context-extractor-agent`, `retrospective-agent`, `improvement-advisor-agent`, `dependency-audit-agent`), and `implementer-lead-agent` (`opus` `medium`). This command writes no line for them; a hand-written `model.implementer-lead-agent` line does apply to the lead.
 
@@ -72,7 +72,7 @@ Print what is in effect, reading the sources again: agent → model and effort, 
 - The orchestrator reads the settings before every dispatch, so a run in progress picks up an edit at its next call.
 - It is Claude Code only. OpenCode and Kimi Code ignore them (their own model settings are on their setup pages).
 - The lines cover the agents of the group map. The orchestrator, the Layered Mode lead and the agents started by hand keep their frontmatter values.
-- On Amazon Bedrock, Google Cloud and Microsoft Foundry `haiku` is Haiku 4.5 (200K context): suggest `model.delivery: sonnet` with `effort.delivery: medium`.
+- On Amazon Bedrock, Google Cloud and Microsoft Foundry `haiku` is Haiku 4.5 (200K context): suggest `model.delivery: sonnet` alone, with no `effort.delivery` line, which would lower `qa-agent` too.
 - The project file is meant to be committed, so the team gets the same settings; the home file is only this user's. `docs/customizing.md` lists every setting and the order the files are read in.
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` in `settings.json` overrides these files.
 
@@ -124,7 +124,7 @@ The frontmatter groups cover all 17 core agents:
 | `security` | `security-reviewer-agent` | `opus` `medium` |
 | `reviewers` | `code-reviewer-agent`, `test-verifier-agent` | `sonnet` `medium` |
 | `implementers` | `implementer-tdd-agent`, `implementer-coder-agent` | `sonnet` `medium` |
-| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` (`documentation-agent`: `medium`) |
+| `delivery` | `documentation-agent`, `qa-agent`, `release-planner-agent` | `haiku` `high` (`documentation-agent`: `haiku` `medium`; `qa-agent`: `sonnet` `high`) |
 | standalone (follows the `reviewers` choice) | `retrospective-agent`, `dependency-audit-agent` | `sonnet` `medium` |
 
 `orchestrator-agent` ships `opus` with no `effort:`: set its model with the `analysis` choice and leave its effort to the session.
